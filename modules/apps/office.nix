@@ -6,6 +6,7 @@
       firefox
       file-roller
       gnome-calculator
+      gnome-disk-utility
     ] ++ lib.optionals config.nixriot.office [ libreoffice ];
 
     environment.etc."firefox/extensions/matte-black.xpi".source = pkgs.fetchurl {

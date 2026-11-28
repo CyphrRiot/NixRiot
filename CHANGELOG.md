@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.54
+
+- GNOME Disks is installed, for partitioning and formatting drives.
+
 ## 2.53
 
 - `SUPER + =` opens GNOME Calculator as a centered floating window.

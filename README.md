@@ -3,7 +3,7 @@
 ![NixRiot](docs/img/banner.webp)
 
 ![Status](https://img.shields.io/badge/status-release-9a2eef?labelColor=1b2b34)
-![Version](https://img.shields.io/badge/version-2.53-9a2eef?labelColor=1b2b34)
+![Version](https://img.shields.io/badge/version-2.54-9a2eef?labelColor=1b2b34)
 ![Platform](https://img.shields.io/badge/platform-NixOS-9a2eef?logo=nixos&logoColor=white&labelColor=1b2b34)
 ![Shell](https://img.shields.io/badge/shell-Hyprland-9a2eef?logo=hyprland&logoColor=9a2eef&labelColor=1b2b34)
 ![UI](https://img.shields.io/badge/UI-Quickshell-9a2eef?labelColor=1b2b34)
@@ -404,7 +404,7 @@ full set.
 | `apps/shell.nix` | fish, zoxide, ripgrep, fd, fzf, btop, fastfetch, lsd, bat, pv, jq, signal-desktop, gurk-rs |
 | `apps/editors.nix` | helix, gnome-text-editor, crush, git |
 | `apps/media.nix` | mpv, lollypop, ffmpeg, ffmpegthumbnailer, cava, transmission (on by default) |
-| `apps/office.nix` | zathura, firefox with the Matte Black theme, file-roller, libreoffice (optional) |
+| `apps/office.nix` | zathura, firefox with the Matte Black theme, file-roller, GNOME Calculator, GNOME Disks, libreoffice (optional) |
 | `desktop/panacea.nix` | hyprland, quickshell, hyprpaper, hyprsunset, hypridle, foot, grim, slurp, wl-clipboard, cliphist, wf-recorder, yazi, swappy, mpvpaper, and the rest of the shell's runtime (tesseract with `nixriot.ocr`) |
 | `desktop/theme.nix` | JetBrains Mono Nerd Font, Material Design icons, Noto fonts, Bibata cursors, Kora icons |
 | `crypto/*` | monero-gui, bitcoin and bitcoind, glyphriot, wireguard-tools |
