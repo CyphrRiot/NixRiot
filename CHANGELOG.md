@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.55
+
+- Latest packages
+
 ## 2.54
 
 - GNOME Disks is installed, for partitioning and formatting drives.
