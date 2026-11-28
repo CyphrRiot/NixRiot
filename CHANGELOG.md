@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.56
+
+- The installer image boots again. Its initrd was missing the loop module that mounts the live store, which broke every ISO since 2.34.
+
 ## 2.55
 
 - Latest packages
