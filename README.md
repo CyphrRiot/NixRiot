@@ -137,6 +137,9 @@ Grab the latest image and write it to a USB stick. No build tools required.
 - **Download page:** [github.com/CyphrRiot/NixRiot/releases/latest](https://github.com/CyphrRiot/NixRiot/releases/latest)
 - **Image:** `NixRiot.iso` (about 1.97 GiB, just under GitHub's 2 GiB asset limit)
 
+Images from 2.34 through 2.55 were withdrawn: their installer could not mount
+the live store. Use 2.56 or newer.
+
 ```sh
 sudo dd if=NixRiot.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
@@ -157,7 +160,9 @@ It is a network installer: it carries the installer, the project and the biggest
 parts of the desktop, and downloads the rest while it installs. It needs an
 internet connection.
 
-Prefer to build the image yourself? See Advanced, at the end of this file.
+Prefer to build the image yourself? On an installed machine,
+**Settings → Maintenance → Personal Image** builds one with your settings;
+for a build from source, see Advanced, at the end of this file.
 
 ---
 
@@ -611,7 +616,9 @@ there. It is not accepted as a command-line argument.
 
 The pill's VPN panel is a status readout: it reports whether a tunnel is up (it
 detects Mullvad's `wg0-mullvad` interface), and the header chip shows the exit
-city when connected. Connecting and picking a server happen in the app.
+city when connected. Clicking the chip opens the selected client; connect and
+pick a server there. The power button on the island's VPN page also connects and
+disconnects a chosen client or profile.
 
 For a WireGuard config (the OpenRiot workflow), set
 `nixriot.wireguard.enable = true;` in
