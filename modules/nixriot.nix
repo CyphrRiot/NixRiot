@@ -173,7 +173,14 @@ in
     zramSwap = {
       enable = true;
       memoryPercent = 50;
+      algorithm = "zstd";
+      priority = 100;
     };
+
+    # systemd-oomd reads zram usage as swap usage, so it kills the largest
+    # cgroup while RAM is still free. The kernel killer with
+    # oom_kill_allocating_task is the behaviour ArchRiot settled on.
+    systemd.oomd.enable = false;
 
     # The switch rewrites the user D-Bus configuration every generation, and the
     # reload that follows drops the session bus under running apps, which is
@@ -195,6 +202,8 @@ in
     boot.kernel.sysctl = {
       "vm.dirty_background_bytes" = 67108864;
       "vm.dirty_bytes" = 268435456;
+      "vm.oom_kill_allocating_task" = 1;
+      "vm.vfs_cache_pressure" = 200;
     };
 
     # The graphical-desktop profile turns this on by default; it pulls

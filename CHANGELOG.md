@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.61
+
+- The system no longer runs systemd-oomd, which was killing browsers when zram filled while RAM was still free, and the kernel now kills the task that asked for the memory instead.
+
 ## 2.60
 
 - The update notes wait until the update has finished, instead of opening over a rebuild that is still running.
