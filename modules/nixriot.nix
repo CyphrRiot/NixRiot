@@ -154,6 +154,8 @@ in
 
     system.nixos.distroName = "NixRiot";
 
+    environment.etc."nixriot-version".text = config.system.nixos.label + "\n";
+
     nix.settings.auto-optimise-store = true;
     nix.settings.min-free = 5 * 1024 * 1024 * 1024;
     nix.settings.max-free = 15 * 1024 * 1024 * 1024;

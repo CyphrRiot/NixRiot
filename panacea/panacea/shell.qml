@@ -1219,7 +1219,7 @@ PanelWindow {
 
     FileView {
         id: versionFile
-        path: "/etc/nixriot/VERSION"
+        path: "/etc/nixriot-version"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()

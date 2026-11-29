@@ -127,18 +127,6 @@ let
           exit 1
         fi
 
-        # Apply live. The display manager is configured not to restart on a
-        # switch, so the session survives. Kernel and initrd changes load on
-        # the next normal reboot.
-        if ! nixos-rebuild switch --flake /etc/nixriot#installed; then
-          echo "The switch failed. The previous generation is still bootable:" >&2
-          echo "  sudo nixos-rebuild switch --rollback" >&2
-          echo "  previous tree: $previous" >&2
-          exit 1
-        fi
-
-        printf '%s\n' "$rev" > /etc/nixriot-revision
-
         if [ -r /etc/nixriot/CHANGELOG.md ] && [ -n "$oldver" ] && [ "$oldver" != unknown ]; then
           awk -v stop="## $oldver" '
             /^## How to write these/ { exit }
@@ -153,6 +141,18 @@ let
           git -C "$tmp" log --pretty=format:'%s' "$old..HEAD" > "$notes" 2>/dev/null || true
         fi
         chmod 644 "$notes" 2>/dev/null || true
+
+        # Apply live. The display manager is configured not to restart on a
+        # switch, so the session survives. Kernel and initrd changes load on
+        # the next normal reboot.
+        if ! nixos-rebuild switch --flake /etc/nixriot#installed; then
+          echo "The switch failed. The previous generation is still bootable:" >&2
+          echo "  sudo nixos-rebuild switch --rollback" >&2
+          echo "  previous tree: $previous" >&2
+          exit 1
+        fi
+
+        printf '%s\n' "$rev" > /etc/nixriot-revision
         ;;
 
       *)

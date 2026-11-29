@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.60
+
+- The update notes wait until the update has finished, instead of opening over a rebuild that is still running.
+
 ## 2.59
 
 - An update keeps the last three system generations and collects the rest before it builds, so small disks stop filling up.
