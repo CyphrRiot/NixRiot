@@ -154,6 +154,10 @@ in
 
     system.nixos.distroName = "NixRiot";
 
+    nix.settings.auto-optimise-store = true;
+    nix.settings.min-free = 5 * 1024 * 1024 * 1024;
+    nix.settings.max-free = 15 * 1024 * 1024 * 1024;
+
     system.activationScripts.binbash = ''
       ln -sfn ${pkgs.bashInteractive}/bin/bash /bin/bash
     '';

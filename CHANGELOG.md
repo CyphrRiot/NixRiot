@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.59
+
+- An update keeps the last three system generations and collects the rest before it builds, so small disks stop filling up.
+
 ## 2.58
 
 - The app launcher hides internal entries: btop++, Quickshell, Xwayland, Portal and the NetworkManager applet.

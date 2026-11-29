@@ -3,7 +3,7 @@
 ![NixRiot](docs/img/banner.webp)
 
 ![Status](https://img.shields.io/badge/status-release-9a2eef?labelColor=1b2b34)
-![Version](https://img.shields.io/badge/version-2.58-9a2eef?labelColor=1b2b34)
+![Version](https://img.shields.io/badge/version-2.59-9a2eef?labelColor=1b2b34)
 ![Platform](https://img.shields.io/badge/platform-NixOS-9a2eef?logo=nixos&logoColor=white&labelColor=1b2b34)
 ![Shell](https://img.shields.io/badge/shell-Hyprland-9a2eef?logo=hyprland&logoColor=9a2eef&labelColor=1b2b34)
 ![UI](https://img.shields.io/badge/UI-Quickshell-9a2eef?labelColor=1b2b34)
@@ -212,8 +212,13 @@ The install builds the target system from the flake and downloads it from
 
 - x86_64 machine that boots UEFI.
 - A USB stick of at least 4 GB.
-- A target disk that can be erased.
+- A target disk that can be erased, at least 40 GB.
 - An internet connection during install.
+
+The installed system is about 10 GB, and an update needs room for a second
+generation plus the download, so a 25 GB disk fills up and starts failing
+updates. An update keeps the last three system generations and collects the
+rest before it builds, and Nix refuses to start a build below 5 GB free.
 
 Installing does not require Nix on your machine. The ISO performs the install,
 verifies what it needs, and downloads the rest from cache.nixos.org. You only

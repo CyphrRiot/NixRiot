@@ -101,6 +101,23 @@ let
           exit 1
         fi
 
+        echo "Pruning old generations."
+        for p in /nix/var/nix/profiles/system /nix/var/nix/profiles/per-user/*/profile; do
+          [ -L "$p" ] || continue
+          nix-env --delete-generations +3 -p "$p" >/dev/null 2>&1 || true
+        done
+        nix-collect-garbage >/dev/null 2>&1 || true
+
+        free_kb=$(df -Pk /nix/store | awk 'NR == 2 { print $4 }')
+        free_kb=''${free_kb:-0}
+        if [ "$free_kb" -lt 6291456 ]; then
+          echo "Only $((free_kb / 1024)) MiB free on /nix/store; the update needs about 6 GiB." >&2
+          echo "Free space first: sudo nix-collect-garbage -d" >&2
+          rsync -a --delete "$previous/" /etc/nixriot/
+          chmod 755 /etc/nixriot
+          exit 1
+        fi
+
         # Evaluate and build before activating. A broken tree fails here, on
         # the running system, not after the display manager changes.
         if ! ( cd "$tmp" && nixos-rebuild build --flake /etc/nixriot#installed ); then
