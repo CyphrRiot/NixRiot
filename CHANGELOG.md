@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.57
+
+- Mission Center replaces the terminal system monitor in the app launcher, with per-app CPU, memory, disk and GPU usage and a process list.
+
 ## 2.56
 
 - The installer image boots again. Its initrd was missing the loop module that mounts the live store, which broke every ISO since 2.34.

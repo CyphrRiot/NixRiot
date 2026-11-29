@@ -100,6 +100,7 @@ in
     pkgs.transmission_4-gtk
     pkgs.mpv
     pkgs.gurk-rs
+    pkgs.mission-center
     pkgs.rclone
     pkgs.restic
     pkgs.zathura

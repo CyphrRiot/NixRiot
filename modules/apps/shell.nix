@@ -12,6 +12,7 @@
       fd
       fzf
       btop
+      mission-center
       fastfetch
       lsd
       bat

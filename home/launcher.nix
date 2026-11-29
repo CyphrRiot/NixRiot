@@ -46,12 +46,6 @@ in
       icon = "helix";
       categories = "Utility;TextEditor;";
     };
-    "applications/btop.desktop" = appFile {
-      name = "System Monitor";
-      exec = "footclient -e btop";
-      icon = "btop";
-      categories = "System;Monitor;";
-    };
     "applications/crush.desktop" = appFile {
       name = "Crush AI";
       exec = "footclient -e crush";
