@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 2.58
+
+- The app launcher hides internal entries: btop++, Quickshell, Xwayland, Portal and the NetworkManager applet.
+- Firmware and disconnected boot entries no longer appear in the launcher, and choosing a boot entry whose disk is gone is refused instead of rebooting into nothing.
+- Open With in Files lists the installed applications again, including Zathura and Firefox, instead of only the NixRiot shortcuts.
+
 ## 2.57
 
 - Mission Center replaces the terminal system monitor in the app launcher, with per-app CPU, memory, disk and GPU usage and a process list.

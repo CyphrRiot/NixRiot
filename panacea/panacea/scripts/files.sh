@@ -4,6 +4,19 @@
 
 py() { python3 "$@"; }
 
+app_dirs() {
+    local d
+    {
+        printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+        printf '%s\n' "${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" \
+            | tr ':' '\n' | sed 's|$|/applications|'
+        printf '%s\n' /run/current-system/sw/share/applications \
+                      /usr/local/share/applications /usr/share/applications
+    } | awk '!seen[$0]++' | while IFS= read -r d; do
+        [ -d "$d" ] && printf '%s\n' "$d"
+    done
+}
+
 PROGRESS_PID=""
 WORK_PID=""
 CUR_TARGET=""
@@ -116,12 +129,11 @@ EOF
         P="${P/#\~/$HOME}"
         MIME=$(xdg-mime query filetype "$P" 2>/dev/null)
         DEFAULT=$(xdg-mime query default "$MIME" 2>/dev/null)
-        py - "$MIME" "$DEFAULT" <<'EOF'
+        py - "$MIME" "$DEFAULT" "$(app_dirs)" <<'EOF'
 import configparser, os, sys
 
 mime, default = sys.argv[1], sys.argv[2]
-dirs = [os.path.expanduser("~/.local/share/applications"),
-        "/usr/local/share/applications", "/usr/share/applications"]
+dirs = [d for d in sys.argv[3].splitlines() if d]
 
 group = mime.split("/")[0] + "/" if "/" in mime else ""
 
@@ -175,13 +187,12 @@ EOF
         P="${P/#\~/$HOME}"
         DESKTOP="$3"
         if [ -n "$DESKTOP" ]; then
-            for d in "$HOME/.local/share/applications" /usr/local/share/applications \
-                     /usr/share/applications; do
+            while IFS= read -r d; do
                 if [ -f "$d/$DESKTOP" ]; then
                     setsid gio launch "$d/$DESKTOP" "$P" >/dev/null 2>&1 &
                     exit 0
                 fi
-            done
+            done <<< "$(app_dirs)"
         fi
         setsid xdg-open "$P" >/dev/null 2>&1 &
         ;;

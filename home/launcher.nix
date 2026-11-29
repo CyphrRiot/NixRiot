@@ -37,8 +37,13 @@ in
     "applications/nm-connection-editor.desktop" = hiddenFile "Advanced Network Configuration";
     "applications/org.pulseaudio.pavucontrol.desktop" = hiddenFile "Volume Control";
     "applications/xterm.desktop" = hiddenFile "XTerm";
+    "applications/btop.desktop" = hiddenFile "btop++";
     "applications/nixos-manual.desktop" = hiddenFile "NixOS Manual";
     "applications/yazi.desktop" = hiddenFile "Yazi File Manager";
+    "applications/org.quickshell.desktop" = hiddenFile "Quickshell";
+    "applications/org.freedesktop.Xwayland.desktop" = hiddenFile "Xwayland";
+    "applications/xdg-desktop-portal-gtk.desktop" = hiddenFile "Portal";
+    "applications/nm-applet.desktop" = hiddenFile "NetworkManager Applet";
 
     "applications/Helix.desktop" = appFile {
       name = "Helix";

@@ -50,6 +50,7 @@ list_efi() {
     command -v efibootmgr >/dev/null 2>&1 || return 1
     local out; out="$(efibootmgr -v 2>/dev/null)" || return 1
     local current; current="$(printf '%s' "$out" | sed -n 's/^BootCurrent: *//p')"
+    local present; present="$(lsblk -pnro PARTUUID 2>/dev/null | tr '[:upper:]' '[:lower:]')"
 
     printf '%s\n' "$out" | grep -E '^Boot[0-9A-Fa-f]{4}\*' |
     while IFS= read -r line; do
@@ -58,11 +59,19 @@ list_efi() {
         name=$(printf '%s' "$line" | sed -n 's/^Boot[0-9A-Fa-f]\{4\}\*[[:space:]]*//p' \
                | sed 's/\t.*//')
 
+        case "$line" in
+            *systemd-boot*) continue ;;
+            *VenMsg\(*|*Uri\(*|*FvFile\(*) continue ;;
+        esac
         case "$name" in
-            "UEFI: "*|"UEFI OS"|GRUB|grub|rEFInd|systemd-bootx64*) continue ;;
+            "UEFI: "*|"UEFI OS"|GRUB|grub|rEFInd) continue ;;
         esac
         case "$line" in *USB\(*) continue ;; esac
         [ -n "$name" ] || continue
+        guid=$(printf '%s' "$line" | sed -n 's/.*GPT,\([0-9a-fA-F-]\{36\}\).*/\1/p')
+        if [ -n "$guid" ]; then
+            printf '%s\n' "$present" | grep -qix "$guid" || continue
+        fi
 
         kind=other
         case "$line" in
@@ -81,7 +90,20 @@ boot_into() {
     case "$id" in
         efi:*)
             command -v efibootmgr >/dev/null 2>&1 || { echo "no efibootmgr" >&2; return 1; }
-            efibootmgr --bootnext "${id#efi:}" >/dev/null 2>&1 \
+            num="${id#efi:}"
+            case "$num" in
+                [0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]) ;;
+                *) echo "bad boot entry" >&2; return 1 ;;
+            esac
+            entry="$(efibootmgr -v 2>/dev/null | grep -E "^Boot${num}\*")" \
+                || { echo "no such boot entry" >&2; return 1; }
+            guid="$(printf '%s' "$entry" | sed -n 's/.*GPT,\([0-9a-fA-F-]\{36\}\).*/\1/p')"
+            if [ -n "$guid" ]; then
+                lsblk -pnro PARTUUID 2>/dev/null | tr '[:upper:]' '[:lower:]' \
+                    | grep -qix "$guid" \
+                    || { echo "the disk for that boot entry is not connected" >&2; return 1; }
+            fi
+            efibootmgr --bootnext "$num" >/dev/null 2>&1 \
                 || { echo "bootnext failed" >&2; return 1; }
             ;;
         *)
