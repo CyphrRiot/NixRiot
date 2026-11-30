@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.63
+
+- The chosen audio output is restored at login, so headphones stay selected across reboots.
+
 ## 2.62
 
 - System Monitor is btop again, and Mission Center is gone.

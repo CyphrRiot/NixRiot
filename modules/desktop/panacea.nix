@@ -131,5 +131,35 @@ in
         Restart = "always";
       };
     };
+
+    systemd.user.services.nixriot-audio-default = {
+      description = "Restore the chosen audio output after the card has probed";
+      after = [ "wireplumber.service" ];
+      wantedBy = [ "default.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.writeShellScript "nixriot-audio-default" ''
+          set -u
+          state="$HOME/.local/state/wireplumber/default-nodes"
+          [ -r "$state" ] || exit 0
+          sink=$(sed -n 's/^default\.configured\.audio\.sink=//p' "$state" | head -1)
+          [ -n "$sink" ] || exit 0
+          i=0
+          while [ "$i" -lt 30 ]; do
+            id=$(${pkgs.pipewire}/bin/pw-dump 2>/dev/null \
+              | ${pkgs.jq}/bin/jq -r --arg n "$sink" \
+                '.[] | select(.type == "PipeWire:Interface:Node" and .info.props["node.name"] == $n) | .id' \
+              | head -1)
+            if [ -n "$id" ]; then
+              ${pkgs.wireplumber}/bin/wpctl set-default "$id" >/dev/null 2>&1 || true
+              exit 0
+            fi
+            i=$((i + 1))
+            sleep 0.5
+          done
+          exit 0
+        ''}";
+      };
+    };
   };
 }
