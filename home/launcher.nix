@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, nixriotSignal ? true, nixriotCrush ? true, ... }:
 let
   hiddenFile = name: {
     text = ''
@@ -37,9 +37,7 @@ in
     "applications/nm-connection-editor.desktop" = hiddenFile "Advanced Network Configuration";
     "applications/org.pulseaudio.pavucontrol.desktop" = hiddenFile "Volume Control";
     "applications/xterm.desktop" = hiddenFile "XTerm";
-    "applications/btop.desktop" = hiddenFile "btop++";
     "applications/nixos-manual.desktop" = hiddenFile "NixOS Manual";
-    "applications/yazi.desktop" = hiddenFile "Yazi File Manager";
     "applications/org.quickshell.desktop" = hiddenFile "Quickshell";
     "applications/org.freedesktop.Xwayland.desktop" = hiddenFile "Xwayland";
     "applications/xdg-desktop-portal-gtk.desktop" = hiddenFile "Portal";
@@ -51,16 +49,26 @@ in
       icon = "helix";
       categories = "Utility;TextEditor;";
     };
-    "applications/crush.desktop" = appFile {
-      name = "Crush AI";
-      exec = "footclient -e crush";
-      categories = "Utility;Development;";
+    "applications/btop.desktop" = appFile {
+      name = "System Monitor";
+      exec = "footclient -e btop";
+      icon = "btop";
+      categories = "System;Monitor;";
     };
     "applications/files.desktop" = appFile {
       name = "Files";
       exec = "qs -c \"${config.home.homeDirectory}/.config/panacea\" ipc call pill files";
       categories = "System;FileManager;";
     };
+  }
+  // lib.optionalAttrs nixriotCrush {
+    "applications/crush.desktop" = appFile {
+      name = "Crush AI";
+      exec = "footclient -e crush";
+      categories = "Utility;Development;";
+    };
+  }
+  // lib.optionalAttrs nixriotSignal {
     "applications/signal.desktop" = appFile {
       name = "Signal";
       exec = "signal-desktop";

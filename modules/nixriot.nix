@@ -110,6 +110,12 @@ in
 
     ssh = lib.mkEnableOption "the OpenSSH server";
 
+    signal = lib.mkEnableOption "Signal Desktop";
+
+    crush = lib.mkEnableOption "the Crush AI assistant";
+
+    mullvad = lib.mkEnableOption "the Mullvad VPN app";
+
     plymouthLogo = lib.mkOption {
       type = lib.types.path;
       default = ../panacea/panacea/assets/logo-256.png;
@@ -155,6 +161,15 @@ in
     system.nixos.distroName = "NixRiot";
 
     environment.etc."nixriot-version".text = config.system.nixos.label + "\n";
+
+    documentation.enable = false;
+    documentation.man.enable = false;
+    documentation.nixos.enable = false;
+    documentation.info.enable = false;
+    documentation.doc.enable = false;
+
+    fonts.enableDefaultPackages = false;
+    boot.loader.timeout = lib.mkOverride 10 1;
 
     nix.settings.auto-optimise-store = true;
     nix.settings.min-free = 5 * 1024 * 1024 * 1024;

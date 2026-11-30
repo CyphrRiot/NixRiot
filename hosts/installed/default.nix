@@ -10,6 +10,9 @@ let
     // lib.optionalAttrs (features ? games) { games = features.games; }
     // lib.optionalAttrs (features ? transmission) { media.transmission = features.transmission; }
     // lib.optionalAttrs (features ? ssh) { ssh = features.ssh; }
+    // lib.optionalAttrs (features ? signal) { signal = features.signal; }
+    // lib.optionalAttrs (features ? crush) { crush = features.crush; }
+    // lib.optionalAttrs (features ? mullvad) { mullvad = features.mullvad; }
     // lib.optionalAttrs
          (features ? monero || features ? bitcoin)
          {
@@ -40,7 +43,10 @@ in
     apps = lib.mkDefault true;
     plymouth = lib.mkDefault false;
     autologin = lib.mkDefault true;
-    media.transmission = lib.mkDefault true;
+    media.transmission = lib.mkDefault false;
+    signal = lib.mkDefault true;
+    crush = lib.mkDefault true;
+    mullvad = lib.mkDefault true;
   } // (local.nixriot or { }) // featureConfig;
 
   home-manager.users.${local.nixriotUser} = import ../../home;

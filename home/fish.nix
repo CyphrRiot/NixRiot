@@ -2,10 +2,8 @@
 {
   home.packages = with pkgs; [
     fish
-    zoxide
     ripgrep
     fd
-    fzf
     btop
     fastfetch
     lsd
@@ -167,7 +165,7 @@
     alias la='lsd -la'
 
     # Music
-    alias music='lollypop'
+    alias music='g4music'
 
     # Rebuild after editing /etc/nixriot/hosts/installed/local.nix
     alias rebuild='sudo nixos-rebuild switch --flake /etc/nixriot#installed'

@@ -21,11 +21,14 @@ ColumnLayout {
         && (Date.now() / 1000 - status.ts) < 30
     readonly property var features: [
         { key: "office",       name: "LibreOffice", sub: "Writer, Calc, Impress. About 1 GB." },
-        { key: "games",        name: "Games",       sub: "SuperTux, OpenTTD, Cataclysm-DDA, Endless Sky, Angband, Brogue." },
         { key: "transmission", name: "Transmission", sub: "BitTorrent client." },
         { key: "monero",       name: "Monero",      sub: "Monero GUI wallet." },
         { key: "bitcoin",      name: "Bitcoin",     sub: "Bitcoin Core and Bitcoin Qt." },
-        { key: "claude",       name: "Claude Code", sub: "Anthropic's command-line agent." }
+        { key: "claude",       name: "Claude Code", sub: "Anthropic's command-line agent." },
+        { key: "signal",       name: "Signal",      sub: "Signal Desktop. About 700 MB with Electron." },
+        { key: "crush",        name: "Crush AI",    sub: "The Crush AI coding agent." },
+        { key: "mullvad",      name: "Mullvad VPN", sub: "Mullvad VPN app and daemon." },
+        { key: "games",        name: "Games",       sub: "SuperTux, OpenTTD, Cataclysm-DDA, Endless Sky, Angband, Brogue." }
     ]
 
     function parseInstalled(text) {

@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 2.62
+
+- System Monitor is btop again, and Mission Center is gone.
+- Lollypop is replaced by g4music, which plays the same library and still shows in the island and the widgets, and opens as a centred floating window.
+- The NixOS and Nix manuals are no longer installed.
+- The boot menu waits one second instead of five.
+- Signal, Crush and Mullvad are opt-in from Installs instead of installed by default. Existing machines keep them.
+- Transmission is opt-in from Installs as well.
+- PDFs open in Firefox; the separate PDF viewer is gone.
+- Backup still uses rsync. rclone and restic are no longer installed.
+- The Yazi shortcut and the unused zoxide and fzf tools are gone.
+- The installer configures the network when it is missing instead of offering to skip.
+- Chinese, Japanese and Korean fonts are no longer installed.
+
 ## 2.61
 
 - The system no longer runs systemd-oomd, which was killing browsers when zram filled while RAM was still free, and the kernel now kills the task that asked for the memory instead.

@@ -7,19 +7,16 @@
 
     environment.systemPackages = with pkgs; [
       fish
-      zoxide
       ripgrep
       fd
-      fzf
       btop
-      mission-center
       fastfetch
       lsd
       bat
       pv
       jq
-      signal-desktop
-      gurk-rs
+    ] ++ lib.optionals config.nixriot.signal [
+      pkgs.signal-desktop
     ];
   };
 }

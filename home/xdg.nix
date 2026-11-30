@@ -21,7 +21,7 @@
       "text/html" = "firefox.desktop";
       "x-scheme-handler/http" = "firefox.desktop";
       "x-scheme-handler/https" = "firefox.desktop";
-      "application/pdf" = "org.pwmt.zathura.desktop";
+      "application/pdf" = "firefox.desktop";
       "text/markdown" = "text-editor.desktop";
       "text/x-markdown" = "text-editor.desktop";
       "text/plain" = "text-editor.desktop";

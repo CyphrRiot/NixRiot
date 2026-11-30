@@ -65,6 +65,14 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name  = "g4music",
+    match = { class = "^com\\.github\\.neithern\\.g4music$" },
+    float = true,
+    size  = "60% 60%",
+    center = true,
+})
+
+hl.window_rule({
     name = "portal-gtk",
     match = { class = "xdg-desktop-portal-gtk" },
     float = true,

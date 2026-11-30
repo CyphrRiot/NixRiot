@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   gtk = {
     enable = true;
@@ -37,8 +37,11 @@
       gtk-theme = "Adwaita-dark";
       monospace-font-name = "JetBrainsMono Nerd Font 12";
     };
-    "org/gnome/Lollypop" = {
-      background-mode = true;
+    "com/github/neithern/g4music" = {
+      play-background = true;
+      color-scheme = lib.hm.gvariant.mkUint32 4;
+      sort-mode = lib.hm.gvariant.mkUint32 0;
+      monitor-changes = true;
     };
     "org/gnome/TextEditor" = {
       style-scheme = "tokyo-night";

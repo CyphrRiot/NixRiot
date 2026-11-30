@@ -458,7 +458,6 @@ ColumnLayout {
             BindRow { bindId: "terminal";       label: page.sys.tr("Terminal") }
             BindRow { bindId: "processViewer";  label: page.sys.tr("Process viewer") }
             BindRow { bindId: "browser";        label: page.sys.tr("Browser") }
-            BindRow { bindId: "fileManagerTui"; label: page.sys.tr("Files (TUI)") }
             BindRow { bindId: "notes";          label: page.sys.tr("Text editor") }
             BindRow { bindId: "crush";          label: page.sys.tr("Crush") }
             BindRow { bindId: "calculator";     label: page.sys.tr("Calculator") }

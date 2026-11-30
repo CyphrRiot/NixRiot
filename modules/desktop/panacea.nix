@@ -61,8 +61,8 @@ in
     networking.networkmanager.enable = true;
 
     services.mullvad-vpn = {
-      enable = true;
-      gui.enable = true;
+      enable = config.nixriot.mullvad;
+      gui.enable = config.nixriot.mullvad;
     };
 
     environment.sessionVariables = {
@@ -104,7 +104,6 @@ in
 
       ddcutil
       wireplumber
-      yazi
       xdg-utils
       glib
       gsettings-desktop-schemas

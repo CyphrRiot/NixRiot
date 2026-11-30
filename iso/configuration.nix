@@ -55,9 +55,8 @@ in
   boot.kernelParams = lib.mkForce [ "console=tty0" ];
   boot.consoleLogLevel = lib.mkForce 7;
 
-  # The live image does not need the desktop's kernel pin. Unknown hardware is
-  # the norm for an installer, so it runs the newest kernel we have.
-  boot.kernelPackages = lib.mkForce pkgs.linuxPackages_latest;
+  # The live image runs the same kernel as the installed system, so the
+  # installer needs only one kernel and one initrd in the store.
 
   # The installer image carries every filesystem it might have to handle, and
   # zfs is one of them. nixpkgs marks zfs broken on kernels newer than 6.18, so
@@ -100,7 +99,6 @@ in
     pkgs.transmission_4-gtk
     pkgs.mpv
     pkgs.gurk-rs
-    pkgs.mission-center
     pkgs.rclone
     pkgs.restic
     pkgs.zathura
@@ -108,7 +106,6 @@ in
     pkgs.foot
     pkgs.fish
     pkgs.git
-    pkgs.noto-fonts-cjk-sans
     pkgs.kora-icon-theme
     pkgs.bibata-cursors
   ];
@@ -120,7 +117,6 @@ in
 
   environment.systemPackages = with pkgs; [
     git
-    vim
     gptfdisk
     parted
     dosfstools

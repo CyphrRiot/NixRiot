@@ -148,15 +148,12 @@ pkgs.writeScriptBin "nixriot-install" ''
       echo "No network. NixRiot downloads the system from cache.nixos.org during"
       echo "the install, so it needs a connection before it touches the disk."
       echo
-      echo "  Enter  retry"
-      echo "  w      configure Wi-Fi / network (nmtui)"
-      echo "  skip   install anyway (only if the store already has everything)"
-      read -r answer
-      case "$answer" in
-        w|W) nmtui-connect </dev/tty >/dev/tty 2>&1 || true ;;
-        skip|SKIP) break ;;
-        *) : ;;
-      esac
+      if [ "$noninteractive" = 1 ]; then
+        echo "Unattended install with no network. Connect one and run again." >&2
+        exit 1
+      fi
+      echo "Configure Wi-Fi or Ethernet now. The install continues when it resolves."
+      nmtui-connect </dev/tty >/dev/tty 2>&1 || true
     done
   fi
 
@@ -271,6 +268,8 @@ pkgs.writeScriptBin "nixriot-install" ''
     nixos-generate-config --root /mnt --dir /mnt/etc/nixriot/hosts/installed
 
     printf '{\n  nixriotUser = "%s";\n  nixriot.hostName = "%s";\n}\n' "$user" "$host" > /mnt/etc/nixriot/hosts/installed/local.nix
+
+    printf '{\n  signal = false;\n  crush = false;\n  mullvad = false;\n}\n' > /mnt/etc/nixriot/hosts/installed/features.nix
 
     flake_ref="/mnt/etc/nixriot#installed"
   fi
