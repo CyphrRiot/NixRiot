@@ -17,6 +17,10 @@ Last updated: 2026-11-24.
    files and hand the Russian comments back. `panacea/UPSTREAM` records the
    reviewed revision and moves only once a revision has been read, so nothing is
    reviewed twice and skipped work stays visible in *Not yet changed*.
+   Panacea tracks Hyprland and Quickshell closely, and nixpkgs unstable carries
+   the pair it was written against. Do not pair a stable nixpkgs with an
+   unstable Panacea without testing the two together; pin a newer nixpkgs or
+   override the package instead.
 3. **One flake, with the machine's files inside it.** The installer writes
    `hosts/installed/local.nix` (username, plus any `nixriot` overrides) and
    generates `hosts/installed/hardware-configuration.nix`. Updates preserve

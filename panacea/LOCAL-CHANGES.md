@@ -24,6 +24,12 @@ revision has been reviewed, so `UPSTREAM` is the reviewed baseline.
   `panacea/assets/` because the shell reads `~/.config/panacea/assets/`.
 - `wallpapers/`: upstream set is third-party work with mixed terms and is
   not redistributed.
+- `panacea-shell.service`: Hyprland starts the shell itself, as an `exec-once`
+  in `hypr/hyprland.conf` and `hypr/lua/autostart.lua`, so there is no systemd
+  unit for it and no cgroup to kill on restart. Upstream added
+  `KillMode=process` to this unit in 1.0.25 so a shell restart stops taking
+  launched apps with it; that fix does not apply here, because the unit is not
+  carried.
 
 ## Changes made
 

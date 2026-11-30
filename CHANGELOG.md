@@ -361,7 +361,4 @@ the extractor drops headings, and anything above the first heading is ignored.
 - Add a `### Fixed` heading only when a release mixes fixes with changes.
 - `make release` will not run while `## Unreleased` is empty, and it renames that
   heading to the new version for you. Never edit `VERSION` by hand.
-- Releases before 2.0 live in [docs/CHANGELOG-archive.md](docs/CHANGELOG-archive.md),
-  so a machine that skips a long way reads the milestone notes rather than
-  twenty old sections. The updater stops at this heading, so keep release
-  sections above it.
+- The updater stops at this heading, so keep release sections above it.

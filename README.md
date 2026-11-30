@@ -105,21 +105,19 @@ NixRiot ships no wallet files and no secrets. You own those.
 - **fish** with a prompt of its own (hostname, directory, git branch, exit
   status), plus the OpenRiot aliases and functions.
 - **Helix** (the default editor), Crush, and a plain text editor.
-- **Firefox** and zathura. Firefox opens with the Matte Black theme, installed
-  for every profile. LibreOffice is optional: install it from
+- **Firefox**, which also opens PDFs. Firefox opens with the Matte Black theme,
+  installed for every profile. LibreOffice is optional: install it from
   **Settings → Installs**, or set `nixriot.office = true;` in
   `/etc/nixriot/hosts/installed/local.nix` and run `rebuild`. LibreOffice opens
   with the dark theme on its first launch.
-- **Media**: mpv, Lollypop, and Transmission, which is installed by default and
-  can be removed from Installs.
-- **Signal** Desktop, with `gurk` for the terminal, which is the only Signal
-  OpenRiot could have: OpenBSD has no desktop client.
+- **Media**: mpv and Gapless. Transmission is opt-in from Installs.
+- **Signal** Desktop is opt-in from Installs.
 - **Crypto** (opt-in): Monero GUI, Bitcoin Core. GlyphRiot is installed by
   default.
-- **Mullvad VPN**: the daemon and the desktop app are installed and enabled by
-  default, with the GUI in the app launcher and the `mullvad` command line.
-- **Security**: firewall, sysctl hardening, MAC randomization, `restic` and
-  `rclone` for backups. The SSH server is off by default and is switched on in
+- **Mullvad VPN** is opt-in from Installs: the daemon and the desktop app, with
+  the GUI in the app launcher and the `mullvad` command line.
+- **Security**: firewall, sysctl hardening, MAC randomization. The SSH server is
+  off by default and is switched on in
   **Settings → Security → Remote Access**, which rebuilds the system with
   password and root logins refused.
 - The **NixRiot wallpaper set** (39 WebP images, `01.webp` through `39.webp`).
@@ -135,7 +133,7 @@ NixRiot ships no wallet files and no secrets. You own those.
 Grab the latest image and write it to a USB stick. No build tools required.
 
 - **Download page:** [github.com/CyphrRiot/NixRiot/releases/latest](https://github.com/CyphrRiot/NixRiot/releases/latest)
-- **Image:** `NixRiot.iso` (about 1.97 GiB, just under GitHub's 2 GiB asset limit)
+- **Image:** `NixRiot.iso` (about 1.92 GiB, under GitHub's 2 GiB asset limit)
 
 Images from 2.34 through 2.55 were withdrawn: their installer could not mount
 the live store. Use 2.56 or newer.
@@ -340,11 +338,10 @@ another application land in the same view.
 | `SUPER + B` | Firefox |
 | `SUPER + F` | Panacea Files |
 | `SUPER + E` | Panacea Files (alternate) |
-| `SUPER + SHIFT + E` | Yazi in the terminal |
 | `SUPER + O` | Text editor |
 | `SUPER + C` | Crush |
 | `SUPER + =` | Calculator (floating, centered) |
-| `SUPER + SHIFT + K` | Music player (Lollypop) |
+| `SUPER + SHIFT + K` | Music player (Gapless) |
 | `SUPER + Q` | Close window |
 | `SUPER + W` | Toggle floating |
 | `SUPER + SHIFT + Space` | Float, resize, center |
@@ -362,8 +359,6 @@ another application land in the same view.
 | `SUPER + N` | Night light on or off |
 | `SUPER + M` or `XF86Mail` | Proton Mail |
 | `SUPER + X` | X (compose with `SUPER + SHIFT + X`) |
-
-`gurk`, the Signal terminal client, is CLI-only: type `gurk` in a terminal.
 
 ### Workspaces and movement
 
@@ -411,14 +406,14 @@ full set.
 
 | Module | Packages |
 |---|---|
-| `apps/shell.nix` | fish, zoxide, ripgrep, fd, fzf, btop, fastfetch, lsd, bat, pv, jq, signal-desktop, gurk-rs |
-| `apps/editors.nix` | helix, gnome-text-editor, crush, git |
-| `apps/media.nix` | mpv, lollypop, ffmpeg, ffmpegthumbnailer, cava, transmission (on by default) |
-| `apps/office.nix` | zathura, firefox with the Matte Black theme, file-roller, GNOME Calculator, GNOME Disks, libreoffice (optional) |
-| `desktop/panacea.nix` | hyprland, quickshell, hyprpaper, hyprsunset, hypridle, foot, grim, slurp, wl-clipboard, cliphist, wf-recorder, yazi, swappy, mpvpaper, and the rest of the shell's runtime (tesseract with `nixriot.ocr`) |
+| `apps/shell.nix` | fish, ripgrep, fd, btop, fastfetch, lsd, bat, pv, jq, signal-desktop (optional) |
+| `apps/editors.nix` | helix, gnome-text-editor, git, crush (optional) |
+| `apps/media.nix` | mpv, gapless, ffmpeg, ffmpegthumbnailer, cava, transmission (optional) |
+| `apps/office.nix` | firefox with the Matte Black theme, file-roller, GNOME Calculator, GNOME Disks, libreoffice (optional) |
+| `desktop/panacea.nix` | hyprland, quickshell, hyprpaper, hyprsunset, hypridle, foot, grim, slurp, wl-clipboard, cliphist, wf-recorder, swappy, mpvpaper, mullvad (optional), and the rest of the shell's runtime (tesseract with `nixriot.ocr`) |
 | `desktop/theme.nix` | JetBrains Mono Nerd Font, Material Design icons, Noto fonts, Bibata cursors, Kora icons |
 | `crypto/*` | monero-gui, bitcoin and bitcoind, glyphriot, wireguard-tools |
-| `security/*` | restic, rclone, firewall, opt-in SSH, sysctl hardening |
+| `security/*` | firewall, opt-in SSH, sysctl hardening |
 | `apps/games.nix` | optional, off by default |
 
 ---
@@ -432,9 +427,8 @@ for NixOS.
 |---|---|
 | `vim`, `vi` | Helix (`hx`) |
 | `helix` | `hx` |
-| `signal` | Signal TUI (`gurk`) |
 | `ls`, `ll`, `la` | `lsd`, `lsd -l`, `lsd -la` |
-| `music` | `lollypop` |
+| `music` | Gapless (`g4music`) |
 | `rebuild` | `sudo nixos-rebuild switch --flake /etc/nixriot#installed` |
 | `more` | `more -e` |
 | `dum` | top 10 largest items in the current directory |
@@ -460,17 +454,19 @@ placement opens its panels above the capsule instead of below it.
 
 ### Installs
 
-Optional applications live in **Settings → Installs**: LibreOffice, the games
-collection, Transmission, Monero GUI, Bitcoin Core and Claude Code.
+Optional applications live in **Settings → Installs**: LibreOffice, Transmission,
+Monero GUI, Bitcoin Core, Claude Code, Signal, Crush AI, Mullvad VPN and the
+games collection.
 The search box matches package names from the pinned nixpkgs, so a package that
 is not in that list, or anything else from nixpkgs, can be installed by name.
 Install and Remove run a rebuild in the background; the button shows what it is
 doing. Your selection is kept in `/etc/nixriot/hosts/installed/features.nix`,
 which an update preserves, and the same switches exist in `local.nix`
-(`nixriot.office`, `nixriot.games`, `nixriot.crypto.monero`,
-`nixriot.crypto.bitcoin`, `nixriot.claude`) if you
-prefer to edit there. The games collection is off by default;
-LibreOffice is about 1 GB.
+(`nixriot.office`, `nixriot.games`, `nixriot.media.transmission`,
+`nixriot.signal`, `nixriot.crush`, `nixriot.mullvad`,
+`nixriot.crypto.monero`, `nixriot.crypto.bitcoin`, `nixriot.claude`) if you
+prefer to edit there. The games collection, LibreOffice and the four network
+apps above are off by default; LibreOffice is about 1 GB.
 
 ### Your own packages
 
@@ -606,8 +602,9 @@ back up; the flake never ships them.
 
 ## VPN
 
-Mullvad VPN is installed and enabled by default: the daemon starts at boot and
-the desktop app is in the app launcher. The `mullvad` command line works too:
+Mullvad VPN is opt-in from **Settings → Installs**. Once installed, the daemon
+starts at boot and the desktop app is in the app launcher. The `mullvad` command
+line works too:
 
 ```sh
 sudo mullvad account login

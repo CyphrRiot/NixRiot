@@ -4,6 +4,7 @@ result-*
 AGENTS.md
 SHA256SUMS
 SHA256SUMS.sig
+.crush
 
 # Source JPEGs for the wallpaper set. The shipped form is panacea/hypr/wallpaper/*.webp.
 Wallpapers/
