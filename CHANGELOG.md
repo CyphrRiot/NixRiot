@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.64
+
+- The installer is the netinstall again, and the unused offline-image scaffolding is gone.
+
 ## 2.63
 
 - The chosen audio output is restored at login, so headphones stay selected across reboots.

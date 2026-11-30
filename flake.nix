@@ -66,35 +66,8 @@
         modules = [ ./iso/configuration.nix ];
       };
 
-      nixosConfigurations.live-offline = lib.nixosSystem {
-        inherit system specialArgs;
-        modules = [ ./iso/offline.nix ];
-      };
-
-      nixosConfigurations.seed = lib.nixosSystem {
-        inherit system specialArgs;
-        modules = [
-          ./hosts/seed/configuration.nix
-          home-manager.nixosModules.home-manager
-          ({ config, ... }:
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = specialArgs // {
-              nixriotUser = "user";
-              nixriotApps = true;
-              nixriotSignal = config.nixriot.signal;
-              nixriotCrush = config.nixriot.crush;
-            };
-            home-manager.users.user = import ./home;
-          })
-        ];
-      };
-
       packages.${system} = {
         iso = self.nixosConfigurations.live.config.system.build.isoImage;
-
-        iso-offline = self.nixosConfigurations.live-offline.config.system.build.isoImage;
 
         installer = import ./installer { pkgs = nixpkgs.legacyPackages.${system}; };
       };
