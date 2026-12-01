@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 2.68
+
+- Fix Gapless Music Player size
+- Play music in the background after Music Player (gapless) closes
+
 ## 2.67
 
 - Stay awake has a shortcut, SUPER + SHIFT + A, and appears in Settings under Keys.
