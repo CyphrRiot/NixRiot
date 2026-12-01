@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.65
+
+- The machine no longer suspends on idle when it is on power with an external display attached. The lock screen and the screen blank still happen.
+
 ## 2.64
 
 - The installer is the netinstall again, and the unused offline-image scaffolding is gone.
