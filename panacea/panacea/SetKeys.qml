@@ -409,6 +409,7 @@ ColumnLayout {
             BindRow { bindId: "fileManager";   label: page.sys.tr("File manager") }
             BindRow { bindId: "pillVault";     label: page.sys.tr("Password manager") }
             BindRow { bindId: "backup";        label: page.sys.tr("Backup & Restore") }
+            BindRow { bindId: "keepAwake";     label: page.sys.tr("Stay awake") }
 
             Head { text: page.sys.tr("System") }
             BindRow { bindId: "lockScreen"; label: page.sys.tr("Lock Screen") }

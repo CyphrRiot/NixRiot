@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.67
+
+- Stay awake has a shortcut, SUPER + SHIFT + A, and appears in Settings under Keys.
+
 ## 2.66
 
 - Settings can be used without a mouse: Up and Down move through the sidebar, Left and Right through the page tabs, and Tab reaches the switches, sliders and buttons on the page.

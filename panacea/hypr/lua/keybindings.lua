@@ -42,6 +42,7 @@ B("pillVault",    mainMod .. " + SHIFT + P",     hl.dsp.exec_cmd(QS .. "password
 B("pillPomodoro", mainMod .. " + comma",         hl.dsp.exec_cmd(QS .. "pomodoro"))
 B("backup",       mainMod .. " + SHIFT + R",     hl.dsp.exec_cmd(QS .. "backup"))
 B("installs",     mainMod .. " + SHIFT + I",     hl.dsp.exec_cmd(QS .. "installs"))
+B("keepAwake",    mainMod .. " + SHIFT + A",     hl.dsp.exec_cmd(QS .. "keepAwake"))
 
 -- Voice to text (voxtype): hold the key, speak, release, and the text is
 -- inserted into the active field. One key, two binds: pressing starts the

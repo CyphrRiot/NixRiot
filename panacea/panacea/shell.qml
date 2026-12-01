@@ -4449,6 +4449,7 @@ PanelWindow {
         function overview(): void { root.toggleOverview(); }
         function launchpad(): void { root.toggleLaunchpad(); }
         function controls(): void { root.togglePage("main"); }
+        function keepAwake(): void { root.toggleKeepAwake(); }
         function chat(): void { root.page = "chat"; root.expanded = true; root.holdOpen = true; }
         function chatService(name: string): void { if (["chat", "gemini", "chatgpt", "deepseek"].indexOf(name) < 0) return; root.islandChatService = name; root.page = "chat"; root.expanded = true; root.holdOpen = true; }
         function wifi(): void {

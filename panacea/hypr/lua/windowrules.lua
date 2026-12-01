@@ -68,7 +68,7 @@ hl.window_rule({
     name  = "g4music",
     match = { class = "^com\\.github\\.neithern\\.g4music$" },
     float = true,
-    size  = "60% 60%",
+    size  = "75% 80%",
     center = true,
 })
 
