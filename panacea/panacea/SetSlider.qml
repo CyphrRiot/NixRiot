@@ -45,6 +45,12 @@ ColumnLayout {
         readonly property real span: Math.max(1e-6, sl.to - sl.from)
         readonly property real frac: Math.max(0, Math.min(1, (sl.value - sl.from) / span))
 
+        activeFocusOnTab: true
+        Keys.onLeftPressed: sl.moved(Math.max(sl.from, sl.value - sl.step))
+        Keys.onRightPressed: sl.moved(Math.min(sl.to, sl.value + sl.step))
+        Keys.onDownPressed: sl.moved(Math.max(sl.from, sl.value - sl.step))
+        Keys.onUpPressed: sl.moved(Math.min(sl.to, sl.value + sl.step))
+
         function pick(px) {
             var f = Math.max(0, Math.min(1, px / Math.max(1, bar.width)));
             var raw = sl.from + f * span;
@@ -74,8 +80,8 @@ ColumnLayout {
             anchors.verticalCenter: parent.verticalCenter
             x: Math.max(0, Math.min(bar.width - width, bar.width * bar.frac - width / 2))
             color: sl.sys.colOn
-            border.width: 2
-            border.color: Qt.lighter(sl.sys.colOn, 1.6)
+            border.width: bar.activeFocus ? 3 : 2
+            border.color: Qt.lighter(sl.sys.colOn, bar.activeFocus ? 1.9 : 1.6)
         }
 
         MouseArea {

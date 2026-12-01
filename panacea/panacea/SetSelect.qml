@@ -14,6 +14,14 @@ RowLayout {
     Layout.fillWidth: true
     spacing: 12
 
+    function step(d) {
+        if (!sel.options.length) return;
+        var i = 0;
+        for (var k = 0; k < sel.options.length; k++)
+            if (sel.options[k].id === sel.value) i = k;
+        sel.picked(sel.options[(i + d + sel.options.length) % sel.options.length].id);
+    }
+
     Text {
         Layout.fillWidth: true
         text: sel.label
@@ -23,9 +31,15 @@ RowLayout {
     }
 
     Rectangle {
+        id: segBox
         Layout.preferredWidth: segs.implicitWidth + 6
         Layout.preferredHeight: 30
         radius: 10
+        activeFocusOnTab: true
+        Keys.onLeftPressed: sel.step(-1)
+        Keys.onRightPressed: sel.step(1)
+        border.width: segBox.activeFocus ? 2 : 0
+        border.color: sel.sys.colOn
         color: Qt.rgba(sel.sys.colFg.r, sel.sys.colFg.g, sel.sys.colFg.b, 0.07)
 
         RowLayout {

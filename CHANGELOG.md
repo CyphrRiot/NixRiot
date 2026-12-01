@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.66
+
+- Settings can be used without a mouse: Up and Down move through the sidebar, Left and Right through the page tabs, and Tab reaches the switches, sliders and buttons on the page.
+
 ## 2.65
 
 - The machine no longer suspends on idle when it is on power with an external display attached. The lock screen and the screen blank still happen.

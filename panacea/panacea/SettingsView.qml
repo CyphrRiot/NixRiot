@@ -11,6 +11,39 @@ Item {
     property var sys
     property int tab: 0
 
+    focus: true
+
+    function visibleGroups() {
+        var out = [];
+        for (var i = 0; i < groups.length; i++)
+            if (groupMatches(groups[i])) out.push(i);
+        return out;
+    }
+    function stepGroup(d) {
+        var v = visibleGroups();
+        if (!v.length) return;
+        var cur = 0;
+        for (var i = 0; i < v.length; i++)
+            if (groups[v[i]].id === activeGroup.id) cur = i;
+        var n = Math.max(0, Math.min(v.length - 1, cur + d));
+        if (n !== cur) goGroup(groups[v[n]]);
+    }
+    function stepPage(d) {
+        var pages = groupPages;
+        if (!pages.length) return;
+        var cur = 0;
+        for (var i = 0; i < pages.length; i++)
+            if (pages[i].index === tab) cur = i;
+        var n = Math.max(0, Math.min(pages.length - 1, cur + d));
+        if (n !== cur) go(pages[n].index);
+    }
+
+    Keys.onUpPressed:    stepGroup(-1)
+    Keys.onDownPressed:  stepGroup(1)
+    Keys.onLeftPressed:  stepPage(-1)
+    Keys.onRightPressed: stepPage(1)
+    Keys.onEscapePressed: view.sys.collapse()
+
     implicitWidth: 980
     // Report the active page's own height so the island can grow to fit it.
     // chromeHeight is the arrow row, the tab row, and the two 12px gaps above
@@ -130,7 +163,10 @@ Item {
         }
         view.sys.settingsSection = "";
     }
-    Component.onCompleted: view.goToSection(view.sys.settingsSection)
+    Component.onCompleted: {
+        view.goToSection(view.sys.settingsSection)
+        view.forceActiveFocus()
+    }
     Connections {
         target: view.sys
         function onSettingsSectionChanged() { view.goToSection(view.sys.settingsSection); }
@@ -266,7 +302,9 @@ Item {
                               ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.07)
                               : "transparent")
                     border.width: 1
-                    border.color: navItem.active
+                    border.color: navItem.activeFocus
+                                  ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.85)
+                                  : navItem.active
                                   ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.35)
                                   : "transparent"
                     Behavior on color { ColorAnimation { duration: view.sys.animFade } }
@@ -370,10 +408,15 @@ Item {
                         id: pageTab
                         required property var modelData
                         readonly property bool selected: view.tab === modelData.index
+                        activeFocusOnTab: true
+                        Keys.onReturnPressed: view.go(pageTab.modelData.index)
+                        Keys.onEnterPressed: view.go(pageTab.modelData.index)
                         Layout.preferredWidth: Math.max(96, pageTabLabel.implicitWidth + 24)
                         Layout.preferredHeight: 32
                         radius: 10
-                        color: selected ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.18)
+                        color: pageTab.activeFocus
+                               ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.3)
+                               : selected ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.18)
                                         : Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.06)
                         Text {
                             id: pageTabLabel

@@ -22,8 +22,13 @@ Rectangle {
               ? Qt.rgba(btn.sys.colOn.r, btn.sys.colOn.g, btn.sys.colOn.b, 0.34)
               : Qt.rgba(btn.sys.colOn.r, btn.sys.colOn.g, btn.sys.colOn.b, 0.22))
            : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent")
-    border.width: 1
-    border.color: btn.primary ? btn.sys.colOn : btn.sys.colLine
+    border.width: btn.activeFocus ? 2 : 1
+    border.color: btn.activeFocus ? btn.sys.colOn
+                : btn.primary ? btn.sys.colOn : btn.sys.colLine
+    activeFocusOnTab: true
+    Keys.onSpacePressed: if (btn.enabled) btn.clicked()
+    Keys.onReturnPressed: if (btn.enabled) btn.clicked()
+    Keys.onEnterPressed: if (btn.enabled) btn.clicked()
 
     Behavior on color { ColorAnimation { duration: btn.sys.animFade } }
     Behavior on opacity { NumberAnimation { duration: btn.sys.animFade } }

@@ -40,6 +40,14 @@ RowLayout {
         Layout.preferredHeight: 26
         Layout.alignment: Qt.AlignVCenter
         radius: height / 2
+        activeFocusOnTab: true
+        Keys.onSpacePressed: row.toggled(!row.on)
+        Keys.onReturnPressed: row.toggled(!row.on)
+        Keys.onEnterPressed: row.toggled(!row.on)
+        Keys.onLeftPressed: row.toggled(false)
+        Keys.onRightPressed: row.toggled(true)
+        border.width: track.activeFocus ? 2 : 0
+        border.color: row.sys.colOn
         color: row.on ? row.sys.colOn
                       : Qt.rgba(row.sys.colFg.r, row.sys.colFg.g, row.sys.colFg.b, 0.10)
         Behavior on color { ColorAnimation { duration: row.sys.animFade } }
