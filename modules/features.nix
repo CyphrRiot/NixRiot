@@ -112,6 +112,43 @@ in
       mode = "0644";
     };
 
+    # The resolved state of every switch, straight from the running config. The
+    # Installs page reads /var/lib/nixriot/features.json, which is written by the
+    # panel and predates whatever options were added since; a key missing from it
+    # showed as installed=false even when the machine came with the app.
+    environment.etc."nixriot-features-state.json".text = builtins.toJSON {
+      office = cfg.office;
+      games = cfg.games;
+      transmission = cfg.media.transmission;
+      signal = cfg.signal;
+      crush = cfg.crush;
+      mullvad = cfg.mullvad;
+      claude = cfg.claude;
+      ssh = cfg.ssh;
+    };
+
+    # Fill in only the keys the state file is missing, so a real choice made in
+    # the panel is never overwritten. jq here is gojq, whose -s slurps per file,
+    # so the defaults are passed as --argjson instead.
+    system.activationScripts.nixriotFeaturesState = ''
+      state="${stateFile}"
+      defaults="/etc/nixriot-features-state.json"
+      if [ -r "$defaults" ]; then
+        if [ ! -f "$state" ]; then
+          cp "$defaults" "$state"
+        else
+          merged="$(mktemp)"
+          if out=$(${pkgs.jq}/bin/jq --argjson d "$(cat "$defaults")" '$d * .' "$state" 2>/dev/null); then
+            printf '%s\n' "$out" > "$merged"
+            mv "$merged" "$state"
+          else
+            rm -f "$merged"
+          fi
+        fi
+        chmod 644 "$state"
+      fi
+    '';
+
     systemd.tmpfiles.rules = [
       "d ${stateDir} 0755 root root -"
       "d /run/nixriot-features 0755 root root -"

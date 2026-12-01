@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 2.72
+
+> Trust, but verify: the install list.
+
+- Installs no longer offers to install Signal, Crush AI or Mullvad on a machine that already has them. The page was reading a state file older than those switches, so an app that shipped in the base system showed up as missing. The running configuration now tops up that file on every switch, leaving any choice you made yourself alone.
+
 ## 2.71
 
 > Small release, sharp edges filed off.
