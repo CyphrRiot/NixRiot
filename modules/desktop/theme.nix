@@ -13,9 +13,24 @@
       noto-fonts
       noto-fonts-color-emoji
       noto-fonts-lgc-plus
+      noto-fonts-cjk-sans
+      noto-fonts-cjk-serif
+      dejavu_fonts
+      liberation_ttf
+      unifont
+      gyre-fonts
+      freefont_ttf
+      font-cursor-misc
+      font-misc-misc
+      font-alias
     ];
 
-    fonts.fontconfig.defaultFonts.monospace = [ "JetBrainsMono Nerd Font" ];
+    fonts.fontconfig.defaultFonts = {
+      sansSerif = [ "Noto Sans" "DejaVu Sans" ];
+      serif     = [ "Noto Serif" "DejaVu Serif" ];
+      monospace = [ "JetBrainsMono Nerd Font" ];
+      emoji     = [ "Noto Color Emoji" ];
+    };
 
     environment.systemPackages = with pkgs; [
       (runCommand "nixriot-cursors" { } ''

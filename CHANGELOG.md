@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.70
+
+- Text no longer falls back to the wrong font: Noto, DejaVu, Liberation, Unifont and the X core fonts are all installed again, with the default families set explicitly.
+
 ## 2.69
 
 - fastfetch shows the NixRiot mark instead of the NixOS logo.
