@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.69
+
+- fastfetch shows the NixRiot mark instead of the NixOS logo.
+
 ## 2.68
 
 - Fix Gapless Music Player size

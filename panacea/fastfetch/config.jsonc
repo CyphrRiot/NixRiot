@@ -5,10 +5,9 @@
   // dimmed. The accent line is rewritten by
   // hypr/scripts/switch_theme.sh -- leave the marker below alone.
   "logo": {
-    "source": "nixos_small",
-    "padding": { "top": 3, "left": 3, "right": 4 },
-    // panacea:accent
-    "color": { "1": "31", "2": "32" }
+    "type": "file",
+    "source": "~/.config/fastfetch/logo.txt",
+    "padding": { "top": 3, "left": 3, "right": 4 }
   },
 
   "display": {
