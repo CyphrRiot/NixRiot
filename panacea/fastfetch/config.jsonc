@@ -24,7 +24,7 @@
     "break",
     {
       "type": "title",
-      "format": "{user-name}@{host-name}"
+      "format": "\u001b[38;2;80;201;195m{user-name}\u001b[0m\u001b[38;2;138;112;107m@\u001b[0m\u001b[38;2;199;146;234m{host-name}\u001b[0m"
     },
     { "type": "separator", "string": "─" },
 

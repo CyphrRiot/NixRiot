@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 2.71
+
+> Small release, sharp edges filed off.
+
+- The fastfetch header is no longer one flat colour. Your user name, the `@` and the machine name are painted separately, in the same teal, grey and violet the shell prompt uses, so a glance tells you who and where you are.
+- The mark above it is the NixRiot logo, in colour, sized so the floating terminal does not wrap it.
+
 ## 2.70
 
 - Text no longer falls back to the wrong font: Noto, DejaVu, Liberation, Unifont and the X core fonts are all installed again, with the default families set explicitly.
