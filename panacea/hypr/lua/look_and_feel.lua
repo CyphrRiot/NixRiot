@@ -67,6 +67,9 @@ hl.config({
         disable_hyprland_logo   = true,
         background_color        = "rgb(000000)",
         animate_manual_resizes  = true,
+        -- A window that asks to be activated gets focus, so a new terminal is
+        -- ready to type in instead of needing a click first.
+        focus_on_activate       = true,
         -- GTK4 surfaces on this GPU leave stale damage while scrolling when
         -- variable refresh is on; a fixed repaint tick clears it.
         vrr                     = 0,

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 2.73
+
+> 🦩 The Flamingo edition.
+
+- In the file manager, Enter now finishes a rename instead of opening the file, Page Up and Page Down move a screen at a time, Home and End jump to the ends of the list, and F5 refreshes the folder.
+- Super + Alt and an arrow key snap the active window to that half of the screen; Super + Alt + Enter fills it. Snapping used to leave the window floating.
+- A new terminal opens focused and ready to type, instead of behind the window it was launched from.
+- Super + U opens the Update page.
+
 ## 2.72
 
 > Trust, but verify: the install list.

@@ -43,6 +43,7 @@ B("pillPomodoro", mainMod .. " + comma",         hl.dsp.exec_cmd(QS .. "pomodoro
 B("backup",       mainMod .. " + SHIFT + R",     hl.dsp.exec_cmd(QS .. "backup"))
 B("installs",     mainMod .. " + SHIFT + I",     hl.dsp.exec_cmd(QS .. "installs"))
 B("keepAwake",    mainMod .. " + SHIFT + A",     hl.dsp.exec_cmd(QS .. "keepAwake"))
+B("pillUpdate",   mainMod .. " + U",             hl.dsp.exec_cmd(QS .. "update"))
 
 -- Voice to text (voxtype): hold the key, speak, release, and the text is
 -- inserted into the active field. One key, two binds: pressing starts the
@@ -70,7 +71,17 @@ end)
 -- Basic binds
 -- Letters are case-insensitive in Hyprland: SUPER+f == SUPER+F
 local CLOSE = os.getenv("HOME") .. "/.config/panacea/scripts/smart_close.sh"
-B("terminal",     mainMod .. " + Return",    hl.dsp.exec_cmd(p.terminal))
+-- Spawn the terminal and then focus it, so it is live without a click.
+B("terminal", mainMod .. " + Return", function()
+    hl.dispatch(hl.dsp.exec_cmd(p.terminal))
+    hl.timer(function()
+        local target = nil
+        for _, w in ipairs(hl.get_windows()) do
+            if w.class == "footclient" or w.class == "foot" then target = w end
+        end
+        if target then hl.dispatch(hl.dsp.focus({ window = target })) end
+    end, { timeout = 150, type = "oneshot" })
+end)
 B("terminalFloat", mainMod .. " + SHIFT + Return", hl.dsp.exec_cmd(p.terminalFloat))
 B("processViewer", mainMod .. " + T",        hl.dsp.exec_cmd(p.processViewer))
 B("closeWindow",  mainMod .. " + Q",         hl.dsp.exec_cmd(CLOSE))
@@ -160,20 +171,36 @@ B("resizeNarrower", mainMod .. " + bracketleft",  hl.dsp.window.resize({ x = -30
 B("resizeTaller",   mainMod .. " + SHIFT + bracketright", hl.dsp.window.resize({ x = 0, y = 30,  relative = true }), { repeating = true })
 B("resizeShorter",  mainMod .. " + SHIFT + bracketleft",  hl.dsp.window.resize({ x = 0, y = -30, relative = true }), { repeating = true })
 
--- Floating window on the right half, leaving the left half of the screen visible
-B("tileRightHalf", mainMod .. " + ALT + right", function()
+-- Snap the active window to half the monitor, still tiled, so later windows
+-- open beside it instead of behind a floating layer.
+local function snapHalf(dir)
     local win = hl.get_active_window()
     if not win then return end
     local mon = win.monitor or hl.get_active_monitor()
     if not mon then return end
-    if not win.floating then
+
+    if win.floating then
         hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
     end
-    local w = math.floor(mon.width / 2)
-    local h = math.floor(mon.height)
-    hl.dispatch(hl.dsp.window.resize({ x = w, y = h, relative = false }))
-    hl.dispatch(hl.dsp.window.move({ x = mon.x + w, y = mon.y, relative = false }))
-end)
+
+    local hw = math.floor(mon.width / 2)
+    if dir == "left" or dir == "right" then
+        hl.dispatch(hl.dsp.window.resize({ x = hw, y = mon.height, relative = false }))
+        hl.dispatch(hl.dsp.window.move({ x = mon.x + (dir == "right" and hw or 0),
+                                         y = mon.y, relative = false }))
+    else
+        local hh = math.floor(mon.height / 2)
+        hl.dispatch(hl.dsp.window.resize({ x = mon.width, y = hh, relative = false }))
+        hl.dispatch(hl.dsp.window.move({ x = mon.x, y = mon.y + (dir == "down" and hh or 0),
+                                         relative = false }))
+    end
+end
+
+B("tileLeftHalf",   mainMod .. " + ALT + left",  function() snapHalf("left")  end)
+B("tileRightHalf",  mainMod .. " + ALT + right", function() snapHalf("right") end)
+B("tileTopHalf",    mainMod .. " + ALT + up",    function() snapHalf("up")    end)
+B("tileBottomHalf", mainMod .. " + ALT + down",  function() snapHalf("down")  end)
+B("tileFill",       mainMod .. " + ALT + Return", hl.dsp.window.fullscreen())
 
 -- Workspaces
 B("emptyWorkspace", mainMod .. " + Space",   hl.dsp.focus({ workspace = "empty" }))

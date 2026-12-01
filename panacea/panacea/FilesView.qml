@@ -814,17 +814,47 @@ Item {
         if (n === 0) return;
         view.current = Math.max(0, Math.min(n - 1, view.current + delta));
     }
-    Keys.onUpPressed:    view.openWithFile.length ? appList.step(-1)
-                       : view.step(view.mode === "grid" ? -view.gridCols : -1)
-    Keys.onDownPressed:  view.openWithFile.length ? appList.step(1)
-                       : view.step(view.mode === "grid" ?  view.gridCols :  1)
-    Keys.onLeftPressed:  if (view.mode === "grid") view.step(-1)
-    Keys.onRightPressed: if (view.mode === "grid") view.step(1)
-    Keys.onReturnPressed: view.openWithFile.length ? view.openWith(appList.currentFile())
-                                                   : view.activate(view.current)
-    Keys.onEnterPressed:  view.openWithFile.length ? view.openWith(appList.currentFile())
-                                                   : view.activate(view.current)
+    function pageStep(dir) {
+        if (view.mode === "grid") {
+            var rows = Math.max(1, Math.floor(grid.height / grid.cellHeight));
+            view.step(dir * rows * view.gridCols);
+        } else {
+            view.step(dir * Math.max(1, Math.floor(list.height / 42)));
+        }
+    }
+    Keys.onUpPressed: {
+        if (view.dialogMode.length) return;
+        view.openWithFile.length ? appList.step(-1)
+                                 : view.step(view.mode === "grid" ? -view.gridCols : -1);
+    }
+    Keys.onDownPressed: {
+        if (view.dialogMode.length) return;
+        view.openWithFile.length ? appList.step(1)
+                                 : view.step(view.mode === "grid" ? view.gridCols : 1);
+    }
+    Keys.onLeftPressed: {
+        if (view.dialogMode.length) return;
+        if (view.mode === "grid") view.step(-1);
+    }
+    Keys.onRightPressed: {
+        if (view.dialogMode.length) return;
+        if (view.mode === "grid") view.step(1);
+    }
+    Keys.onReturnPressed: {
+        if (view.dialogMode.length) return;
+        view.openWithFile.length ? view.openWith(appList.currentFile())
+                                 : view.activate(view.current);
+    }
+    Keys.onEnterPressed: {
+        if (view.dialogMode.length) return;
+        view.openWithFile.length ? view.openWith(appList.currentFile())
+                                 : view.activate(view.current);
+    }
     Keys.onPressed: event => {
+        if (event.key === Qt.Key_PageUp)   { if (!view.dialogMode.length) view.pageStep(-1); event.accepted = true; return; }
+        if (event.key === Qt.Key_PageDown) { if (!view.dialogMode.length) view.pageStep(1);  event.accepted = true; return; }
+        if (event.key === Qt.Key_Home)     { if (!view.dialogMode.length) view.current = 0;   event.accepted = true; return; }
+        if (event.key === Qt.Key_End)      { if (!view.dialogMode.length) view.current = Math.max(0, entries.count - 1); event.accepted = true; return; }
         if (event.key === Qt.Key_Backspace) {
             if (view.filter.length) {
                 view.filter = view.filter.slice(0, -1);
@@ -856,6 +886,11 @@ Item {
         if (event.key === Qt.Key_F2) {
             var r = view.currentPath();
             if (r.length) view.startRename(r);
+            event.accepted = true;
+            return;
+        }
+        if (event.key === Qt.Key_F5) {
+            view.refresh();
             event.accepted = true;
             return;
         }

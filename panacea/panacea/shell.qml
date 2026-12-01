@@ -4472,6 +4472,7 @@ PanelWindow {
             root.showWifiToast(ssid || "Wi-Fi Network", parseInt(quality) || 85, false);
         }
         function settings(): void { root.settingsTab = 0; root.togglePage("settings"); }
+        function update(): void { root.openSettingsAt("update"); }
         function settingsAt(tab: string): void {
             root.settingsTab = parseInt(tab) || 0;
             if (root.page !== "settings" || !root.expanded) root.togglePage("settings");
