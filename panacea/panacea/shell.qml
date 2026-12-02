@@ -1699,25 +1699,7 @@ PanelWindow {
         root.wsList = root.wsRaw;
     }
 
-    Item {
-        id: fileDrag
-        width: 1
-        height: 1
-        visible: false
-
-        property string uri: ""
-
-        Drag.dragType: Drag.Automatic
-        Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
-        Drag.proposedAction: Qt.CopyAction
-        Drag.mimeData: ({ "text/uri-list": fileDrag.uri,
-                          "text/plain": decodeURI(fileDrag.uri.replace(/file:\/\//g, "")) })
-    }
-    Timer {
-        id: fileDragStart
-        interval: 90
-        onTriggered: fileDrag.Drag.active = true
-    }
+    property bool fileDragActive: false
 
     property bool overviewOpen: false
     function openOverview() {
@@ -1907,14 +1889,6 @@ PanelWindow {
     }
 
     signal filesChanged()
-
-    function startFileDrag(path, fromWindow) {
-        var list = Array.isArray(path) ? path : [path];
-        fileDrag.uri = list.map(function (p) { return "file://" + String(p).split("/").map(encodeURIComponent).join("/"); }).join("\r\n");
-        if (fromWindow) { fileDrag.Drag.active = true; return; }
-        root.collapse();
-        fileDragStart.restart();
-    }
 
     readonly property int filesListH: Math.round((screen ? screen.height : 1080) * 0.64)
 
@@ -5034,7 +5008,7 @@ PanelWindow {
         Timer {
             id: expandTimer; interval: 0
             onTriggered: {
-                if (!capsuleHover.hovered || root.launcherOpen || root.fileOverIsland || fileDrag.Drag.active) return;
+                if (!capsuleHover.hovered || root.launcherOpen || root.fileOverIsland || root.fileDragActive) return;
                 if (!root.hoverExpandArmed) return;
                 if (root.toastActive || root.btToastActive || root.wifiToastActive || root.acToastActive || root.recPickActive || root.voxActive) return;
                 if (root.cfg.pillAutoHide) return;

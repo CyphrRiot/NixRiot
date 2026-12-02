@@ -1719,8 +1719,7 @@ Item {
                                 dragging = true;
                                 var p = view.fullPath(row.model.eName);
                                 if (!view.isSelected(p)) view.selectSingle(p, row.index);
-                                view.sys.startFileDrag(view.selectedPaths.length ? view.selectedPaths.slice() : [p],
-                                                      view.windowMode);
+                                view.startFileDrag(view.selectedPaths.length ? view.selectedPaths.slice() : [p]);
                             }
 
                             onClicked: mouse => {
@@ -1937,8 +1936,7 @@ Item {
                                 dragging = true;
                                 var p = view.fullPath(tile.model.eName);
                                 if (!view.isSelected(p)) view.selectSingle(p, tile.index);
-                                view.sys.startFileDrag(view.selectedPaths.length ? view.selectedPaths.slice() : [p],
-                                                      view.windowMode);
+                                view.startFileDrag(view.selectedPaths.length ? view.selectedPaths.slice() : [p]);
                             }
 
                             onClicked: mouse => {
@@ -2225,6 +2223,34 @@ Item {
         view.dropX = Math.max(6, Math.min(px, view.width - 240));
         view.dropY = Math.max(6, Math.min(py, view.height - 150));
         view.transfer(paths, dest, local);
+    }
+
+    Item {
+        id: fileDrag
+        width: 1; height: 1; visible: false
+        property string uri: ""
+        Drag.dragType: Drag.Automatic
+        Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
+        Drag.proposedAction: Qt.CopyAction
+        Drag.mimeData: ({ "text/uri-list": fileDrag.uri,
+                          "text/plain": decodeURI(fileDrag.uri.replace(/file:\/\//g, "")) })
+
+        Binding {
+            target: view.sys
+            property: "fileDragActive"
+            value: fileDrag.Drag.active
+            when: view.sys !== null
+        }
+    }
+    Timer { id: fileDragStart; interval: 90; onTriggered: fileDrag.Drag.active = true }
+    function startFileDrag(paths) {
+        var list = Array.isArray(paths) ? paths : [paths];
+        fileDrag.uri = list.map(function (p) {
+            return "file://" + String(p).split("/").map(encodeURIComponent).join("/");
+        }).join("\r\n");
+        if (view.windowMode) { fileDrag.Drag.active = true; return; }
+        view.sys.collapse();
+        fileDragStart.restart();
     }
 
     DropArea {

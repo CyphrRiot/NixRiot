@@ -14,5 +14,9 @@
     systemd.tmpfiles.rules = [
       "d /home/${config.nixriot.user}/Music 0750 ${config.nixriot.user} users -"
     ];
+
+    environment.sessionVariables.XDG_DATA_DIRS = [
+      "${pkgs.gapless}/share/gsettings-schemas/${pkgs.gapless.name}"
+    ];
   };
 }

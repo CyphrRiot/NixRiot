@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 2.74
+
+- The file manager can drag and drop: drag a file or folder onto another folder to move it there, or onto empty space to copy it in.
+- Gapless keeps playing after you close its window.
+
 ## 2.73
 
 > 🦩 The Flamingo edition.
