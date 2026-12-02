@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.75
+
+- Pomodoro shows a notification when focus or break time is up, and it stays until you dismiss it.
+
 ## 2.74
 
 - The file manager can drag and drop: drag a file or folder onto another folder to move it there, or onto empty space to copy it in.

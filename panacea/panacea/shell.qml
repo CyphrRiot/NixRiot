@@ -1007,10 +1007,12 @@ PanelWindow {
             root.pomoMode = "break";
             root.pomoRemaining = root.pomoBreakMin * 60;
             root.pomoRunning = true;
+            root.pomoNotify(root.tr("Focus over"), root.tr("Time for a break."));
         } else {
             root.pomoMode = "ready";
             root.pomoRunning = false;
             root.pomoRemaining = 0;
+            root.pomoNotify(root.tr("Break over"), root.tr("Ready for the next session."));
         }
     }
     Timer {
@@ -1019,6 +1021,21 @@ PanelWindow {
         repeat: true
         running: root.pomoRunning
         onTriggered: root.pomoStep()
+    }
+
+    property string pomoNotifTitle: ""
+    property string pomoNotifBody: ""
+    function pomoNotify(title, body) {
+        root.pomoNotifTitle = title;
+        root.pomoNotifBody = body;
+        pPomoNotify.running = false;
+        pPomoNotify.running = true;
+    }
+    Process {
+        id: pPomoNotify
+        command: ["notify-send", "-u", "critical", "-a", "Panacea Pomodoro",
+                  "-i", Quickshell.env("HOME") + "/.config/panacea/assets/logo-128.png",
+                  root.pomoNotifTitle, root.pomoNotifBody]
     }
 
     readonly property string updErrorText: {
