@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.76
+
+- Security patches and bug fixes in NixOS
+
 ## 2.75
 
 - Pomodoro shows a notification when focus or break time is up, and it stays until you dismiss it.

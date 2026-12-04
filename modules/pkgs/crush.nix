@@ -1,14 +1,14 @@
 { pkgs }:
 pkgs.stdenvNoCC.mkDerivation {
   pname = "crush";
-  version = "0.104.0";
+  version = "0.105.0";
 
   src = pkgs.fetchurl {
-    url = "https://github.com/charmbracelet/crush/releases/download/v0.104.0/crush_0.104.0_Linux_x86_64.tar.gz";
-    hash = "sha256-4YZZ6qUDGDyOm7MJMcST0DhN0ooLGMZE44MTUHvCpAU=";
+    url = "https://github.com/charmbracelet/crush/releases/download/v0.105.0/crush_0.105.0_Linux_x86_64.tar.gz";
+    hash = "sha256-bq16iPLpRyE86A5MvT/jm/q/MN4owSRNgawFvTjy4a0=";
   };
 
-  sourceRoot = "crush_0.104.0_Linux_x86_64";
+  sourceRoot = "crush_0.105.0_Linux_x86_64";
   installPhase = ''
     install -Dm755 crush $out/bin/crush
   '';
