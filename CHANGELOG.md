@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 2.79
+
+- tmux for all
+- reasonable tmux config settings
+
 ## 2.78
 
 - tmux for the masses

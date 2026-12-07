@@ -87,6 +87,10 @@ in
       run cp ${panaceaSrc}/nano/nanorc "$HOME/.nanorc"
     fi
 
+    if [ ! -e "$HOME/.tmux.conf" ] && [ -f ${./tmux.conf} ]; then
+      run cp ${./tmux.conf} "$HOME/.tmux.conf"
+    fi
+
     run mkdir -p "$HOME/.config/libreoffice/4/user"
     if [ ! -e "$HOME/.config/libreoffice/4/user/registrymodifications.xcu" ]; then
       run cp ${./libreoffice/registrymodifications.xcu} "$HOME/.config/libreoffice/4/user/registrymodifications.xcu"

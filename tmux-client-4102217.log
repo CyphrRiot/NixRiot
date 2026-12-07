@@ -1,0 +1,9 @@
+1796670326.487232 client started (4102217): version 3.8, socket /tmp/tmux-1000/default, protocol 8
+1796670326.487250 on Linux 6.18.65 #1-NixOS SMP PREEMPT_DYNAMIC @1795419406
+1796670326.487252 using libevent 2.1.13-stable poll
+1796670326.487254 using utf8proc 2.12.0
+1796670326.487255 using ncurses 6.6 20251230
+1796670326.487261 flags are 0x4008010000
+1796670326.487265 socket is /tmp/tmux-1000/default
+1796670326.487271 trying connect
+1796670326.487278 connect failed: No such file or directory
