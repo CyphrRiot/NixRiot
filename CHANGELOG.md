@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.78
+
+- tmux for the masses
+
 ## 2.77
 
 - Files drag-n-drop 

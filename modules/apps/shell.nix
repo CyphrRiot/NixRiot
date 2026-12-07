@@ -15,6 +15,7 @@
       bat
       pv
       jq
+      tmux
     ] ++ lib.optionals config.nixriot.signal [
       pkgs.signal-desktop
     ];
