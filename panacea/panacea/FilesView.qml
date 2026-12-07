@@ -703,12 +703,12 @@ Item {
             view.say(view.sys.tr("Files cut: ") + targets.length);
         }
     }
-    function doPaste() {
+    function doPaste(dest) {
         if (!view.clipPaths.length) return;
         closeMenu();
         var move = view.clipMode === "cut";
         view.dropX = 0; view.dropY = 0;
-        view.transfer(view.clipPaths.slice(), view.dir, move);
+        view.transfer(view.clipPaths.slice(), dest || view.dir, move);
         if (move) view.sys.setFilesClip([], "");
     }
     function doCopyPath(path) {
@@ -2482,7 +2482,7 @@ Item {
                 label: view.clipPaths.length > 1 ? (view.sys.tr("Paste (") + view.clipPaths.length + ")")
                                                 : view.sys.tr("Paste")
                 enabledItem: view.clipPaths.length > 0
-                onChosen: view.doPaste()
+                onChosen: view.doPaste(view.menuIsDir ? view.menuPath : "")
             }
             MenuItem {
                 visible: view.menuPath.length > 0 && view.selectedCount <= 1

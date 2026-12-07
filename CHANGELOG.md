@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 2.77
+
+- Files drag-n-drop 
+- Paste into folder fix
+
 ## 2.76
 
 - Security patches and bug fixes in NixOS
