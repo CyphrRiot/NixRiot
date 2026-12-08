@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.80
+
+- security patch
+
 ## 2.79
 
 - tmux for all

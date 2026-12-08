@@ -115,6 +115,12 @@
         set -l path_color $nixriot_path_color
         set -l prompt_color $nixriot_prompt_color
 
+        if test -n "$TMUX"
+          set_color $nixriot_host_color
+          printf "tmux:%s " (tmux display-message -p '#S' 2>/dev/null)
+          set_color normal
+        end
+
         set_color $icon
         printf '\uf313  '
         set_color $host_color
