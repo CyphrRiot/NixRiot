@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.81
+
+- Pomodoro timer now waits for input before it continues
+
 ## 2.80
 
 - security patch

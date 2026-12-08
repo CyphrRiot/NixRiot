@@ -977,6 +977,7 @@ PanelWindow {
     readonly property string pomoHint:
         pomoRunning ? (pomoMode === "break" ? root.tr("Five minute break")
                                             : root.tr("Focus, 25 minutes"))
+      : pomoMode === "break" ? root.tr("Click to start the break")
       : pomoMode === "ready" ? root.tr("Click to start the next session")
       : pomoMode === "idle"  ? root.tr("Click to start a 25 minute session")
       : root.tr("Paused, click to resume")
@@ -989,6 +990,10 @@ PanelWindow {
         if (root.pomoMode === "idle" || root.pomoMode === "ready") {
             root.pomoMode = "work";
             root.pomoRemaining = root.pomoWorkMin * 60;
+            root.pomoRunning = true;
+            return;
+        }
+        if (root.pomoMode === "break" && !root.pomoRunning) {
             root.pomoRunning = true;
             return;
         }
@@ -1006,7 +1011,7 @@ PanelWindow {
         if (root.pomoMode === "work") {
             root.pomoMode = "break";
             root.pomoRemaining = root.pomoBreakMin * 60;
-            root.pomoRunning = true;
+            root.pomoRunning = false;
             root.pomoNotify(root.tr("Focus over"), root.tr("Time for a break."));
         } else {
             root.pomoMode = "ready";
