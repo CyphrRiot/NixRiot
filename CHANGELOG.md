@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-## 2.83
+## 2.84
 
+- Updated patched
 - fastfetch shows local ip address
 - Charm's Crush now at v1.0 💘
 

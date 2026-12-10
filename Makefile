@@ -54,7 +54,16 @@ sync:
 update:
 	nix flake update
 	git add flake.lock
-	git commit -m "Update nixpkgs"
+	@if git diff --cached --quiet; then \
+	  echo "nixpkgs is already up to date"; \
+	else \
+	  git commit -m "Update nixpkgs"; \
+	  prev=$$(git show HEAD~1:flake.lock | jq -r '.nodes.nixpkgs.locked.rev'); \
+	  cur=$$(jq -r '.nodes.nixpkgs.locked.rev' flake.lock); \
+	  echo; \
+	  echo "nixpkgs: $$prev -> $$cur"; \
+	  echo "https://github.com/NixOS/nixpkgs/compare/$$prev...$$cur"; \
+	fi
 
 # Move the pinned Crush prebuilt to the latest upstream release.
 crush:
