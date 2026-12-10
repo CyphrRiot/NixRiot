@@ -55,6 +55,12 @@
       "splitLines": true
     },
     { "type": "memory",   "key": "󰍛 Memory  ", "keyColor": "blue" },
+    {
+      "type": "command",
+      "key": "󰩟 Local   ",
+      "keyColor": "cyan",
+      "text": "ip -4 -o addr show up 2>/dev/null | awk '$2 ~ /^wl/ { w = $4 } $2 ~ /^(en|eth)/ { e = $4 } END { print (w ? w : e) }'"
+    },
     { "type": "disk",     "key": "󰋊 Disk    ", "keyColor": "magenta", "folders": "/" },
     { "type": "battery",  "key": "󰁹 Battery ", "keyColor": "cyan",   "format": "{capacity} ({status})" },
 
