@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 2.85
+
+- Linux kernel patch (you should reboot)
+- Fixed fastfetch to show IP address
+- Something else, probably Flamingo-related
+
 ## 2.84
 
 - Updated patched
