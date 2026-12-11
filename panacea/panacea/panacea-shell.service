@@ -7,8 +7,10 @@ StartLimitBurst=5
 
 [Service]
 Type=simple
+KillMode=process
 Environment=PANACEA_SERVICE_PROCESS=1
 Environment=QT_PLUGIN_PATH=/run/current-system/sw/lib/qt-6/plugins
+ExecStartPre=-/run/current-system/sw/bin/pkill -f 'udevadm monitor --udev --subsystem-match=block'
 ExecStart=%h/.config/panacea/scripts/start.sh
 Restart=always
 RestartSec=2

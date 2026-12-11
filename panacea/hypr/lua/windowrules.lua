@@ -90,7 +90,7 @@ hl.window_rule({
     name  = "floating-terminal",
     match = { class = "nixriot-float-term" },
     float = true,
-    size  = "990 775",
+    size  = "monitor_w*0.65 monitor_h*0.70",
     center = true,
 })
 

@@ -2,11 +2,16 @@
 
 ## Unreleased
 
+## 2.86
+
+- Packages are updated: linux 6.18.67, firefox 161.0.1, zed-editor 1.31.0, ollama 0.40.19, noto-fonts 2026.12.01, unifont 18.0.02, libcloudproviders 0.4.2, matio 1.6.0, colord and level-zero.
+- The floating terminal (Super + Shift + Enter) opens at 65% of the screen width and 70% of its height, instead of a fixed size that looked small on a large display.
+- Restarting the desktop shell no longer closes the applications it launched.
+
 ## 2.85
 
-- Linux kernel patch (you should reboot)
-- Fixed fastfetch to show IP address
-- Something else, probably Flamingo-related
+- The kernel now carries the fixes for the two TCP/IP privilege-escalation bugs, CVE-2026-143204 and CVE-2026-143466. A local account is enough to reach root with them, and turning off user namespaces does not stop them. Reboot to run the new kernel.
+- fastfetch shows the local address again: the WiFi adapter when it is up, the wired one otherwise, and never the VPN tunnel.
 
 ## 2.84
 
