@@ -125,6 +125,7 @@ PanelWindow {
             // ---------------------------------------------- Lock Screen
             property int    lockBlur: 32
             property string lockHint: ""
+            property int    lockMinutes: 15
 
             // ---------------------------------------------- Control Center
             // Order of the quick-settings tiles, chosen by the person.
@@ -459,7 +460,7 @@ PanelWindow {
         clock12: true, clockSeconds: false, clockWeekday: true,
         clockTz: "auto", clockDateFmt: "d MMMM",
         notifDnd: false, notifTimeout: 5000, notifCritTimeout: 0, notifPreview: true,
-        lockBlur: 32, lockHint: "",
+        lockBlur: 32, lockHint: "", lockMinutes: 15,
         ccLayout: "", filesWindow: false, filesHidden: true, filesMode: "list",
         vaultCapture: false,
         vibrance: 50, mouseSens: 0, mouseRaw: false,
@@ -552,6 +553,23 @@ PanelWindow {
                 Quickshell.env("HOME") + "/.config/panacea/scripts/genmonitors.sh"];
             pGenMon.running = false;
             pGenMon.running = true;
+        }
+    }
+
+    // Regenerate hypridle.conf when the lock timeout changes, then restart the
+    // daemon so it reads the new file. Debounced: the slider emits while it is
+    // dragged.
+    function scheduleIdleApply(): void { idleApplyTimer.restart(); }
+    Process { id: pGenIdle }
+    Timer {
+        id: idleApplyTimer
+        interval: 600
+        onTriggered: {
+            pGenIdle.command = ["sh", "-c",
+                Quickshell.env("HOME") + "/.config/panacea/scripts/genidle.sh; "
+                + "pkill -x hypridle; hyprctl dispatch 'hl.dsp.exec_cmd(\"hypridle\")'"];
+            pGenIdle.running = false;
+            pGenIdle.running = true;
         }
     }
 

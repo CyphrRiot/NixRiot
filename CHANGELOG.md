@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.88
+
+- You choose when the screen locks. Settings → Security → Lock Screen has a "Lock after" slider, 5 to 60 minutes; changing it rewrites hypridle.conf and restarts the idle daemon. The machine still suspends five minutes after it locks, so the lock screen and its clock stay for a moment before sleep.
+
 ## 2.87
 
 - Packages are updated: fastfetch 2.72.0, firefox 162.0, ollama 0.40.21, transmission 4.1.5, freerdp 3.34.0, mesa 26.3.2, nss 3.134, ntfs3g 2026.11.30, resvg 0.51.0, tomlplusplus 3.5.1, udiskie 2.8.2, vips 8.19.0, wireplumber 0.5.20.

@@ -22,6 +22,19 @@ ColumnLayout {
 
         SetSlider {
             sys: page.sys
+            label: page.sys.tr("Lock after")
+            from: 5; to: 60; step: 5
+            value: page.sys.cfg.lockMinutes
+            suffix: "min"
+            onMoved: v => {
+                page.sys.cfg.lockMinutes = v;
+                page.sys.saveCfg();
+                page.sys.scheduleIdleApply();
+            }
+        }
+
+        SetSlider {
+            sys: page.sys
             label: page.sys.tr("Wallpaper blur")
             from: 0; to: 96; step: 2
             value: page.sys.cfg.lockBlur

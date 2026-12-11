@@ -70,7 +70,7 @@ in
 
   home.activation.panaceaConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     ${refresh "panacea" [ "settings.json" "clipboard_pins.json" ".whatsnew-seen" ".run_history" ]}
-    ${refresh "hypr" [ "custom" "wallpaper.conf" "hyprpaper.conf" "lua/binds_data.lua" "lua/monitors_data.lua" "lua/input_data.lua" ]}
+    ${refresh "hypr" [ "custom" "wallpaper.conf" "hyprpaper.conf" "hypridle.conf" "lua/binds_data.lua" "lua/monitors_data.lua" "lua/input_data.lua" ]}
     ${refresh "foot" []}
     ${refresh "fastfetch" []}
 
@@ -114,6 +114,9 @@ in
     fi
     if [ -x "$HOME/.config/panacea/scripts/geninput.sh" ] && [ -f "$HOME/.config/panacea/settings.json" ]; then
       run "$HOME/.config/panacea/scripts/geninput.sh" >/dev/null 2>&1 || true
+    fi
+    if [ -x "$HOME/.config/panacea/scripts/genidle.sh" ] && [ -f "$HOME/.config/panacea/settings.json" ]; then
+      run "$HOME/.config/panacea/scripts/genidle.sh" >/dev/null 2>&1 || true
     fi
 
     if [ -f "$HOME/.config/panacea/scripts/voxtype.config.toml" ] && [ ! -f "$HOME/.config/voxtype/config.toml" ]; then
