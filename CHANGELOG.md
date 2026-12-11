@@ -2,10 +2,14 @@
 
 ## Unreleased
 
+## 2.87
+
+- Packages are updated: fastfetch 2.72.0, firefox 162.0, ollama 0.40.21, transmission 4.1.5, freerdp 3.34.0, mesa 26.3.2, nss 3.134, ntfs3g 2026.11.30, resvg 0.51.0, tomlplusplus 3.5.1, udiskie 2.8.2, vips 8.19.0, wireplumber 0.5.20.
+
 ## 2.86
 
 - Packages are updated: linux 6.18.67, firefox 161.0.1, zed-editor 1.31.0, ollama 0.40.19, noto-fonts 2026.12.01, unifont 18.0.02, libcloudproviders 0.4.2, matio 1.6.0, colord and level-zero.
-- The floating terminal (Super + Shift + Enter) opens at 65% of the screen width and 70% of its height, instead of a fixed size that looked small on a large display.
+- The floating terminal (Super + Shift + Enter) opens at 50% of the screen width and 75% of its height, instead of a fixed size that looked small on a large display.
 - Restarting the desktop shell no longer closes the applications it launched.
 
 ## 2.85
