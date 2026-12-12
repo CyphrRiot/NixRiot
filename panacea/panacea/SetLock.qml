@@ -33,6 +33,18 @@ ColumnLayout {
             }
         }
 
+        SetToggle {
+            sys: page.sys
+            label: page.sys.tr("Blank the screen")
+            sub: page.sys.tr("Turn the display off on idle. Stay awake holds it on.")
+            on: page.sys.cfg.blankScreen
+            onToggled: v => {
+                page.sys.cfg.blankScreen = v;
+                page.sys.saveCfg();
+                page.sys.scheduleIdleApply();
+            }
+        }
+
         SetSlider {
             sys: page.sys
             label: page.sys.tr("Wallpaper blur")

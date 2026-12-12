@@ -126,6 +126,7 @@ PanelWindow {
             property int    lockBlur: 32
             property string lockHint: ""
             property int    lockMinutes: 15
+            property bool   blankScreen: true
 
             // ---------------------------------------------- Control Center
             // Order of the quick-settings tiles, chosen by the person.
@@ -460,7 +461,7 @@ PanelWindow {
         clock12: true, clockSeconds: false, clockWeekday: true,
         clockTz: "auto", clockDateFmt: "d MMMM",
         notifDnd: false, notifTimeout: 5000, notifCritTimeout: 0, notifPreview: true,
-        lockBlur: 32, lockHint: "", lockMinutes: 15,
+        lockBlur: 32, lockHint: "", lockMinutes: 15, blankScreen: true,
         ccLayout: "", filesWindow: false, filesHidden: true, filesMode: "list",
         vaultCapture: false,
         vibrance: 50, mouseSens: 0, mouseRaw: false,

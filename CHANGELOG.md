@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 2.89
+
+- The screen now blanks on idle. It never did: the idle command used the old dispatch form this compositor rejects, so the blank quietly did nothing.
+- Settings → Security → Lock Screen gains a "Blank the screen" toggle, and turning the Lock Screen off now stops the idle lock too, for a machine that never locks.
+- A machine with no battery, a desktop or a mini, no longer sleeps on idle. The check read "no power adapter" as "on battery".
+
 ## 2.88
 
 - You choose when the screen locks. Settings → Security → Lock Screen has a "Lock after" slider, 5 to 60 minutes; changing it rewrites hypridle.conf and restarts the idle daemon. The machine still suspends five minutes after it locks, so the lock screen and its clock stay for a moment before sleep.
