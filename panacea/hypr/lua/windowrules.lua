@@ -121,7 +121,7 @@ local ok_term, term = pcall(require, "lua.term_data")
 if ok_term and term and term.opacity and term.opacity < 1 then
     hl.window_rule({
         name    = "panacea-term-opacity",
-        match   = { class = "^(footclient|foot)$" },
+        match   = { class = "^(footclient|foot|nixriot-float-term)$" },
         opacity = term.opacity,
     })
 end

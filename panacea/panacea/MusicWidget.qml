@@ -16,9 +16,30 @@ Rectangle {
     implicitWidth: 300
     implicitHeight: 180
     radius: 22
-    color: "#171719"
-    border.color: Qt.rgba(1, 1, 1, 0.08)
-    border.width: 1
+    color: card.sys ? card.sys.colBg : "#000000"
+    border.width: 0
+
+    HoverHandler { id: cardHover }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: card.radius
+        visible: cardHover.hovered
+
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: "#50c9c3" }
+            GradientStop { position: 0.5; color: "#7aa2f7" }
+            GradientStop { position: 1.0; color: "#997de1" }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1
+            radius: card.radius - 1
+            color: card.sys ? card.sys.colBg : "#000000"
+        }
+    }
 
     Timer {
         interval: 500; repeat: true

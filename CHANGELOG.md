@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 2.90
+
+- The desktop widgets are the pill's colour now, and light up with the active window's gradient border when you hover them. The music player matches.
+- The terminal transparency setting reaches the floating terminal too; it only matched the plain foot windows before.
+- The pill keeps one fixed width. The CPU readout no longer makes it grow and shrink as the number changes.
+
 ## 2.89
 
 - The screen now blanks on idle. It never did: the idle command used the old dispatch form this compositor rejects, so the blank quietly did nothing.

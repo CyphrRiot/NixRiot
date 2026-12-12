@@ -64,10 +64,32 @@ Item {
     }
 
     component Card: Rectangle {
+        id: card
+        property bool hover: false
+
         radius: 22
-        color: Qt.rgba(0.09, 0.09, 0.09, 0.96)
-        border.color: Qt.rgba(1, 1, 1, 0.06)
-        border.width: 1
+        color: view.sys ? view.sys.colBg : "#000000"
+        border.width: 0
+
+        Rectangle {
+            anchors.fill: parent
+            radius: card.radius
+            visible: card.hover
+
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "#50c9c3" }
+                GradientStop { position: 0.5; color: "#7aa2f7" }
+                GradientStop { position: 1.0; color: "#997de1" }
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 1
+                radius: card.radius - 1
+                color: view.sys ? view.sys.colBg : "#000000"
+            }
+        }
     }
 
     component Num: Item {
@@ -129,8 +151,7 @@ Item {
                 id: dateCard
                 Layout.preferredWidth: view.col
                 Layout.preferredHeight: 140
-                color: dateMa.containsMouse ? Qt.rgba(0.13, 0.13, 0.14, 0.98) : Qt.rgba(0.09, 0.09, 0.09, 0.96)
-                border.color: dateMa.containsMouse ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.4) : Qt.rgba(1, 1, 1, 0.06)
+                hover: dateMa.containsMouse
                 Behavior on color { ColorAnimation { duration: 120 } }
                 Behavior on border.color { ColorAnimation { duration: 120 } }
 
@@ -178,8 +199,7 @@ Item {
                 id: clockCard
                 Layout.preferredWidth: view.col
                 Layout.preferredHeight: 140
-                color: clockMa.containsMouse ? Qt.rgba(0.13, 0.13, 0.14, 0.98) : Qt.rgba(0.09, 0.09, 0.09, 0.96)
-                border.color: clockMa.containsMouse ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.4) : Qt.rgba(1, 1, 1, 0.06)
+                hover: clockMa.containsMouse
                 Behavior on color { ColorAnimation { duration: 120 } }
                 Behavior on border.color { ColorAnimation { duration: 120 } }
 
@@ -368,8 +388,7 @@ Item {
                 Layout.preferredWidth: view.col
                 Layout.preferredHeight: 140
                 Layout.alignment: Qt.AlignTop
-                color: wCardMa.containsMouse ? Qt.rgba(0.13, 0.13, 0.14, 0.98) : Qt.rgba(0.09, 0.09, 0.09, 0.96)
-                border.color: wCardMa.containsMouse ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.4) : Qt.rgba(1, 1, 1, 0.06)
+                hover: wCardMa.containsMouse
                 Behavior on color { ColorAnimation { duration: 120 } }
                 Behavior on border.color { ColorAnimation { duration: 120 } }
 
@@ -416,8 +435,7 @@ Item {
                 Layout.preferredWidth: view.col
                 Layout.preferredHeight: 140
                 Layout.alignment: Qt.AlignTop
-                color: rightCardMa.containsMouse ? Qt.rgba(0.13, 0.13, 0.14, 0.98) : Qt.rgba(0.09, 0.09, 0.09, 0.96)
-                border.color: rightCardMa.containsMouse ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.4) : Qt.rgba(1, 1, 1, 0.06)
+                hover: rightCardMa.containsMouse
                 Behavior on color { ColorAnimation { duration: 120 } }
                 Behavior on border.color { ColorAnimation { duration: 120 } }
 
@@ -678,8 +696,7 @@ Item {
             visible: !view.sys || !view.sys.cfg || view.sys.cfg.featPomodoro !== false
             Layout.preferredWidth: view.fullW
             Layout.preferredHeight: 72
-            color: progMa.containsMouse ? Qt.rgba(0.13, 0.13, 0.14, 0.98) : Qt.rgba(0.09, 0.09, 0.09, 0.96)
-            border.color: progMa.containsMouse ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.4) : Qt.rgba(1, 1, 1, 0.06)
+            hover: progMa.containsMouse
             Behavior on color { ColorAnimation { duration: 120 } }
             Behavior on border.color { ColorAnimation { duration: 120 } }
 
@@ -788,10 +805,7 @@ Item {
             visible: (view.sys && view.sys.cfg && view.sys.cfg.widgetScratchpad !== false)
             Layout.preferredWidth: view.fullW
             Layout.preferredHeight: 140
-            color: scratchMa.containsMouse || view.scratchpadActive ? Qt.rgba(0.13, 0.13, 0.14, 0.98) : Qt.rgba(0.09, 0.09, 0.09, 0.96)
-            border.color: view.scratchpadActive
-                          ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.6)
-                          : (scratchMa.containsMouse ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.4) : Qt.rgba(1, 1, 1, 0.06))
+            hover: scratchMa.containsMouse || view.scratchpadActive
             Behavior on color { ColorAnimation { duration: 120 } }
             Behavior on border.color { ColorAnimation { duration: 120 } }
 

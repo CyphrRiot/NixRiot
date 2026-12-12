@@ -775,7 +775,7 @@ PanelWindow {
             "d=\"$HOME/.config/hypr/lua\"; mkdir -p \"$d\" || exit 0; " +
             "printf 'return { opacity = %s }\\n' \"$1\" > \"$d/term_data.lua\"; " +
             "hyprctl eval \"hl.window_rule({ name = 'panacea-term-opacity', " +
-            "match = { class = '^(footclient|foot)$' }, opacity = $1 })\" >/dev/null 2>&1",
+            "match = { class = '^(footclient|foot|nixriot-float-term)$' }, opacity = $1 })\" >/dev/null 2>&1",
             "_", root.cfg.termAlpha.toFixed(2)]
     }
     Timer {
@@ -5850,8 +5850,11 @@ PanelWindow {
                 nothingCapsule.wsSlots * 6
                 + (nothingCapsule.wsSlots - 1) * nLeft.spacing
                 + (17 - 6)
+            readonly property real loadReserve:
+                Math.round(26 * (root.fontSize - 5) * 0.62) + 4 * nRight.spacing
+                + (root.iconSize - 6) + (root.iconSize - 2) + 2 * (root.iconSize - 4)
             readonly property real arm:
-                Math.max(nLeft.implicitWidth, nRight.implicitWidth)
+                Math.max(nLeft.implicitWidth, nRight.implicitWidth, nothingCapsule.loadReserve)
             implicitWidth: (weatherrow.visible ? weatherrow.implicitWidth : 0) + nClock.implicitWidth + 2 * (nothingCapsule.arm + nothingCapsule.armGap)
 
             RowLayout {
