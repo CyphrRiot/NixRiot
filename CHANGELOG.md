@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 3.0
+## 3.1
 
 > 🦩 Three point oh. The flock has been busy.
 
