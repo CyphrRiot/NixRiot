@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+## 3.0
+
+> 🦩 Three point oh. The flock has been busy.
+
+This is the long version of where the fork arrived: a machine you install once, trust, and then live in. The desktop is the island, the island is the desktop, and the parts that used to wake up and close your apps now know better.
+
+- Updates are signed, and a signature that does not check out is refused. Release checksums carry the same signature, and the updater's verification is the gate, so a rebuild stops asking for your password.
+- The installer pins the LUKS cipher, key size, hash and argon2id cost, and writes a header backup you are told to carry off the live system before you reboot.
+- The island lives on the edge you pick, top or bottom, and stays there. Super + Shift + H puts it away and brings it back, it stays visible while it is open, and you can drag it where you want it.
+- Moving the island between the top and the bottom no longer swallows the whole screen. It used to leave the desktop unclickable until the shell was restarted; the Turing police call that entrapment. 🕵️
+- The password vault is encrypted and authenticated, so a tampered store is refused instead of decrypted, and a password you copy never lands in the clipboard history.
+- Panacea's privileged helper only runs the packaged tool, the battery charge threshold actually changes, and the SSH server is off until you switch it on.
+- The screen locks when you say and blanks when you say. A laptop sleeps on idle; a desktop or a mini never does.
+- The audio output you chose comes back after a reboot, headphones included.
+- System Monitor is btop again, wearing the system palette.
+- Markdown opens in Apostrophe, one document at a time, and plain text and config files still open in the text editor.
+- Gapless replaced Lollypop, keeps playing after you close its window, and shows up in the island like it belongs there.
+- The desktop widgets wear the pill's black and light up with the active window's gradient when you hover them.
+- The widgets keep a pomodoro that tells you when focus or break is up, a clock that tells the actual time, and a music player that no longer dresses like a stranger.
+- Fish found its OpenRiot colours again: teal prompt, near-white command, muted parameters, cyan selection.
+- GTK4 applications are actually black now, after a stray color-scheme line had been failing to parse on every launch.
+- The floating terminal is transparent like the rest, opens at half the screen wide and three quarters tall, and arrives focused and ready to type.
+- The launcher opens with Super + D, searches with Brave, and hides the internal entries that were never apps.
+- The boot screen tells the truth: no Escape key for the LUKS prompt, the graphics driver loads in the initrd, and systemd-oomd no longer kills browsers while RAM is still free.
+- An update keeps the last three system generations and collects the rest, so a small disk stops filling up.
+- The What's new screen is this changelog, read straight off the release you installed.
+
 ## 2.94
 
 > 🖱️ The desktop hands your clicks back.

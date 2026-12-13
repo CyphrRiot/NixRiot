@@ -1,7 +1,7 @@
 # NixRiot Wallpapers
 
-The set is 39 WebP images, `01.webp` through `39.webp`. `00` is unused. The
-first four and the last two are the newest additions; the rest are the original
+The set is 37 WebP images, `01.webp` through `37.webp`. `00` is unused. The
+first four are the newest additions; the rest are the original
 generated set and its later user-provided additions.
 
 This set replaced the earlier OpenRiot background collection, which was
@@ -20,8 +20,6 @@ BSD-3-Clause and borrowed. That collection is no longer shipped.
 | `35.webp` | User-provided (`~/Downloads/grok-image-6344b729`) | NixRiot project, license to confirm |
 | `36.webp` | User-provided (`~/Downloads/grok-image-84614c04`) | NixRiot project, license to confirm |
 | `37.webp` | User-provided (`~/Downloads/grok-image-fe15e1d4`) | NixRiot project, license to confirm |
-| `38.webp` | User-provided (`~/Downloads/34.jpg`) | NixRiot project, license to confirm |
-| `39.webp` | User-provided (`~/Downloads/35.jpg`) | NixRiot project, license to confirm |
 
 The default is `02.webp`, referenced by `hypr/wallpaper.conf` and
 `hypr/hyprpaper.conf`.
