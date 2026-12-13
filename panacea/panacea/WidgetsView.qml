@@ -341,8 +341,9 @@ Item {
                         value: {
                             if (!view.sys) return "";
                             if (view.is12) {
-                                var d12 = new Date();
-                                return Qt.formatDateTime(d12, "h:mm");
+                                var h = view.sys.timeHour % 12;
+                                if (h === 0) h = 12;
+                                return h + ":" + ("0" + view.sys.timeMinute).slice(-2);
                             }
                             return view.sys.timeText;
                         }
@@ -354,11 +355,10 @@ Item {
                     Caption {
                         Layout.alignment: Qt.AlignHCenter
                         text: {
-                            if (view.is12) {
-                                var d = new Date();
-                                return (d.getHours() >= 12 ? "PM" : "AM") + (view.sys && view.sys.clockSeconds ? " · " + d.getSeconds() : "");
-                            }
-                            return view.sys && view.sys.clockSeconds ? (new Date()).getSeconds() : "LOCAL";
+                            if (view.is12)
+                                return (view.sys.timeHour >= 12 ? "PM" : "AM")
+                                    + (view.sys && view.sys.clockSeconds ? " · " + view.sys.timeSecond : "");
+                            return view.sys && view.sys.clockSeconds ? view.sys.timeSecond : "LOCAL";
                         }
                         color: view.sys ? view.sys.colMuted : "#888888"
                     }

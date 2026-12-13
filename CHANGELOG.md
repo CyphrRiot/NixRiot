@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 2.91
+
+> 🎨 The desktop grew a personality.
+
+- The desktop widgets moved out of the grey and into the pill's black, and they light up with the active window's gradient when you hover. The music player no longer dresses like a stranger.
+- The digital clock on the desktop tells the real time now. It used to freeze mid-sentence and sulk.
+- The floating terminal finally got the transparency memo; it was the last terminal left in opaque. 🫥
+- The pill holds one width now, so the CPU readout can flap around without dragging the whole thing for a walk.
+
 ## 2.90
 
 - The desktop widgets are the pill's colour now, and light up with the active window's gradient border when you hover them. The music player matches.
