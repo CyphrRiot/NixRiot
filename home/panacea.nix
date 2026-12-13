@@ -73,6 +73,7 @@ in
     ${refresh "hypr" [ "custom" "wallpaper.conf" "hyprpaper.conf" "hypridle.conf" "lua/binds_data.lua" "lua/monitors_data.lua" "lua/input_data.lua" ]}
     ${refresh "foot" []}
     ${refresh "fastfetch" []}
+    ${refresh "btop" []}
 
     if [ ! -e "$HOME/.config/hypr/wallpaper.conf" ]; then
       run cp ${defaultWallpaper} "$HOME/.config/hypr/wallpaper.conf"

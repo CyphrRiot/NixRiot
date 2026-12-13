@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 2.92
+
+> 🎛️ btop stopped dressing like a stranger.
+
+- btop wears the system palette now: the coral accent, the teal trio, the blue-grey base. Its stock colours never matched anything, and it showed.
+- The rest of the flock (widgets, clock, terminals) nods in recognition. 🦩
+
 ## 2.91
 
 > 🎨 The desktop grew a personality, and the flamingos approved.
