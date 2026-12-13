@@ -19,6 +19,8 @@
 
 ![The NixRiot desktop: the pill, its settings pages, and a terminal](docs/img/desktop-demo.gif)
 
+## Theme song
+
 <audio controls preload="none" src="docs/theme.mp3"></audio>
 
 [Theme song (MP3)](docs/theme.mp3)
@@ -29,6 +31,7 @@ This file is the manual. The reasoning is in
 [docs/Design.md](docs/Design.md); the long version of the story is in the
 [article on X](https://x.com/CyphrRiot/status/2123604405975134647).
 
+- [Theme song](#theme-song)
 - [Philosophy of NixRiot](#philosophy-of-nixriot)
 - [The usual free software warning](#the-usual-free-software-warning)
 - [What you get](#what-you-get)
