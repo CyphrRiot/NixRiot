@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 2.94
+
+> 🖱️ The desktop hands your clicks back.
+
+- Moving the island between the top and the bottom no longer swallows the whole screen. It used to leave the desktop unclickable until the shell was restarted; the Turing police call that entrapment. 🕵️
+- Opening a second Markdown file replaces the one in the window instead of spawning another. One document at a time, like a grown-up editor.
+
 ## 2.93
 
 > 🖋️ Markdown found a home.

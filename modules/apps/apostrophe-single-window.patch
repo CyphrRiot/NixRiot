@@ -1,0 +1,11 @@
+--- a/apostrophe/application.py
++++ b/apostrophe/application.py
+@@ -189,7 +189,4 @@
+             else:
+-                window = MainWindow(self)
+-
+-                group = Gtk.WindowGroup.new()
+-                group.add_window(window)
++                window = self.get_active_window() or MainWindow(self)
+ 
+             window.load_file(file)

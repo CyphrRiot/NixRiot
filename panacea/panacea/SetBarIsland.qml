@@ -22,7 +22,12 @@ ColumnLayout {
                 { id: "bottom", text: page.sys.tr("Bottom") }
             ]
             value: page.sys.cfg.pillPos || "top"
-            onPicked: id => { page.sys.cfg.pillPos = id; page.sys.saveCfg(); }
+            onPicked: id => {
+                if (id === page.sys.cfg.pillPos) return;
+                page.sys.cfg.pillPos = id;
+                page.sys.saveCfg();
+                page.sys.holdOpen = false;
+            }
         }
 
         SetToggle {

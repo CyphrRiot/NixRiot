@@ -4650,7 +4650,7 @@ PanelWindow {
             intersection: Intersection.Combine
         }
     }
-    mask: root.holdOpen && !root.chatFilePickerOpen ? null : capsuleRegion
+    mask: root.holdOpen && root.expanded && !root.chatFilePickerOpen ? null : capsuleRegion
     WlrLayershell.keyboardFocus: root.holdOpen && !root.chatFilePickerOpen ? WlrKeyboardFocus.Exclusive
                                               : WlrKeyboardFocus.None
 
