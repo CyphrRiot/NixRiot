@@ -19,6 +19,10 @@
 
 ![The NixRiot desktop: the pill, its settings pages, and a terminal](docs/img/desktop-demo.gif)
 
+<audio controls preload="none" src="docs/theme.mp3"></audio>
+
+[Theme song (MP3)](docs/theme.mp3)
+
 ## Navigate this guide
 
 This file is the manual. The reasoning is in
@@ -120,7 +124,7 @@ NixRiot ships no wallet files and no secrets. You own those.
   off by default and is switched on in
   **Settings → Security → Remote Access**, which rebuilds the system with
   password and root logins refused.
-- The **NixRiot wallpaper set** (39 WebP images, `01.webp` through `39.webp`).
+- The **NixRiot wallpaper set** (37 WebP images, `01.webp` through `37.webp`).
 - A **night light** for the screen, off until you switch it on (`SUPER + N`).
 - A **password vault** (`SUPER + SHIFT + P`), encrypted with your login password.
   It can be turned off in **Settings → Controls → Launcher**.
@@ -535,7 +539,7 @@ pause, double click to reset, or press `SUPER + ,` from anywhere.
 
 ## Wallpapers
 
-The NixRiot set (39 WebP images, `01.webp` through `39.webp`) ships in
+The NixRiot set (37 WebP images, `01.webp` through `37.webp`) ships in
 `panacea/hypr/wallpaper/`, default `02.webp`. Change the wallpaper from
 **Settings → Appearance → Wallpapers**, or with `SUPER + SHIFT + T` or
 `SUPER + SHIFT + D`. The manifest is
