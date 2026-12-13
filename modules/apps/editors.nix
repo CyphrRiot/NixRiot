@@ -7,6 +7,7 @@ in
     environment.systemPackages = with pkgs; [
       helix
       gnome-text-editor
+      apostrophe
       git
     ] ++ lib.optionals config.nixriot.crush [ crush ]
       ++ lib.optionals config.nixriot.claude [ claude-code ];

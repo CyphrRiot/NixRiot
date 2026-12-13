@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 2.93
+
+> 🖋️ Markdown found a home.
+
+- Markdown files open in Apostrophe now: a distraction-free editor that matches the desktop instead of melting your eyes. Plain text and config files still go to the old editor.
+- GTK4 applications are actually black now. A stray color-scheme line had been failing to parse on every launch, and the window colour never reached the widgets. Both fixed.
+
 ## 2.92
 
 > 🎛️ btop stopped dressing like a stranger.

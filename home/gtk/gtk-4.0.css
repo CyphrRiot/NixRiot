@@ -1,16 +1,14 @@
 /* OpenRiot GTK4 - Dark theme */
-root { color-scheme: dark; }
-
 window {
-    background-color: #16161e;
+    background-color: #000000;
 }
 
 decoration {
-    background-color: #16161e;
+    background-color: #000000;
 }
 
 headerbar {
-    background-color: #16161e;
+    background-color: #000000;
     border-bottom: 1px solid #292e42;
     min-height: 0px;
     padding: 2px 6px;
@@ -19,21 +17,21 @@ headerbar {
 headerbar:focus,
 headerbar:active,
 headerbar:focus-within {
-    background-color: #16161e;
+    background-color: #000000;
 }
 
 .center-box > * {
-    background-color: #16161e;
+    background-color: #000000;
 }
 
 decoration:active {
-    background-color: #16161e;
+    background-color: #000000;
 }
 
 window.titlebar navigationbar,
 window.titlebar headerbar,
 .navigationbar {
-    background-color: #16161e;
+    background-color: #000000;
 }
 
 headerbar button {
@@ -57,4 +55,16 @@ tabbar tab:selected {
 
 tabbar tab:hover {
     background-color: #292e42;
+}
+
+@define-color window_bg_color #000000;
+@define-color view_bg_color #000000;
+@define-color headerbar_bg_color #000000;
+@define-color popover_bg_color #000000;
+@define-color card_bg_color #000000;
+@define-color secondary_sidebar_bg_color #000000;
+
+textview, textview text, .view {
+    background-color: #000000;
+    color: #e5d1c5;
 }
