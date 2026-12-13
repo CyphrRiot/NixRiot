@@ -176,6 +176,31 @@ PanelWindow {
             property string keyboardVariants: ","
             property string keyboardOptions: "grp:alt_shift_toggle"
 
+            property real   winGapsIn: 0
+            property real   winGapsOut: 0
+            property int    winBorderSize: 1
+            property int    winRounding: 8
+            property real   winRoundingPower: 4
+            property string winLayout: "dwindle"
+            property string winBorderStyle: "gradient"
+            property int    winBorderAngle: 45
+            property int    winInactiveBorderOpacity: 67
+            property real   winActiveOpacity: 0.95
+            property real   winInactiveOpacity: 0.90
+            property bool   winBlur: true
+            property int    winBlurSize: 6
+            property int    winBlurPasses: 2
+            property real   winBlurVibrancy: 0.17
+            property bool   winShadow: false
+            property int    winShadowRange: 4
+            property int    winShadowPower: 3
+            property int    winShadowDarkness: 93
+            property bool   winFocusOnActivate: false
+            property bool   winResizeOnBorder: true
+            property bool   winTearing: false
+            property int    winCursorIdle: 5
+            property bool   lidSuspend: true
+
             property bool   featLauncher: true
             property string searchEngine: "brave"
             property string agentEventFilter: "all"
@@ -465,6 +490,14 @@ PanelWindow {
         ccLayout: "", filesWindow: false, filesHidden: true, filesMode: "list",
         vaultCapture: false,
         vibrance: 50, mouseSens: 0, mouseRaw: false,
+        winGapsIn: 0, winGapsOut: 0, winBorderSize: 1, winRounding: 8, winRoundingPower: 4,
+        winLayout: "dwindle", winBorderStyle: "gradient", winBorderAngle: 45,
+        winInactiveBorderOpacity: 67,
+        winActiveOpacity: 0.95, winInactiveOpacity: 0.90,
+        winBlur: true, winBlurSize: 6, winBlurPasses: 2, winBlurVibrancy: 0.17,
+        winShadow: false, winShadowRange: 4, winShadowPower: 3, winShadowDarkness: 93,
+        winFocusOnActivate: false, winResizeOnBorder: true, winTearing: false, winCursorIdle: 5,
+        lidSuspend: true,
         keyboardLayouts: "us", keyboardVariants: ",", keyboardOptions: "grp:alt_shift_toggle",
         recFps: 60, recDir: "~/Videos", recSysAudio: false, recMic: false, recMicDevice: "",
         weatherKey: "", weatherCity: "", weatherUnits: "metric",
@@ -572,6 +605,62 @@ PanelWindow {
             pGenIdle.running = false;
             pGenIdle.running = true;
         }
+    }
+
+    Process { id: pLook; property string args: ""; command: ["sh", "-c", pLook.args] }
+    function lookApply(cmd) {
+        pLook.args = cmd;
+        pLook.running = false;
+        pLook.running = true;
+    }
+    function lookAlpha(percent) {
+        var n = Math.max(0, Math.min(255, Math.round(percent * 2.55)));
+        return ("0" + n.toString(16)).slice(-2);
+    }
+    function lookBorderLua() {
+        var s = cfg.winBorderStyle || "gradient";
+        if (s === "teal") return "\"rgba(50c9c3ee)\"";
+        if (s === "grey") return "\"rgba(8a8a8aee)\"";
+        return "{ colors = { \"rgba(50c9c3ee)\", \"rgba(7aa2f7ee)\", \"rgba(997de1ee)\" }, angle = "
+               + Math.round(cfg.winBorderAngle) + " }";
+    }
+    function lookLive(lua) { return "hyprctl eval 'hl.config(" + lua + ")'"; }
+    function scheduleLookApply(): void { lookGenTimer.restart(); }
+    Process { id: pGenLook }
+    Timer {
+        id: lookGenTimer
+        interval: 400
+        onTriggered: {
+            pGenLook.command = ["sh", "-c",
+                Quickshell.env("HOME") + "/.config/panacea/scripts/genlook.sh"];
+            pGenLook.running = false;
+            pGenLook.running = true;
+        }
+    }
+    Process { id: pGenLid }
+    function setLidSuspend(v) {
+        cfg.lidSuspend = v;
+        saveCfg();
+        pGenLid.command = ["sh", "-c",
+            Quickshell.env("HOME") + "/.config/panacea/scripts/genlid.sh"];
+        pGenLid.running = false;
+        pGenLid.running = true;
+    }
+    function lookReset() {
+        cfg.winGapsIn = 0; cfg.winGapsOut = 0; cfg.winBorderSize = 1;
+        cfg.winRounding = 8; cfg.winRoundingPower = 4;
+        cfg.winLayout = "dwindle"; cfg.winBorderStyle = "gradient"; cfg.winBorderAngle = 45;
+        cfg.winInactiveBorderOpacity = 67;
+        cfg.winActiveOpacity = 0.95; cfg.winInactiveOpacity = 0.90;
+        cfg.winBlur = true; cfg.winBlurSize = 6; cfg.winBlurPasses = 2; cfg.winBlurVibrancy = 0.17;
+        cfg.winShadow = false; cfg.winShadowRange = 4; cfg.winShadowPower = 3; cfg.winShadowDarkness = 93;
+        cfg.winFocusOnActivate = false; cfg.winResizeOnBorder = true; cfg.winTearing = false; cfg.winCursorIdle = 5;
+        saveCfg();
+        lookApply(root.lookLive("{ general = { gaps_in = 0, gaps_out = 0, border_size = 1, layout = \"dwindle\", resize_on_border = true, allow_tearing = false, col = { active_border = " + root.lookBorderLua() + ", inactive_border = \"rgba(2a2a2a" + root.lookAlpha(67) + ")\" } } }")
+            + "; " + root.lookLive("{ decoration = { rounding = 8, rounding_power = 4, active_opacity = 0.95, inactive_opacity = 0.9, blur = { enabled = true, size = 6, passes = 2, vibrancy = 0.17 }, shadow = { enabled = false, range = 4, render_power = 3, color = \"rgba(000000" + root.lookAlpha(93) + ")\" } } }")
+            + "; " + root.lookLive("{ misc = { focus_on_activate = true } }")
+            + "; " + root.lookLive("{ cursor = { inactive_timeout = 5 } }"));
+        scheduleLookApply();
     }
 
     // Reapply what was remembered: at shell start, and after every compositor
@@ -4651,7 +4740,7 @@ PanelWindow {
         }
     }
     mask: root.holdOpen && root.expanded && !root.chatFilePickerOpen ? null : capsuleRegion
-    WlrLayershell.keyboardFocus: root.holdOpen && !root.chatFilePickerOpen ? WlrKeyboardFocus.Exclusive
+    WlrLayershell.keyboardFocus: root.holdOpen && root.expanded && !root.chatFilePickerOpen ? WlrKeyboardFocus.Exclusive
                                               : WlrKeyboardFocus.None
 
     readonly property var activePanel: (root.cfg.pillKeepVisible && root.expanded) ? detachedPanel : capsule

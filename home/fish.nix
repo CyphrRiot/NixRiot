@@ -162,9 +162,6 @@
 
     alias helix='hx'
 
-    # Signal in the terminal
-    alias signal gurk
-
     # Directory listing with lsd (better ls)
     alias ls='lsd'
     alias ll='lsd -l'

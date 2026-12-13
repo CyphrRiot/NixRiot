@@ -3,7 +3,7 @@
 ![NixRiot](docs/img/banner.webp)
 
 ![Status](https://img.shields.io/badge/status-release-9a2eef?labelColor=1b2b34)
-![Version](https://img.shields.io/badge/version-3.1-9a2eef?labelColor=1b2b34)
+![Version](https://img.shields.io/badge/version-3.2-9a2eef?labelColor=1b2b34)
 ![Platform](https://img.shields.io/badge/platform-NixOS-9a2eef?logo=nixos&logoColor=white&labelColor=1b2b34)
 ![Shell](https://img.shields.io/badge/shell-Hyprland-9a2eef?logo=hyprland&logoColor=9a2eef&labelColor=1b2b34)
 ![UI](https://img.shields.io/badge/UI-Quickshell-9a2eef?labelColor=1b2b34)
@@ -44,6 +44,7 @@ This file is the manual. The reasoning is in
 - [What is installed](#what-is-installed)
 - [Shell aliases and quick reference](#shell-aliases-and-quick-reference)
 - [Control center](#control-center)
+- [Settings](#settings)
 - [Desktop widgets](#desktop-widgets)
 - [Wallpapers](#wallpapers)
 - [Displays](#displays)
@@ -523,6 +524,57 @@ Then run `rebuild`. Names are nixpkgs attribute names, so `"kdePackages.kate"`
 works, and a name that does not exist fails the build and tells you which one.
 Claude Code is unfree; NixRiot allows unfree packages, the same as it does for
 Crush.
+
+## Settings
+
+`SUPER + I` opens Settings. The sidebar groups the pages, and the box at the top
+searches them by name and by what they contain. There are eight groups:
+
+| Group | Pages |
+|---|---|
+| **Island** | Bar, Media, Clock |
+| **Appearance** | Look, Windows, Motion, Weather |
+| **Controls** | Quick Settings, Launcher, Notifications |
+| **Devices** | Display, Input, Bluetooth, Power |
+| **Network** | Networking, VPN |
+| **Security** | Lock Screen, Remote Access |
+| **Maintenance** | Update, Installs, Backup, Image |
+| **System** | About |
+
+![The Settings window, walking through the Windows, Networking, Bluetooth and Power pages](docs/img/settings-demo.gif)
+
+### Windows
+
+Gaps, border width and style, corner radius, opacity, blur, shadows, the window
+layout, and a few behaviours. Every control is a slider, a switch or a select.
+A change applies as you make it and is written to `lua/look_data.lua`, which an
+update never overwrites, so your settings survive and the shipped defaults still
+arrive underneath them. **Reset this page** clears your overrides.
+
+### Networking
+
+The connection in use, the Wi-Fi radio, every network in range, and the networks
+this machine remembers. An open network connects directly; a secured one opens
+`nmtui` in a terminal, so the passphrase is typed into a prompt that owns it
+rather than passed through a command line. Saved networks can be connected,
+disconnected, set to connect automatically, or forgotten.
+
+### Bluetooth
+
+The adapter, the paired devices with a **Trusted** switch for each, and a pairing
+window. Opening the window starts the pairing agent and makes the machine
+discoverable for two minutes, then closes itself and stops the agent again.
+Nothing can pair while it is closed: with no agent running, BlueZ refuses the
+request and the adapter is not pairable at all.
+
+### Power
+
+The power profile, the battery, the charge thresholds as two sliders, and
+whether closing the lid suspends. With an external display attached, closing the
+lid leaves the machine running and switches the internal panel off; the switch
+turns lid suspend off entirely. Applying a charge threshold needs administrator
+access, so it is one button rather than a live slider. Hibernation is not offered
+because this image has no swap device to hibernate to.
 
 ---
 

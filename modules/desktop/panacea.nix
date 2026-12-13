@@ -125,7 +125,6 @@ in
 
     systemd.user.services.bt-agent = {
       description = "Bluetooth pairing agent";
-      wantedBy = [ "default.target" ];
       serviceConfig = {
         ExecStart = "${pkgs.bluez-tools}/bin/bt-agent -c NoInputNoOutput";
         Restart = "always";

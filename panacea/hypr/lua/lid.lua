@@ -65,18 +65,32 @@ local function restore(name)
     hl.monitor({ output = name, mode = "preferred", position = "auto", scale = 1.0 })
 end
 
+local function suspend_on_close()
+    local path = (os.getenv("HOME") or "") .. "/.config/hypr/lua/lid_data.lua"
+    local chunk = loadfile(path)
+    if not chunk then
+        return true
+    end
+    local ok, data = pcall(chunk)
+    if ok and type(data) == "table" and data.suspend ~= nil then
+        return data.suspend
+    end
+    return true
+end
+
 local function apply()
     local closed = lid_closed()
     local docked = closed and external_attached()
-    if closed and not docked then
+    if closed and not docked and suspend_on_close() then
         hl.exec_cmd("systemctl suspend")
         return
     end
+    local hideInternal = closed
     for _, monitor in ipairs(hl.get_monitors()) do
         if is_internal(monitor.name) then
-            if docked and monitor.enabled then
+            if hideInternal and monitor.enabled then
                 hl.monitor({ output = monitor.name, disabled = true })
-            elseif not docked and not monitor.enabled then
+            elseif not hideInternal and not monitor.enabled then
                 local anyOther = false
                 for _, m in ipairs(hl.get_monitors()) do
                     if m.enabled and m.name ~= monitor.name then anyOther = true; break end

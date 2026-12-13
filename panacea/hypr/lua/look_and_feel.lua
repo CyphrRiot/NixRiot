@@ -25,9 +25,9 @@ hl.config({
             active_border   = theme.active_border,
             inactive_border = theme.inactive_border,
         },
-        resize_on_border = true,
-        allow_tearing = false,
-        layout = "dwindle",
+        resize_on_border = theme.resize_on_border,
+        allow_tearing = theme.allow_tearing,
+        layout = theme.layout,
     },
     decoration = {
         rounding       = theme.rounding,
@@ -69,7 +69,7 @@ hl.config({
         animate_manual_resizes  = true,
         -- A window that asks to be activated gets focus, so a new terminal is
         -- ready to type in instead of needing a click first.
-        focus_on_activate       = true,
+        focus_on_activate       = theme.focus_on_activate,
         -- GTK4 surfaces on this GPU leave stale damage while scrolling when
         -- variable refresh is on; a fixed repaint tick clears it.
         vrr                     = 0,
@@ -77,7 +77,7 @@ hl.config({
     xwayland = { force_zero_scaling = true },
     cursor = {
         sync_gsettings_theme = true,
-        inactive_timeout     = 5,
+        inactive_timeout     = theme.cursor_inactive_timeout,
         -- We draw the cursor ourselves rather than with a separate GPU layer.
         --
         -- In "auto" on the NVIDIA driver the cursor goes through a hardware

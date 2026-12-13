@@ -4,7 +4,7 @@ Why NixRiot exists, and what it kept from the desktops before it. The manual is
 `../README.md`; the durable internals (decisions, installer contract, update
 mechanics, verified package facts, known risks) are in `Internals.md`.
 
-Status: living document. Last updated 2026-11-23.
+Status: living document. Last updated 2026-12-13.
 
 ## Why this exists
 
@@ -48,7 +48,7 @@ declaratively.
 ## Feature parity
 
 "Port" means reimplemented declaratively. "Reuse" means the existing config or
-asset is carried.
+asset is carried. "Optional" means it ships as an opt-in module, off by default.
 
 | OpenRiot feature | NixRiot | Notes |
 |---|---|---|
@@ -59,54 +59,67 @@ asset is carried.
 | i3lock | **Replaced** | Panacea lock screen, via PAM `swaylock` |
 | picom, feh, maim | **Replaced** | Hyprland compositor, hyprpaper, grim/slurp |
 | picom rounded corners | **Replaced** | Hyprland `rounding = 8`, matching OpenRiot's radius |
+| File manager | **Replaced** | Panacea Files, inside the island, with drag and drop |
+| Text editor | **Port** | `gnome-text-editor` for text and config; Markdown opens in Apostrophe |
 | fish + prompt | **Port** | Own `fish_prompt` in `home/fish.nix`, coloured from the palette |
 | Helix | **Reuse** | nixpkgs `helix` |
-| Crush | **Port** | nixpkgs `crush` |
-| fastfetch + motd | **Reuse** | Home Manager |
+| tmux | **Reuse** | nixpkgs `tmux`, with a status-less config |
+| Crush | **Port** | nixpkgs `crush`; **Optional** (`nixriot.crush`) |
+| fastfetch + motd | **Reuse** | Home Manager, with the NixRiot mark and the local address |
 | Bibata cursor, Kora icons | **Reuse** | Packaged assets |
 | Nerd Fonts | **Reuse** | nixpkgs fonts |
-| Wallpaper sets | **Own** | NixRiot set, `panacea/hypr/wallpaper` |
-| Screenshots | **Port** | `grim`, `slurp`, `wl-clipboard` |
+| Wallpaper sets | **Own** | NixRiot set, `panacea/hypr/wallpaper`, 37 images |
+| Screenshots | **Port** | `grim`, `slurp`, `wl-clipboard`, `swappy` |
 | Screen recording | **Port** | `wf-recorder` |
 | Clipboard history | **Port** | `cliphist` |
-| Music player | **Replaced** | Lollypop (MPRIS), because the pill reads MPRIS and mpd does not |
+| Music player | **Replaced** | Gapless (`g4music`, MPRIS), because the pill reads MPRIS and mpd does not |
 | Video | **Port** | mpv with `mpvScripts.mpris`, so the pill sees it |
-| Monero GUI, Bitcoin Core | **Port** | nixpkgs, opt-in |
-| WireGuard | **Port** | `networking.wireguard` |
-| Mullvad | **Port** | daemon plus the GUI |
-| Transmission | **Port** | nixpkgs `transmission_4-gtk` |
-| Proton Drive sync | **Port** | `rclone`, configured by hand |
-| Signal (gurk) | **Port** | nixpkgs `gurk-rs`, CLI only |
-| LibreOffice, Firefox | **Port** | nixpkgs |
-| Backup and restore | **Port** | `backup.sh` mirrors the home folder with `rsync`; `restic` and `rclone` are also installed |
-| SSH hardening | **Port** | NixOS options |
+| System monitor | **Port** | `btop`, themed from the system palette |
+| Monero GUI, Bitcoin Core | **Port** | nixpkgs; **Optional** |
+| WireGuard | **Port** | `networking.wireguard`, under `nixriot.crypto` |
+| Mullvad | **Port** | daemon plus the GUI; **Optional** (`nixriot.mullvad`) |
+| Transmission | **Port** | nixpkgs `transmission_4-gtk`; **Optional** |
+| Signal | **Port** | Signal Desktop; **Optional** (`nixriot.signal`) |
+| LibreOffice, Firefox | **Port** | nixpkgs; LibreOffice is **Optional**, Firefox ships with the Matte Black theme |
+| GlyphRiot | **Own** | The seed-phrase glyph tool, `modules/pkgs/glyphriot.nix`, on by default |
+| Backup and restore | **Port** | `backup.sh` mirrors the home folder with `rsync` |
+| SSH hardening | **Port** | NixOS options; **Optional** (`nixriot.ssh`) |
 | XDG user directories | **Port** | Home Manager |
 | Crypto config (`crypto.toml`) | **Replaced** | `nixriot.crypto.*` options in `local.nix` |
 | Control center | **Replaced** | Panacea settings and quick settings |
 | Games bundle | **Optional** | Curated subset, opt-in module |
 | Night light | **Port** | `hyprsunset`, off by default, 4000K and `SUPER+N` as OpenRiot used |
-| Idle lock | **Port** | `hypridle`: display off at 10 minutes, lock at 15, suspend at 20 |
+| Idle lock | **Port** | `hypridle`: lock after a configurable 5 to 60 minutes, screen blank before it, suspend after it, and a machine with no battery never suspends |
 
 NixRiot also has things OpenRiot did not: a password vault unlocked through PAM,
 signed release updates with the update pill, package installs from Settings, a
-what's-new window after a release, and an installer that builds the target
-system from the same flake.
+what's-new window after a release, an installer that builds the target system
+from the same flake, per-machine display and monitor configuration, a personal
+image built from your own settings, optional OCR, and fingerprint support that
+is off until you ask for it.
 
-### Dropped, and why
+## Dropped, and why
 
-| OpenRiot item | Reason |
+| Item | Reason |
 |---|---|
 | `pkg_add` installer and OpenBSD firmware | NixOS has no equivalent and does not need one |
 | Xenodm, Xenocara, X11 hardening | The Wayland stack replaces X11 |
 | OpenBSD version tracking | NixOS channels and flake locks replace it |
 | `openriot` Go installer paths | Nix modules replace imperative installs |
 | GRUB and its theme | NixRiot boots with systemd-boot |
+| SDDM theme | Autologin means there is no greeter to theme |
 | 3D printing (PrusaSlicer, OrcaSlicer) | Cut; not part of the desktop |
 | mpd and rmpc | No MPRIS, so the pill and the media keys could not see them |
 | yt-dlp | Pulled in a 139 MB Deno runtime for a feature nothing needed |
-| Zed | Available (`zed-editor`) but not installed; Helix and Crush are the defaults |
-| SDDM theme | Autologin means there is no greeter to theme |
 | QtWebEngine | 419 MB of Chromium for one lazy chat page in the pill |
+| Lollypop | Replaced by Gapless, which reads the same library and speaks MPRIS |
+| Mission Center | Replaced by btop, which is smaller and already themed |
+| Zathura | PDFs open in Firefox; a separate viewer was one more thing to keep |
+| Yazi, zoxide, fzf, gurk | Unused; the file manager and the shell cover them |
+| rclone, restic | Backup is `rsync`; Proton Drive sync went with rclone |
+| The NixOS and Nix manuals | Weight in the image for reference nobody opens offline |
+| Chinese, Japanese and Korean fonts | Cut from the base image; add them per machine |
+| Zed | Available (`zed-editor`) but not installed; Helix and the terminal are the defaults |
 
 ## Non-goals
 

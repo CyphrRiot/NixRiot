@@ -98,10 +98,6 @@ in
     pkgs.quickshell
     pkgs.transmission_4-gtk
     pkgs.mpv
-    pkgs.gurk-rs
-    pkgs.rclone
-    pkgs.restic
-    pkgs.zathura
     pkgs.gnome-text-editor
     pkgs.foot
     pkgs.fish

@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## 3.2
+
+> 🎛️ Four new pages, one quieter sidebar.
+
+The settings grew up. Everything you can change about windows, networks, Bluetooth and power now lives in one place, the sidebar gave up five groups that held a single page each, and the whole lot survives an update instead of being wiped by one.
+
+- Settings gained four pages: Windows, Networking, Bluetooth and Power. The sidebar went from eleven groups to eight, and no page moved out of reach: every shortcut, link and search entry still lands where it did.
+- Windows gathers gaps, border width and style, corner radius, opacity, blur, shadows, the window layout and a few behaviours, all as sliders, switches and selects. They are saved to a file an update never overwrites, so your tweaks survive and upstream's defaults still arrive underneath them.
+- Networking shows the connection in use, the Wi-Fi radio, every network in range with a Join button, and your saved networks with connect, disconnect and forget. Joining a secured network hands off to nmtui, so a passphrase never travels through the shell where ps could read it.
+- Bluetooth lists the adapter and your paired devices, with a Trusted switch for each. New devices pair inside a two-minute window that closes itself: the pairing agent runs only while it is open, so nothing can pair without you.
+- Power has the profile, the battery, charge thresholds as two sliders, and a switch for whether closing the lid suspends. It says plainly that hibernation is unavailable here rather than offering a switch that cannot work.
+- Firefox can be typed into again. A window that asked for activation was given focus without the keyboard, so the URL bar needed a click away and back. Terminals keep that behaviour through a window rule of their own.
+- Closing the lid still keeps the machine running when an external display is attached, and that now has a switch.
+- NixRiot has a theme song, and the manual plays it: a real player on the website, and a theme-song anchor you can point people at --> https://nixriot.org/#theme-song
+- The installer image stopped pre-loading four packages the installed system no longer uses, so it is a little smaller on the way down.
+- The signal alias is gone. It pointed at gurk, which has not been installed for a while, so all it ever did was print an error.
+
 ## 3.1
 
 > 🦩 Three point oh. The flock has been busy.

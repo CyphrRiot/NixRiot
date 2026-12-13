@@ -125,3 +125,9 @@ if ok_term and term and term.opacity and term.opacity < 1 then
         opacity = term.opacity,
     })
 end
+
+hl.window_rule({
+    name    = "panacea-term-focus",
+    match   = { class = "^(footclient|foot|nixriot-float-term)$" },
+    focus_on_activate = true,
+})
