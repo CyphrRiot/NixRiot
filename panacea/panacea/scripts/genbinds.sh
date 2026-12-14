@@ -6,6 +6,18 @@ OUT="$HOME/.config/hypr/lua/binds_data.lua"
 
 [ -f "$CFG" ] || exit 1
 
+# Older versions stored every combination as a flat bind_<id> key, which pinned
+# it against any later default change. Fold those into the bindings map once, so
+# a save cannot drop a combination that was really chosen.
+if jq -e '[keys[] | select(startswith("bind_"))] | length > 0' "$CFG" >/dev/null 2>&1; then
+    jq '(.bindings // {}) as $b
+        | (to_entries | map(select(.key | startswith("bind_")))) as $flat
+        | (reduce $flat[] as $e ($b; .[($e.key | sub("^bind_"; ""))] = $e.value)) as $merged
+        | (. + { bindings: $merged })
+        | with_entries(select(.key | startswith("bind_") | not))' \
+        "$CFG" > "$CFG.new" && mv "$CFG.new" "$CFG"
+fi
+
 tmp="$OUT.new"
 
 {
@@ -13,11 +25,11 @@ tmp="$OUT.new"
     echo "-- Manual edits are overwritten on the next binding change."
     echo "return {"
     jq -r '
-        to_entries
-        | map(select(.key | startswith("bind_")))
+        (.bindings // {})
+        | to_entries
         | sort_by(.key)
         | .[]
-        | "    [\"" + (.key | sub("^bind_"; "")) + "\"] = " + (.value | tostring | @json) + ","
+        | "    [\"" + .key + "\"] = " + (.value | tostring | @json) + ","
     ' "$CFG"
     echo "}"
 } > "$tmp"

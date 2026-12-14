@@ -259,106 +259,10 @@ PanelWindow {
             // foot itself does not read the shell settings.
             property real   termAlpha: 0.90
 
-            // key bindings; regenerated into lua/binds_data.lua
-            property string bind_pillLauncher: "SUPER + A"
-            property string bind_launchpad: "SUPER + G"
-            property string bind_pillControls: "SUPER + Z"
-            property string bind_pillSettings: "SUPER + I"
-            property string bind_pillShortcuts: "SUPER + slash"
-            property string bind_overview: "SUPER + Tab"
-            property string bind_pillWifi: "SUPER + SHIFT + W"
-            property string bind_pillBt: "SUPER + SHIFT + B"
-            property string bind_pillClip: "SUPER + SHIFT + V"
-            property string bind_pillPower: "SUPER + Escape"
-            property string bind_pillNotif: "SUPER + SHIFT + N"
-            property string bind_pillRecord: "SUPER + P"
-            property string bind_terminal: "SUPER + Return"
-            property string bind_processViewer: "SUPER + T"
-            property string bind_closeWindow: "SUPER + Q"
-            property string bind_browser: "SUPER + B"
-            property string bind_fullscreen: "SUPER + SHIFT + F"
-            property string bind_floatToggle: "SUPER + W"
-            property string bind_pillVault: "SUPER + SHIFT + P"
-            // Voice to text (voxtype): hold right Alt, speak, release, and the
-            // text is inserted. Handled by a press/release pair in
-            // keybindings.lua.
-            property string bind_voxDictate: "Alt_R"
-            property string bind_floatCenter: "SUPER + SHIFT + Space"
-            property string bind_fileManager: "SUPER + F"
-            property string bind_fileManagerAlt: "SUPER + E"
-            property string bind_fileManagerTui: "SUPER + SHIFT + E"
-            property string bind_toggleSplit: "SUPER + J"
-            property string bind_notes: "SUPER + O"
-            property string bind_crush: "SUPER + C"
-            property string bind_calculator: "SUPER + equal"
-            property string bind_music: "SUPER + SHIFT + K"
-            property string bind_mail: "SUPER + M"
-            property string bind_mailKey: "XF86Mail"
-            property string bind_x: "SUPER + X"
-            property string bind_xPost: "SUPER + SHIFT + X"
-            property string bind_nightlight: "SUPER + N"
-            property string bind_screenshot: "SUPER + SHIFT + S"
-            property string bind_screenshotKey: "Print"
-            property string bind_screenOff: "SUPER + SHIFT + F12"
-            property string bind_packWorkspaces: "SUPER + SHIFT + A"
-            property string bind_emptyWorkspace: "SUPER + Space"
-            property string bind_specialWorkspace: "SUPER + S"
-            property string bind_workspace1: "SUPER + 1"
-            property string bind_workspace2: "SUPER + 2"
-            property string bind_workspace3: "SUPER + 3"
-            property string bind_workspace4: "SUPER + 4"
-            property string bind_workspace5: "SUPER + 5"
-            property string bind_workspace6: "SUPER + 6"
-            property string bind_workspace7: "SUPER + 7"
-            property string bind_workspace8: "SUPER + 8"
-            property string bind_workspace9: "SUPER + 9"
-            property string bind_workspace10: "SUPER + 0"
-            property string bind_moveWorkspace1: "SUPER + SHIFT + 1"
-            property string bind_moveWorkspace2: "SUPER + SHIFT + 2"
-            property string bind_moveWorkspace3: "SUPER + SHIFT + 3"
-            property string bind_moveWorkspace4: "SUPER + SHIFT + 4"
-            property string bind_moveWorkspace5: "SUPER + SHIFT + 5"
-            property string bind_moveWorkspace6: "SUPER + SHIFT + 6"
-            property string bind_moveWorkspace7: "SUPER + SHIFT + 7"
-            property string bind_moveWorkspace8: "SUPER + SHIFT + 8"
-            property string bind_moveWorkspace9: "SUPER + SHIFT + 9"
-            property string bind_moveWorkspace10: "SUPER + SHIFT + 0"
-            property string bind_themeSwitch: "SUPER + SHIFT + T"
-            property string bind_themeSwitchAlt: "SUPER + SHIFT + D"
-            property string bind_backup: "SUPER + SHIFT + R"
-            property string bind_installs: "SUPER + SHIFT + I"
-            property string bind_lockScreen: "SUPER + L"
-            property string bind_closeMouse: "mouse:277"
-            property string bind_focusLeft: "SUPER + left"
-            property string bind_focusRight: "SUPER + right"
-            property string bind_focusUp: "SUPER + up"
-            property string bind_focusDown: "SUPER + down"
-            property string bind_moveLeft: "SUPER + SHIFT + left"
-            property string bind_moveRight: "SUPER + SHIFT + right"
-            property string bind_moveUp: "SUPER + SHIFT + up"
-            property string bind_moveDown: "SUPER + SHIFT + down"
-            property string bind_resizeRight: "ALT + right"
-            property string bind_resizeLeft: "ALT + left"
-            property string bind_resizeUp: "ALT + up"
-            property string bind_resizeDown: "ALT + down"
-            property string bind_workspaceNext: "SUPER + mouse_down"
-            property string bind_workspacePrevious: "SUPER + mouse_up"
-            property string bind_dragWindow: "SUPER + mouse:272"
-            property string bind_resizeWindowMouse: "SUPER + mouse:273"
-            property string bind_micMute: "XF86AudioMicMute"
-            property string bind_volumeUp: "XF86AudioRaiseVolume"
-            property string bind_volumeDown: "XF86AudioLowerVolume"
-            property string bind_volumeMute: "XF86AudioMute"
-            property string bind_brightnessUp: "XF86MonBrightnessUp"
-            property string bind_brightnessDown: "XF86MonBrightnessDown"
-            property string bind_mediaNextAlt: "SUPER + XF86AudioRaiseVolume"
-            property string bind_mediaPreviousAlt: "SUPER + XF86AudioLowerVolume"
-            property string bind_mediaNext: "XF86AudioNext"
-            property string bind_mediaPause: "XF86AudioPause"
-            property string bind_mediaPlay: "XF86AudioPlay"
-            property string bind_mediaPrevious: "XF86AudioPrev"
-            property string bind_lidOn: "switch:on:Lid Switch"
-            property string bind_lidOff: "switch:off:Lid Switch"
+            // key bindings; only combinations that differ from the shipped
+            // defaults are stored here, and lua/binds_data.lua is generated
+            // from this map.
+            property var bindings: ({})
         }
     }
     // Factory key bindings. Kept in one list so that "Reset" restores exactly
@@ -383,6 +287,8 @@ PanelWindow {
         fullscreen:     "SUPER + SHIFT + F",
         runCommand:     "SUPER + period",
         pillAway:       "SUPER + SHIFT + H",
+        pillAutoHide:   "SUPER + H",
+        packWorkspaces: "SUPER + SHIFT + G",
         floatToggle:    "SUPER + W",
         pillVault:      "SUPER + SHIFT + P",
         voxDictate:     "Alt_R",
@@ -1523,9 +1429,7 @@ PanelWindow {
     Process {
         id: pBindsHeal
         running: true
-        command: ["sh", "-c",
-            "[ -f \"$HOME/.config/hypr/lua/binds_data.lua\" ] "
-            + "|| \"$HOME/.config/panacea/scripts/genbinds.sh\""]
+        command: ["sh", "-c", "$HOME/.config/panacea/scripts/genbinds.sh"]
     }
     Connections {
         target: cfgFile
@@ -1907,6 +1811,12 @@ PanelWindow {
 
     property var wallList: []
     property bool wallListReady: false
+
+    Process {
+        id: pPack
+        command: ["hyprctl", "eval", "panaceaPackWorkspaces()"]
+    }
+
     Process {
         id: pWallList
         command: ["sh", "-c", root.scriptDir + "/themes.sh list"]
@@ -4550,6 +4460,8 @@ PanelWindow {
         function launcher(): void { root.toggleLauncher(); }
         function run(): void { root.toggleRun(); }
         function away(): void { root.togglePillAway(); }
+        function autohide(): void { root.cfg.pillAutoHide = !root.cfg.pillAutoHide; root.saveCfg(); }
+        function packWorkspaces(): void { pPack.running = false; pPack.running = true; }
         function overview(): void { root.toggleOverview(); }
         function launchpad(): void { root.toggleLaunchpad(); }
         function controls(): void { root.togglePage("main"); }

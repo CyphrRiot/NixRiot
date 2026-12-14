@@ -1714,6 +1714,60 @@ Item {
                     onClicked: view.sys.toggleKeepAwake()
                 }
             }
+
+            Rectangle {
+                id: packRow
+
+                Layout.fillWidth: true
+                Layout.preferredHeight: 44
+                radius: 12
+                color: packMa.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.05)
+                border.color: view.sys.colLine
+                border.width: 1
+                Behavior on color { ColorAnimation { duration: 160 } }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 13
+                    anchors.rightMargin: 13
+                    spacing: 11
+
+                    Glyph {
+                        Layout.preferredWidth: 26
+                        Layout.preferredHeight: 26
+                        glyph: String.fromCodePoint(0xF056E)
+                        color: view.sys.colMuted
+                        fontFam: view.sys.fontFam
+                        size: view.sys.iconSize + 2
+                    }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 2
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: view.sys.tr("Pack workspaces")
+                            color: view.sys.colFg
+                            font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 1 }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: view.sys.tr("Moves every window down to fill the first free workspaces.")
+                            color: view.sys.colMuted
+                            elide: Text.ElideRight
+                            font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 4 }
+                        }
+                    }
+                }
+
+                MouseArea {
+                    id: packMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: view.sys.packWorkspaces()
+                }
+            }
             }
 
             RowLayout {

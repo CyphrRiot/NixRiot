@@ -21,13 +21,13 @@ ColumnLayout {
     function bindCombo(id) {
         bindRev;
         var raw = page.bindDraft[id] !== undefined
-                  ? String(page.bindDraft[id]) : String(page.sys.cfg["bind_" + id] || "");
+                  ? String(page.bindDraft[id]) : String((page.sys.cfg.bindings || {})[id] || "");
         return page.prettyCombo(raw);
     }
     function bindRaw(id) {
         bindRev;
         return page.bindDraft[id] !== undefined
-               ? String(page.bindDraft[id]) : String(page.sys.cfg["bind_" + id] || "");
+               ? String(page.bindDraft[id]) : String((page.sys.cfg.bindings || {})[id] || "");
     }
 
     readonly property var keySigns: ({
@@ -56,11 +56,21 @@ ColumnLayout {
     function discardBinds() { page.bindDraft = ({}); page.bindRev++; }
 
     function applyBinds() {
+        var def = page.sys.defaultBinds;
+        var out = {};
+        var cur = page.sys.cfg.bindings || {};
+        for (var k in cur) out[k] = cur[k];
         var touched = false;
         for (var id in page.bindDraft) {
-            page.sys.cfg["bind_" + id] = page.bindDraft[id];
-            touched = true;
+            var v = String(page.bindDraft[id]);
+            if (v === String(def[id] || "")) {
+                if (out[id] !== undefined) { delete out[id]; touched = true; }
+            } else if (String(out[id] || "") !== v) {
+                out[id] = v;
+                touched = true;
+            }
         }
+        page.sys.cfg.bindings = out;
         page.discardBinds();
         if (touched) page.sys.applyBinds();
     }
@@ -68,7 +78,7 @@ ColumnLayout {
         var o = {};
         var def = page.sys.defaultBinds;
         for (var id in def) {
-            if (String(page.sys.cfg["bind_" + id] || "") !== def[id]) o[id] = def[id];
+            if (String((page.sys.cfg.bindings || {})[id] || "") !== def[id]) o[id] = def[id];
         }
         page.bindDraft = o;
         page.bindRev++;

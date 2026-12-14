@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 3.4
+
+> 🫥 The pill knows how to step aside now.
+
+- SUPER + H hides the pill until you hover the screen edge, and pressing it again pins it back. It flips the same Auto-hide switch that lives in Settings → Island → Bar, so the key and the switch stay in step, and the choice survives a restart.
+- Workspace packing works again. It was bound to SUPER + SHIFT + A, which Stay awake already owned, so one of the two silently never fired. It now has SUPER + SHIFT + G, and a row of its own in the control center beside Stay awake, so you no longer have to remember a key for it.
+- A shortcut changed by an update now reaches you. Older versions saved every combination into your settings file, including the ones you had never touched, which pinned them: the backup shortcut moved in 2.13 and machines that had opened the panel never noticed. Only combinations you actually change are kept now, and Reset in the binding panel clears the old ones.
+
 ## 3.3
 
 > 🔵 Bluetooth learned to explain itself.

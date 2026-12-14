@@ -32,6 +32,7 @@ B("pillSettings", mainMod .. " + I",             hl.dsp.exec_cmd(QS .. "settings
 B("pillShortcuts",mainMod .. " + slash",         hl.dsp.exec_cmd(QS .. "shortcuts"))
 B("runCommand",   mainMod .. " + period",        hl.dsp.exec_cmd(QS .. "run"))
 B("pillAway",     mainMod .. " + SHIFT + H",     hl.dsp.exec_cmd(QS .. "away"))
+B("pillAutoHide", mainMod .. " + H",             hl.dsp.exec_cmd(QS .. "autohide"))
 B("pillWifi",     mainMod .. " + SHIFT + W",     hl.dsp.exec_cmd(QS .. "wifi"))
 B("pillBt",       mainMod .. " + SHIFT + B",     hl.dsp.exec_cmd(QS .. "bluetooth"))
 B("pillClip",     mainMod .. " + SHIFT + V",     hl.dsp.exec_cmd(QS .. "clipboard"))
@@ -121,8 +122,8 @@ B("closeMouse", "mouse:277", hl.dsp.window.close())
 -- now live in the panel (hover the pill).
 
 
--- Workspace Packing (SUPER+A)
-B("packWorkspaces", mainMod .. " + SHIFT + A", function()
+-- Workspace Packing
+local function packWorkspaces()
     local workspaces = hl.get_workspaces()
     local windows = hl.get_windows()
     local active_ws = hl.get_active_workspace()
@@ -149,7 +150,9 @@ B("packWorkspaces", mainMod .. " + SHIFT + A", function()
         target = target + 1
     end
     hl.dispatch(hl.dsp.focus({ workspace = new_active_ws_id }))
-end)
+end
+_G.panaceaPackWorkspaces = packWorkspaces
+B("packWorkspaces", mainMod .. " + SHIFT + G", packWorkspaces)
 
 -- Movement
 B("focusLeft", mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
