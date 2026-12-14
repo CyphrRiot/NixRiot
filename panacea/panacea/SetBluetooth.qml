@@ -17,6 +17,7 @@ ColumnLayout {
     property var    known: []
     property string pending: ""
     property string notice: ""
+    property string doneMsg: ""
 
     property bool pairingOpen: false
     property int  pairingLeft: 0
@@ -57,12 +58,42 @@ ColumnLayout {
         pRead.running = true;
     }
 
-    function act(cmd, label) {
+    function act(cmd, label, done) {
         page.pending = label;
         page.notice = "";
-        pAct.command = ["sh", "-c", cmd];
+        page.doneMsg = done || "";
+        pAct.command = ["sh", "-c", "{ " + cmd + " ; } 2>&1"];
         pAct.running = false;
         pAct.running = true;
+    }
+
+    function explain(t) {
+        if (t.indexOf("Host is down") >= 0 || t.indexOf("br-connection-create-socket") >= 0)
+            return page.sys.tr("The device did not answer. Wake it, and charge it if it is a keyboard or mouse.");
+        if (t.indexOf("le-connection-abort-by-local") >= 0)
+            return page.sys.tr("The device is asleep or refused the connection. Press a button on it or move it.");
+        if (t.indexOf("Already Connected") >= 0)
+            return page.sys.tr("It is already connected.");
+        if (t.indexOf("org.bluez.Error") >= 0)
+            return page.sys.tr("The connection was refused. Wake the device and try again.");
+        return t;
+    }
+
+    function trustedMacs() {
+        return "for m in $(bluetoothctl devices Trusted 2>/dev/null | awk '{print $2}'); do ";
+    }
+
+    function reconnectAll() {
+        page.act(page.trustedMacs() + "bluetoothctl connect \"$m\" >/dev/null 2>&1; done",
+                 page.sys.tr("Reconnecting"),
+                 page.sys.tr("Reconnected every trusted device."));
+    }
+
+    function resetAdapter() {
+        page.act("bluetoothctl power off >/dev/null 2>&1; sleep 3; bluetoothctl power on >/dev/null 2>&1; sleep 3; "
+                 + page.trustedMacs() + "bluetoothctl connect \"$m\" >/dev/null 2>&1; done",
+                 page.sys.tr("Resetting the adapter"),
+                 page.sys.tr("Adapter reset and trusted devices reconnected."));
     }
 
     function scan() {
@@ -158,7 +189,8 @@ ColumnLayout {
         id: pAct
         stdout: StdioCollector {
             onStreamFinished: {
-                if (text.length > 0) page.notice = text.trim();
+                var t = text.trim();
+                page.notice = t.length > 0 ? page.explain(t) : page.doneMsg;
                 page.read();
             }
         }
@@ -208,6 +240,28 @@ ColumnLayout {
 
         Fact { k: page.sys.tr("Name");    v: page.adapterName }
         Fact { k: page.sys.tr("Address"); v: page.adapterAddress }
+
+        SetButton {
+            sys: page.sys
+            enabled: page.pending.length === 0
+            text: page.sys.tr("Reconnect trusted devices")
+            onClicked: page.reconnectAll()
+        }
+
+        SetButton {
+            sys: page.sys
+            enabled: page.pending.length === 0
+            text: page.sys.tr("Reset the adapter")
+            onClicked: page.resetAdapter()
+        }
+
+        Text {
+            Layout.fillWidth: true
+            text: page.sys.tr("Resetting turns Bluetooth off and on again, so every wireless device drops for a few seconds and the trusted ones are reconnected. If a device still will not answer, wake it or charge it: nothing on this machine can do that for you.")
+            color: page.sys.colMuted
+            wrapMode: Text.WordWrap
+            font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 4 }
+        }
     }
 
     SetCard {

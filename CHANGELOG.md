@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 3.3
+
+> 🔵 Bluetooth learned to explain itself.
+
+- Bluetooth can reset the adapter and reconnect every trusted device from one page, so a wedged controller no longer means opening a terminal. Both actions cover every device you have marked trusted.
+- A failed connection now says why instead of nothing. A device that will not answer is reported as exactly that, with the advice to wake it or charge it, which is the only thing that actually helps when a keyboard has gone quiet.
+
 ## 3.2
 
 > 🎛️ Four new pages, one quieter sidebar.
