@@ -88,7 +88,7 @@ ColumnLayout {
                 { id: "analog", text: page.sys.tr("Analog") },
                 { id: "digital", text: page.sys.tr("Digital Dot") }
             ]
-            value: page.sys.cfg.widgetClockMode || "analog"
+            value: page.sys.cfg.widgetClockMode || "digital"
             onPicked: id => { page.sys.cfg.widgetClockMode = id; page.sys.saveCfg(); }
         }
 

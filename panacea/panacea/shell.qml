@@ -247,7 +247,7 @@ PanelWindow {
             // something people turn on themselves rather than discover after
             // an update.
             property bool   featWidgets: true
-            property string widgetClockMode: "analog"
+            property string widgetClockMode: "digital"
             property string widgetRightMode: "weather"
             property string widgetProgressMode: "day"
             property bool   widgetMusic: true
@@ -409,7 +409,7 @@ PanelWindow {
         weatherKey: "", weatherCity: "", weatherUnits: "metric",
         nightLight: false, nightTemp: 4000, nightAuto: false, nightStart: "22:00", nightEnd: "07:00",
         weatherOnIsland: true, systemLoadOnIsland: true, keyboardLayoutMap: "", featWidgets: true,
-        widgetClockMode: "analog", widgetRightMode: "weather", widgetProgressMode: "day",
+        widgetClockMode: "digital", widgetRightMode: "weather", widgetProgressMode: "day",
         widgetMusic: true,
         widgetScratchpad: true,
         termAlpha: 0.90,

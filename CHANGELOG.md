@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 3.7
+
+> 🎧 The flock can hear you now.
+
+- play-music plays an audio folder straight from the terminal, with the cover art drawn in the terminal itself. play-music ~/Music/Favorites keeps the running order, play-music --shuffle ~/Music shuffles the whole library, and play-music --no-art turns the artwork off again. Gapless has not gone anywhere: music still opens it.
+- Inside play-music, u and d turn the volume up and down, n and the right arrow skip forward, the left arrow goes back, space pauses, and q quits. The transport keys on your keyboard work too, because it answers the same player control Gapless uses.
+- The clock widget now starts as the dot-matrix digital face instead of the analog one. Nothing changes if you already picked a style, since your choice is remembered and yours to keep.
+- The clock no longer has hands unless you ask for them. The flock says it is about time.
+
 ## 3.6
 
 > 🎧 The flock can hear you now.

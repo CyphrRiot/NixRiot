@@ -180,23 +180,32 @@
 
     function play-music --description 'Play an audio folder, in order or shuffled'
         set -l shuffle 0
+        set -l art 1
         set -l dirs
         for a in $argv
             switch $a
                 case --shuffle -s
                     set shuffle 1
+                case --no-art
+                    set art 0
                 case -h --help
-                    echo 'usage: play-music [--shuffle] <folder>'
+                    echo 'usage: play-music [--shuffle] [--no-art] <folder>'
                     return 0
                 case '*'
                     set -a dirs $a
             end
         end
         if test (count $dirs) -eq 0
-            echo 'usage: play-music [--shuffle] <folder>' >&2
+            echo 'usage: play-music [--shuffle] [--no-art] <folder>' >&2
             return 1
         end
-        set -l opts --no-video --directory-mode=recursive
+        set -l opts --directory-mode=recursive
+        if test $art -eq 1
+            set -a opts --vo=tct
+        else
+            set -a opts --no-video
+        end
+        test -f "$HOME/.config/panacea/mpv-music.conf"; and set -a opts --input-conf="$HOME/.config/panacea/mpv-music.conf"
         test $shuffle -eq 1; and set -a opts --shuffle
         mpv $opts $dirs
     end
