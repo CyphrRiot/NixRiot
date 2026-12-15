@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 3.13
+
+> ⏰ Red LED numerals, and no snooze button. The machine will wake you, and it will not negotiate.
+
+- Alarms are a desktop widget now. Set Alarm takes a title of up to twenty characters and a time up to sixty days ahead, and the widget lists what is coming as 07:30 AM Make Breakfast. Six at most, each with an X to remove it.
+- When one is due it takes over the middle of the screen with the alarm sound from the freedesktop theme, repeated every twenty seconds until you confirm. There is no snooze, on purpose. Confirm clears it and re-arms for the next one.
+- Repeat daily keeps an alarm rather than deleting it, and moves it to the same time tomorrow. That uses a calendar day rather than twenty-four hours, so a daylight saving change does not shift it by an hour. The widget marks those rows with a small loop.
+- An alarm that came due while the machine was off fires on the next login instead of being lost.
+- Dropdown lists were ninety-five percent transparent, which made every one of them unreadable over what sat behind. They have a solid background now, on every settings page and in the alarm picker.
+
 ## 3.12
 
 > 🔑 The installer has opinions about passphrases now. It will not let you lock the door with a toothpick.
@@ -12,11 +22,14 @@
 
 ## 3.11
 
+- No user-visible changes. This version was published by a bump that renamed the 3.10 heading, so what actually shipped is under 3.10 below.
+
+## 3.10
+
 > 📼 Be kind, rewind. Not here. A release that verifies can still be an old one, so the updater has stopped playing tapes backwards.
 
 - Celluloid is the video player, and it takes over from Media Player. Double-clicking a video now opens a real window with a playlist, chapters and subtitles instead of mpv in disguise. Same engine underneath, so your mpv settings and the picture quality carry over untouched.
 - The updater refuses to walk a machine backwards. A release tag that verifies can still be an old one, because only tags are signed and the version number comes from the main branch. Installing an older version now takes a deliberate flag, which closes the one path where a signed rollback could quietly undo a security fix.
-- mpv is still here, doing the decoding for Celluloid and for play-music. The only thing that left is a menu entry.
 
 ## 3.9
 

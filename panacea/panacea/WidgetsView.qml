@@ -800,6 +800,13 @@ Item {
             sys: view.sys
         }
 
+        AlarmWidget {
+            Layout.preferredWidth: view.fullW
+            Layout.preferredHeight: implicitHeight
+            visible: view.sys && view.sys.cfg && view.sys.cfg.featWidgets
+            sys: view.sys
+        }
+
         Card {
             id: scratchCard
             visible: (view.sys && view.sys.cfg && view.sys.cfg.widgetScratchpad !== false)

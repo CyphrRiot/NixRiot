@@ -251,6 +251,7 @@ PanelWindow {
             property string widgetRightMode: "weather"
             property string widgetProgressMode: "day"
             property bool   widgetMusic: true
+            property var    alarms: []
             property bool   widgetScratchpad: true
             // JSON string: {"Turkish":"TR","Russian":"RU"}
             property string keyboardLayoutMap: ""
@@ -411,6 +412,7 @@ PanelWindow {
         weatherOnIsland: true, systemLoadOnIsland: true, keyboardLayoutMap: "", featWidgets: true,
         widgetClockMode: "digital", widgetRightMode: "weather", widgetProgressMode: "day",
         widgetMusic: true,
+        alarms: [],
         widgetScratchpad: true,
         termAlpha: 0.90,
         uiSounds: true,
@@ -1240,6 +1242,131 @@ PanelWindow {
     }
 
     property var whatsNew: []
+
+    property bool alarmOpen: false
+    property var  alarmEntry: ({})
+    property bool alarmPickerOpen: false
+
+    function openAlarmPicker() {
+        root.alarmPickerOpen = true;
+    }
+
+    function alarmClockText(at) {
+        if (!at) return "";
+        var d = new Date(Number(at));
+        if (isNaN(d.getTime())) return "";
+        var h = d.getHours();
+        var h12 = h % 12; if (h12 === 0) h12 = 12;
+        var m = d.getMinutes();
+        return (h12 < 10 ? "0" : "") + h12 + ":" + (m < 10 ? "0" : "") + m
+             + (h < 12 ? " AM" : " PM");
+    }
+
+    // Arms a single timer for the soonest alarm, so it fires on the second rather
+    // than on a polling interval. An alarm whose time has already passed fires
+    // immediately, which covers both a machine that was off and a missed one.
+    function alarmArm() {
+        var list = root.cfg.alarms || [];
+        var soonest = 0;
+        for (var i = 0; i < list.length; i++) {
+            var t = Number(list[i].at) || 0;
+            if (t <= 0) continue;
+            if (t <= Date.now()) { root.alarmFire(list[i]); return; }
+            if (soonest === 0 || t < soonest) soonest = t;
+        }
+        if (soonest === 0) { alarmTimer.stop(); return; }
+        // Timer.interval is a 32-bit int, so cap it and let the re-arm handle
+        // the rest of the wait.
+        alarmTimer.interval = Math.min(2000000000, Math.max(250, soonest - Date.now()));
+        alarmTimer.restart();
+    }
+
+    function alarmFire(entry) {
+        if (root.alarmOpen) return;
+        root.alarmEntry = entry;
+        root.alarmOpen = true;
+        alarmTimer.stop();
+        alarmSound.running = false;
+        alarmSound.running = true;
+    }
+
+    function alarmDrop(id) {
+        var list = root.cfg.alarms || [];
+        var out = [];
+        for (var i = 0; i < list.length; i++)
+            if (String(list[i].id) !== String(id)) out.push(list[i]);
+        root.cfg.alarms = out;
+        root.saveCfg();
+    }
+
+    // A daily alarm survives confirmation and moves to its next occurrence.
+    // setDate keeps the wall-clock time through a daylight saving change, and
+    // the loop skips occurrences missed while the machine was off.
+    function alarmConfirm() {
+        var id = root.alarmEntry && root.alarmEntry.id;
+        var list = root.cfg.alarms || [];
+        var entry = null;
+        for (var i = 0; i < list.length; i++)
+            if (String(list[i].id) === String(id)) entry = list[i];
+
+        if (entry && entry.repeat === "daily") {
+            var d = new Date(Number(entry.at) || Date.now());
+            do { d.setDate(d.getDate() + 1); } while (d.getTime() <= Date.now());
+            var out = [];
+            for (var j = 0; j < list.length; j++)
+                out.push(String(list[j].id) === String(id)
+                         ? { id: list[j].id, title: list[j].title, at: d.getTime(),
+                             repeat: "daily", created: list[j].created }
+                         : list[j]);
+            root.cfg.alarms = out;
+            root.saveCfg();
+        } else {
+            root.alarmDrop(id);
+        }
+
+        root.alarmOpen = false;
+        root.alarmEntry = ({});
+        root.alarmArm();
+    }
+
+    function alarmRemove(id) {
+        root.alarmDrop(id);
+        root.alarmArm();
+    }
+
+    function alarmAdd(title, at, daily) {
+        var list = (root.cfg.alarms || []).slice();
+        if (list.length >= 6) return false;
+        list.push({ id: "a" + Date.now().toString(36), title: String(title || ""),
+                    at: Number(at) || 0, repeat: daily ? "daily" : "none",
+                    created: Date.now() });
+        list.sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
+        root.cfg.alarms = list;
+        root.saveCfg();
+        root.alarmArm();
+        return true;
+    }
+
+    Timer {
+        id: alarmTimer
+        repeat: false
+        onTriggered: root.alarmArm()
+    }
+
+    Timer {
+        id: alarmRepeat
+        interval: 20000
+        repeat: true
+        running: root.alarmOpen
+        onTriggered: { alarmSound.running = false; alarmSound.running = true; }
+    }
+
+    Process {
+        id: alarmSound
+        command: ["pw-play",
+                  "/run/current-system/sw/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"]
+    }
+
     readonly property bool whatsNewOpen: whatsNew.length > 0
 
     // The updater's Home Manager activation reloads the shell mid-update, which
@@ -1731,6 +1858,7 @@ PanelWindow {
         syncTermTheme();
         root.cornersOn = root.cornersWanted;
         root.wsList = root.wsRaw;
+        root.alarmArm();
     }
 
     property bool fileDragActive: false
@@ -7139,6 +7267,54 @@ PanelWindow {
         sourceComponent: WhatsNewView {
             sys: root
             lines: root.whatsNew
+        }
+    }
+}
+
+PanelWindow {
+    visible: root.alarmOpen
+    anchors { top: true; bottom: true; left: true; right: true }
+    screen: root.screen
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "panacea-alarm"
+    WlrLayershell.keyboardFocus: root.alarmOpen ? WlrKeyboardFocus.Exclusive
+                                               : WlrKeyboardFocus.None
+
+    Loader {
+        anchors.fill: parent
+        active: root.alarmOpen
+        sourceComponent: AlarmView {
+            sys: root
+            entry: root.alarmEntry
+            onConfirmed: root.alarmConfirm()
+        }
+    }
+}
+
+PanelWindow {
+    visible: root.alarmPickerOpen
+    anchors { top: true; bottom: true; left: true; right: true }
+    screen: root.screen
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "panacea-alarm-picker"
+    WlrLayershell.keyboardFocus: root.alarmPickerOpen ? WlrKeyboardFocus.Exclusive
+                                                      : WlrKeyboardFocus.None
+
+    Loader {
+        anchors.fill: parent
+        active: root.alarmPickerOpen
+
+        sourceComponent: SetAlarm {
+            sys: root
+            onConfirmed: (title, at, daily) => {
+                root.alarmAdd(title && String(title).length > 0 ? title : root.tr("Alarm"), at, daily);
+                root.alarmPickerOpen = false;
+            }
+            onCancelled: root.alarmPickerOpen = false
         }
     }
 }

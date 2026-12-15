@@ -37,7 +37,21 @@ local: sync
 	  if [ -f /etc/nixriot/hosts/installed/features.nix ]; then \
 	    cp /etc/nixriot/hosts/installed/features.nix "$$dst/hosts/installed/"; \
 	  fi; \
-	  sudo nixos-rebuild switch --flake "$$dst#installed"
+	  sudo nixos-rebuild switch --flake "$$dst#installed"; \
+	  for i in 1 2 3 4 5 6 7 8 9 10; do \
+	    systemctl --user is-active --quiet panacea-shell.service && break; \
+	    sleep 1; \
+	  done; \
+	  if ! systemctl --user is-active --quiet panacea-shell.service; then \
+	    systemctl --user reset-failed panacea-shell.service || true; \
+	    printf '\n'; \
+	    printf '*** panacea-shell is not running after the switch.\n'; \
+	    printf '*** QML error:\n'; \
+	    journalctl --user -u panacea-shell.service -n 40 --no-pager \
+	      | grep -iE 'caused by|Failed to load' || true; \
+	    printf '\n*** Roll back with: sudo nixos-rebuild switch --rollback\n'; \
+	    exit 1; \
+	  fi
 
 # Sync the working tree into /etc/nixriot, machine files preserved. This is
 # what the update path does from a release, but from the repo, so unreleased

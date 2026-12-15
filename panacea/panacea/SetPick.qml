@@ -133,7 +133,9 @@ ColumnLayout {
         clip: true
         visible: Layout.preferredHeight > 0
         radius: 12
-        color: Qt.rgba(pick.sys.colFg.r, pick.sys.colFg.g, pick.sys.colFg.b, 0.05)
+        color: pick.sys.colBg
+        border.width: 1
+        border.color: pick.sys.colLine
         Behavior on Layout.preferredHeight {
             NumberAnimation { duration: pick.sys.animFade; easing.type: Easing.OutCubic }
         }

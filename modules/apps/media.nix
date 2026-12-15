@@ -8,6 +8,7 @@
       ffmpeg
       ffmpegthumbnailer
       cava
+      sound-theme-freedesktop
     ] ++ lib.optionals config.nixriot.media.transmission [
       pkgs.transmission_4-gtk
     ];

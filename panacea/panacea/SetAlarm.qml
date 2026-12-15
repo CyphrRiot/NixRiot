@@ -1,0 +1,309 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Quickshell
+
+Item {
+    id: view
+
+    property var sys
+
+    signal confirmed(string title, double at, bool daily)
+    signal cancelled()
+
+    Keys.onReturnPressed: view.submit()
+    Keys.onEnterPressed: view.submit()
+    Keys.onEscapePressed: view.cancelled()
+
+    // Start ten minutes ahead so Confirm is usable the moment the picker opens,
+    // with the minute floored to a multiple of five.
+    readonly property var initial: new Date(Date.now() + 10 * 60000)
+
+    property int hour: {
+        var h = view.initial.getHours() % 12;
+        return h === 0 ? 12 : h;
+    }
+    property int minute: Math.floor(view.initial.getMinutes() / 5) * 5
+    property bool pm: view.initial.getHours() >= 12
+    property bool daily: false
+    property string title: ""
+    property string dayValue: "0"
+
+    readonly property int dayOffset: Number(view.dayValue || "0")
+
+    function timestamp() {
+        var d = new Date();
+        d.setDate(d.getDate() + view.dayOffset);
+        var h24 = view.hour % 12;
+        if (view.pm) h24 += 12;
+        d.setHours(h24, view.minute, 0, 0);
+        return d.getTime();
+    }
+
+    function future() { return view.timestamp() > Date.now() + 5000; }
+
+    function submit() {
+        if (view.future()) view.confirmed(view.title, view.timestamp(), view.daily);
+    }
+
+    function dayLabel(offset) {
+        if (offset === 0) return view.sys.tr("Today");
+        if (offset === 1) return view.sys.tr("Tomorrow");
+        var d = new Date();
+        d.setDate(d.getDate() + offset);
+        var wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()];
+        var mo = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()];
+        return wd + " " + d.getDate() + " " + mo;
+    }
+
+    function dayOptions() {
+        var out = [];
+        for (var i = 0; i <= 60; i++) out.push({ id: String(i), text: view.dayLabel(i) });
+        return out;
+    }
+
+    Rectangle {
+        anchors.centerIn: parent
+        width: 430
+        height: 292 + (datePick.open ? 190 : 0)
+        radius: 24
+        color: view.sys.colBg
+        border.width: 2
+        border.color: Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.45)
+
+        Behavior on height { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 20
+            spacing: 12
+
+            RowLayout {
+                Layout.fillWidth: true
+
+                Text {
+                    text: String.fromCodePoint(0xF051B)
+                    color: view.sys.colOn
+                    font { family: view.sys.fontFam; pixelSize: view.sys.fontSize + 2 }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: view.sys.tr("Set Alarm")
+                    color: view.sys.colFg
+                    font { family: view.sys.fontFam; pixelSize: view.sys.fontSize + 2 }
+                }
+                Text {
+                    text: view.title.length + "/20"
+                    color: view.sys.colMuted
+                    font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 4 }
+                }
+            }
+
+            TextField {
+                id: titleField
+
+                Layout.fillWidth: true
+                Layout.preferredHeight: 36
+                placeholderText: view.sys.tr("Title, 20 characters")
+                text: view.title
+                maximumLength: 20
+                activeFocusOnTab: true
+                focus: true
+                color: view.sys.colFg
+                placeholderTextColor: view.sys.colMuted
+                font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 1 }
+                selectByMouse: true
+                onTextEdited: view.title = text
+
+                background: Rectangle {
+                    radius: 10
+                    color: Qt.rgba(1, 1, 1, 0.06)
+                    border.width: titleField.activeFocus ? 2 : 1
+                    border.color: titleField.activeFocus ? view.sys.colOn : view.sys.colLine
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 4
+                spacing: 10
+
+                AlarmSpin {
+                    sys: view.sys
+                    value: view.hour
+                    maxValue: 12
+                    onStepped: v => view.hour = v === 0 ? 12 : v
+                }
+
+                Text {
+                    text: ":"
+                    color: view.sys.colMuted
+                    font { family: view.sys.fontFam; pixelSize: view.sys.fontSize + 8 }
+                }
+
+                AlarmSpin {
+                    sys: view.sys
+                    value: view.minute
+                    maxValue: 59
+                    onStepped: v => view.minute = v
+                }
+
+                Item { Layout.fillWidth: true }
+
+                RowLayout {
+                    spacing: 4
+
+                    Repeater {
+                        model: [false, true]
+
+                        delegate: Rectangle {
+                            required property var modelData
+
+                            Layout.preferredWidth: 46
+                            Layout.preferredHeight: 32
+                            radius: 8
+                            color: modelData === view.pm
+                                   ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.22)
+                                   : Qt.rgba(1, 1, 1, 0.05)
+                            border.width: 1
+                            border.color: modelData === view.pm ? view.sys.colOn : view.sys.colLine
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData ? "PM" : "AM"
+                                color: modelData === view.pm ? view.sys.colFg : view.sys.colMuted
+                                font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 2 }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: view.pm = modelData
+                            }
+                        }
+                    }
+                }
+            }
+
+            SetPick {
+                id: datePick
+                sys: view.sys
+                Layout.fillWidth: true
+                label: view.sys.tr("Date")
+                options: view.dayOptions()
+                value: view.dayValue
+                onPicked: id => view.dayValue = String(id)
+            }
+
+            Text {
+                Layout.fillWidth: true
+                visible: !view.future()
+                text: view.sys.tr("That time has already passed. Pick a later time or another day.")
+                color: "#c65a47"
+                font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 4 }
+            }
+
+            Item { Layout.fillHeight: true }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Rectangle {
+                    id: dailyBtn
+
+                    Layout.preferredWidth: 132
+                    Layout.preferredHeight: 36
+                    radius: 10
+                    color: view.daily
+                           ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.22)
+                           : Qt.rgba(1, 1, 1, 0.05)
+                    border.width: 1
+                    border.color: view.daily ? view.sys.colOn : view.sys.colLine
+                    activeFocusOnTab: true
+                    Keys.onReturnPressed: view.daily = !view.daily
+                    Keys.onEnterPressed: view.daily = !view.daily
+                    Keys.onSpacePressed: view.daily = !view.daily
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: view.sys.tr("Repeat daily")
+                        color: view.daily ? view.sys.colFg : view.sys.colMuted
+                        font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 3 }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: view.daily = !view.daily
+                    }
+                }
+
+                Item { Layout.fillWidth: true }
+
+                Rectangle {
+                    id: cancelBtn
+
+                    Layout.preferredWidth: 96
+                    Layout.preferredHeight: 36
+                    radius: 10
+                    color: cancelMa.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.05)
+                    border.width: 1
+                    border.color: view.sys.colLine
+                    activeFocusOnTab: true
+                    Keys.onReturnPressed: view.cancelled()
+                    Keys.onEnterPressed: view.cancelled()
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: view.sys.tr("Cancel")
+                        color: view.sys.colMuted
+                        font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 2 }
+                    }
+
+                    MouseArea {
+                        id: cancelMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: view.cancelled()
+                    }
+                }
+
+                Rectangle {
+                    id: okBtn
+
+                    Layout.preferredWidth: 96
+                    Layout.preferredHeight: 36
+                    radius: 10
+                    color: view.future()
+                           ? (okMa.containsMouse ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.28)
+                                                 : Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.16))
+                           : Qt.rgba(1, 1, 1, 0.04)
+                    opacity: view.future() ? 1 : 0.5
+                    border.width: 1
+                    border.color: view.future() ? view.sys.colOn : view.sys.colLine
+                    activeFocusOnTab: true
+                    Keys.onReturnPressed: view.submit()
+                    Keys.onEnterPressed: view.submit()
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: view.sys.tr("Confirm")
+                        color: view.sys.colFg
+                        font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 2 }
+                    }
+
+                    MouseArea {
+                        id: okMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: view.submit()
+                    }
+                }
+            }
+        }
+    }
+}
