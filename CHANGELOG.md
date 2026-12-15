@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 3.6
+
+> 🎧 The flock can hear you now.
+
+- play-music plays an audio folder straight from the terminal. play-music ~/Music/Favorites keeps the running order, play-music --shuffle ~/Music shuffles the whole library, and play-music --help says so. Gapless has not gone anywhere: music still opens it.
+- It is mpv underneath, so no window appears, the volume keys keep doing system volume, and the transport keys on your keyboard drive it through the same player control Gapless uses.
+
 ## 3.5
 
 > ⌨️ The mouse has been demoted from requirement to preference.

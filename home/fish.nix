@@ -178,6 +178,29 @@
         du -sm * | sort -nr | head -10
     end
 
+    function play-music --description 'Play an audio folder, in order or shuffled'
+        set -l shuffle 0
+        set -l dirs
+        for a in $argv
+            switch $a
+                case --shuffle -s
+                    set shuffle 1
+                case -h --help
+                    echo 'usage: play-music [--shuffle] <folder>'
+                    return 0
+                case '*'
+                    set -a dirs $a
+            end
+        end
+        if test (count $dirs) -eq 0
+            echo 'usage: play-music [--shuffle] <folder>' >&2
+            return 1
+        end
+        set -l opts --no-video --directory-mode=recursive
+        test $shuffle -eq 1; and set -a opts --shuffle
+        mpv $opts $dirs
+    end
+
     # =============================================================================
     # Abbreviations & Bindings
     # =============================================================================
