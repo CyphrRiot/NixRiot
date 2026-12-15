@@ -200,8 +200,27 @@ pkgs.writeScriptBin "nixriot-install" ''
     mkfs.fat -F 32 -n BOOT "$esp"
   fi
 
+  # Strength is the whole boundary here: argon2id buys a few bits, not immunity.
+  # Count words rather than characters, because a long diceware phrase beats a
+  # short password with punctuation in it.
+  passphrase_note() {
+    local p="$1" len words
+    len=''${#p}
+    words=$(printf '%s' "$p" | tr -cs '[:alnum:]' ' ' | wc -w)
+    if [ "$len" -lt 12 ]; then
+      printf '%s' "shorter than 12 characters"
+    elif [ "$len" -lt 20 ] && [ "$words" -lt 3 ]; then
+      printf '%s' "short and not several words"
+    fi
+  }
+
   if [ -n "''${NIXRIOT_PASSPHRASE:-}" ]; then
     luks_pass="$NIXRIOT_PASSPHRASE"
+    note=$(passphrase_note "$luks_pass")
+    if [ -n "$note" ]; then
+      echo "WARNING: the passphrase from NIXRIOT_PASSPHRASE is $note." >&2
+      echo "It protects the disk on its own; consider several words instead." >&2
+    fi
   else
     while :; do
       read -r -s -p "Disk passphrase for $root (you type this at every boot): " l1
@@ -214,6 +233,12 @@ pkgs.writeScriptBin "nixriot-install" ''
       fi
       if [ "$l1" != "$l2" ]; then
         echo "Passphrases do not match." >&2
+        continue
+      fi
+      note=$(passphrase_note "$l1")
+      if [ -n "$note" ]; then
+        echo "That passphrase is $note, and it is the only thing protecting the" >&2
+        echo "disk. Use a phrase of several words, at least 20 characters." >&2
         continue
       fi
       luks_pass="$l1"

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 3.12
+
+> 🔑 The installer has opinions about passphrases now. It will not let you lock the door with a toothpick.
+
+- The installer refuses a weak disk passphrase. Under 12 characters, or under 20 with fewer than three words, and it says why and asks again. The passphrase is the only thing standing between the disk and the world: the LUKS header is strong, but argon2id only buys a few bits of brute-force resistance and a short password hands them straight back.
+- Unattended installs get a warning instead of a wall. NIXRIOT_PASSPHRASE still accepts any value, so automation and test runs are unaffected, but a weak one now prints the reason.
+- Words are counted, not symbols. correct horse battery staple passes; Tr0ub4dor&3 does not. Four random words beat one clever substitution, and the check is honest about that.
+
 ## 3.11
 
 > 📼 Be kind, rewind. Not here. A release that verifies can still be an old one, so the updater has stopped playing tapes backwards.
