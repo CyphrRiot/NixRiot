@@ -35,10 +35,10 @@
       "image/tiff" = "panacea-media.desktop";
       "image/svg+xml" = "panacea-media.desktop";
 
-      "video/mp4" = "mpv.desktop";
-      "video/webm" = "mpv.desktop";
-      "video/x-matroska" = "mpv.desktop";
-      "video/quicktime" = "mpv.desktop";
+      "video/mp4" = "io.github.celluloid_player.Celluloid.desktop";
+      "video/webm" = "io.github.celluloid_player.Celluloid.desktop";
+      "video/x-matroska" = "io.github.celluloid_player.Celluloid.desktop";
+      "video/quicktime" = "io.github.celluloid_player.Celluloid.desktop";
     };
   };
 
@@ -54,17 +54,6 @@
       MimeType=text/plain;text/markdown;text/x-markdown;text/rtf;application/json;
     '';
 
-    "applications/mpv.desktop".text = ''
-      [Desktop Entry]
-      Type=Application
-      Name=Media Player
-      GenericName=Multimedia player
-      Exec=mpv --player-operation-mode=pseudo-gui -- %U
-      Icon=mpv
-      Terminal=false
-      Categories=AudioVideo;Player;
-      MimeType=video/mp4;video/webm;video/x-matroska;video/quicktime;audio/mpeg;audio/flac;audio/ogg;audio/wav;
-    '';
   };
 
   programs.mpv = {

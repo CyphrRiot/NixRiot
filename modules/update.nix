@@ -85,6 +85,18 @@ let
         git -C "$tmp" checkout -q "$(git -C "$tmp" rev-parse "v$ver^{commit}")"
         rev="$(git -C "$tmp" rev-parse HEAD)"
 
+        # VERSION comes from main, which is not signed, so a tag that verifies
+        # can still be an old one. Refuse to walk a machine backwards.
+        if [ "$oldver" != unknown ] && [ "$ver" != "$oldver" ] \
+           && [ "$(printf '%s\n%s\n' "$ver" "$oldver" | sort -V | head -1)" = "$ver" ]; then
+          if [ "''${NIXRIOT_ALLOW_DOWNGRADE:-0}" != 1 ]; then
+            echo "v$ver is older than the installed v$oldver; refusing to downgrade." >&2
+            echo "To force it: sudo env NIXRIOT_ALLOW_DOWNGRADE=1 nixriot-update apply" >&2
+            exit 1
+          fi
+          echo "NIXRIOT_ALLOW_DOWNGRADE=1: installing v$ver over v$oldver." >&2
+        fi
+
         rsync -a --delete --exclude .git \
           --exclude hosts/installed/local.nix \
           --exclude hosts/installed/features.nix \

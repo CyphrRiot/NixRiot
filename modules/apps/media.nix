@@ -4,6 +4,7 @@
     environment.systemPackages = with pkgs; [
       mpv
       gapless
+      celluloid
       ffmpeg
       ffmpegthumbnailer
       cava

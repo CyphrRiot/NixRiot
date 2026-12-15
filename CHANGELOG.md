@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 3.10
+
+> 📼 Be kind, rewind. Not here. A release that verifies can still be an old one, so the updater has stopped playing tapes backwards.
+
+- Celluloid is the video player, and it takes over from Media Player. Double-clicking a video now opens a real window with a playlist, chapters and subtitles instead of mpv in disguise. Same engine underneath, so your mpv settings and the picture quality carry over untouched.
+- The updater refuses to walk a machine backwards. A release tag that verifies can still be an old one, because only tags are signed and the version number comes from the main branch. Installing an older version now takes a deliberate flag, which closes the one path where a signed rollback could quietly undo a security fix.
+- mpv is still here, doing the decoding for Celluloid and for play-music. The only thing that left is a menu entry.
+
 ## 3.9
 
 > 💿 The flock has opinions about records now.
