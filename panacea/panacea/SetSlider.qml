@@ -84,6 +84,16 @@ ColumnLayout {
             border.color: Qt.lighter(sl.sys.colOn, bar.activeFocus ? 1.9 : 1.6)
         }
 
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -5
+            radius: 9
+            color: "transparent"
+            border.width: 2
+            border.color: sl.sys.colOn
+            visible: bar.activeFocus
+        }
+
         MouseArea {
             id: grab
             anchors.fill: parent

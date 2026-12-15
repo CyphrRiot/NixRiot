@@ -35,6 +35,7 @@ ColumnLayout {
         }
         TextField {
             id: layoutsField
+            activeFocusOnTab: true
             Layout.fillWidth: true
             placeholderText: "us,tr"
             text: page.sys.cfg.keyboardLayouts
@@ -54,6 +55,7 @@ ColumnLayout {
         }
         TextField {
             id: variantsField
+            activeFocusOnTab: true
             Layout.fillWidth: true
             placeholderText: page.sys.tr("Variants (empty uses defaults)")
             text: page.sys.cfg.keyboardVariants
@@ -73,6 +75,7 @@ ColumnLayout {
         }
         TextField {
             id: optionsField
+            activeFocusOnTab: true
             Layout.fillWidth: true
             placeholderText: "grp:alt_shift_toggle"
             text: page.sys.cfg.keyboardOptions

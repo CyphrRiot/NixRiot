@@ -23,6 +23,31 @@ ColumnLayout {
             if (idOf(pick.options[i]) === id) return textOf(pick.options[i]);
         return id;
     }
+
+    property int cursor: 0
+
+    function optionIndex() {
+        for (var i = 0; i < pick.options.length; i++)
+            if (idOf(pick.options[i]) === pick.value) return i;
+        return 0;
+    }
+    function step(d) {
+        var i = pick.optionIndex() + d;
+        if (i < 0 || i >= pick.options.length) return;
+        pick.picked(pick.idOf(pick.options[i]));
+    }
+    function stepCursor(d) {
+        if (!pick.open) { pick.open = true; pick.cursor = pick.optionIndex(); return; }
+        var n = pick.cursor + d;
+        pick.cursor = Math.max(0, Math.min(pick.filteredOptions.length - 1, n));
+    }
+    function activate() {
+        if (!pick.open) { pick.open = true; pick.cursor = pick.optionIndex(); return; }
+        if (pick.cursor >= 0 && pick.cursor < pick.filteredOptions.length) {
+            pick.picked(pick.idOf(pick.filteredOptions[pick.cursor]));
+            pick.open = false;
+        }
+    }
     readonly property var filteredOptions: {
         if (!pick.searchable || !pick.query.length) return pick.options;
         var q = pick.query.toLowerCase();
@@ -47,9 +72,12 @@ ColumnLayout {
         }
 
         Rectangle {
+            id: head
             Layout.preferredWidth: Math.min(260, Math.max(140, curText.implicitWidth + 44))
             Layout.preferredHeight: 30
             radius: 10
+            border.width: headMa.activeFocus ? 2 : 0
+            border.color: pick.sys.colOn
             color: headMa.containsMouse || pick.open
                    ? Qt.rgba(pick.sys.colFg.r, pick.sys.colFg.g, pick.sys.colFg.b, 0.12)
                    : Qt.rgba(pick.sys.colFg.r, pick.sys.colFg.g, pick.sys.colFg.b, 0.07)
@@ -83,7 +111,16 @@ ColumnLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
+                activeFocusOnTab: true
                 onClicked: pick.open = !pick.open
+                Keys.onDownPressed:  pick.stepCursor(1)
+                Keys.onUpPressed:    pick.stepCursor(-1)
+                Keys.onLeftPressed:  pick.step(-1)
+                Keys.onRightPressed: pick.step(1)
+                Keys.onReturnPressed: pick.activate()
+                Keys.onEnterPressed:  pick.activate()
+                Keys.onSpacePressed:  pick.activate()
+                Keys.onEscapePressed: pick.open = false
             }
         }
     }
@@ -137,9 +174,11 @@ ColumnLayout {
                 radius: 8
                 color: pick.value === opt.oid
                        ? Qt.rgba(pick.sys.colOn.r, pick.sys.colOn.g, pick.sys.colOn.b, 0.25)
-                       : (optMa.containsMouse
-                          ? Qt.rgba(pick.sys.colFg.r, pick.sys.colFg.g, pick.sys.colFg.b, 0.08)
-                          : "transparent")
+                       : (pick.open && index === pick.cursor
+                          ? Qt.rgba(pick.sys.colOn.r, pick.sys.colOn.g, pick.sys.colOn.b, 0.18)
+                          : (optMa.containsMouse
+                             ? Qt.rgba(pick.sys.colFg.r, pick.sys.colFg.g, pick.sys.colFg.b, 0.08)
+                             : "transparent"))
 
                 Text {
                     anchors.fill: parent

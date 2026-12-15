@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 3.5
+
+> ⌨️ The mouse has been demoted from requirement to preference.
+
+- Settings is fully keyboard-driven: Up and Down move between groups, Left and Right between pages, Tab and Shift + Tab through every control, Space or Enter to act, the arrows inside a slider or a picker, and Escape to leave. Sliders outline themselves so you can see where you are, the dropdowns answer to the arrows, and the text fields finally join the chain instead of hiding behind the mouse.
+- The mouse still works. We are not monsters.
+- No keybindings were harmed. Every combination you already know still does what it did, and the flock remains on the moon.
+
 ## 3.4
 
 > 🫥 The pill knows how to step aside now.

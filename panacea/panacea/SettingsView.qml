@@ -44,6 +44,48 @@ Item {
     Keys.onRightPressed: stepPage(1)
     Keys.onEscapePressed: view.sys.collapse()
 
+    function focusables(item) {
+        var out = [];
+        function walk(it) {
+            if (!it) return;
+            if (it.activeFocusOnTab === true && it.visible && it.enabled !== false)
+                out.push(it);
+            var kids = it.children;
+            if (kids)
+                for (var i = 0; i < kids.length; i++) walk(kids[i]);
+        }
+        walk(item);
+        return out;
+    }
+
+    function scrollToFocus(it) {
+        if (!it) return;
+        var p = it.mapToItem(pageCol, 0, 0);
+        var top = p.y;
+        var bottom = p.y + it.height;
+        var min = 0;
+        var max = Math.max(0, scroll.contentHeight - scroll.height);
+        if (top < scroll.contentY + 12)
+            scroll.contentY = Math.max(min, Math.min(max, top - 12));
+        else if (bottom > scroll.contentY + scroll.height - 12)
+            scroll.contentY = Math.max(min, Math.min(max, bottom - scroll.height + 12));
+    }
+
+    function moveFocus(d) {
+        var list = focusables(pageLoader.item);
+        if (!list.length) return;
+        var cur = -1;
+        for (var i = 0; i < list.length; i++)
+            if (list[i].activeFocus) cur = i;
+        var n = cur < 0 ? (d > 0 ? 0 : list.length - 1)
+                        : (cur + d + list.length) % list.length;
+        list[n].forceActiveFocus();
+        scrollToFocus(list[n]);
+    }
+
+    Keys.onTabPressed: event => { moveFocus(1); event.accepted = true; }
+    Keys.onBacktabPressed: event => { moveFocus(-1); event.accepted = true; }
+
     implicitWidth: 980
     // Report the active page's own height so the island can grow to fit it.
     // chromeHeight is the arrow row, the tab row, and the two 12px gaps above
