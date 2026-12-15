@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 3.15
+
+- The volume keys in play-music survive updates again. The keybind file sat outside the directory the installer refreshes, so every update quietly deleted it and d fell back to deinterlace.
+
 ## 3.14
 
 > 🔁 Same song, same volume. Different song, also the same volume.
