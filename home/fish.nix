@@ -180,28 +180,31 @@
 
     function play-music --description 'Play an audio folder, in order or shuffled'
         set -l shuffle 0
-        set -l art 1
+        set -l art 0
         set -l dirs
         for a in $argv
             switch $a
                 case --shuffle -s
                     set shuffle 1
+                case --art
+                    set art 1
                 case --no-art
                     set art 0
                 case -h --help
-                    echo 'usage: play-music [--shuffle] [--no-art] <folder>'
+                    echo 'usage: play-music [--shuffle] [--art] <folder>'
                     return 0
                 case '*'
                     set -a dirs $a
             end
         end
         if test (count $dirs) -eq 0
-            echo 'usage: play-music [--shuffle] [--no-art] <folder>' >&2
+            echo 'usage: play-music [--shuffle] [--art] <folder>' >&2
             return 1
         end
         set -l opts --directory-mode=recursive
         if test $art -eq 1
             set -a opts --vo=tct
+            set -a opts --video-scale-x=0.35 --video-scale-y=0.35
         else
             set -a opts --no-video
         end
