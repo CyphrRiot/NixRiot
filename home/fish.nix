@@ -201,7 +201,7 @@
             echo 'usage: play-music [--shuffle] [--art] <folder>' >&2
             return 1
         end
-        set -l opts --directory-mode=recursive --volume=100
+        set -l opts --directory-mode=recursive --volume=100 --replaygain=track
         if test $art -eq 1
             set -a opts --vo=tct
             set -a opts --video-scale-x=0.35 --video-scale-y=0.35

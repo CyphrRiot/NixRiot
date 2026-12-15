@@ -134,7 +134,6 @@ Rectangle {
                     source: card.sys ? card.sys.mediaArt : ""
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
-                    sourceSize.width: 120; sourceSize.height: 120
                     visible: false; layer.enabled: true
                 }
                 Item {

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 3.14
+
+> 🔁 Same song, same volume. Different song, also the same volume.
+
+- The record in the music widget shows the album artwork filling the disc again. Covers that were not square used to sit letterboxed inside it, with black bars down each side.
+- play-music honours the ReplayGain tags in your files, so shuffling no longer swings from inaudible to deafening between albums. It is per track rather than per album, because shuffle crosses albums.
+
 ## 3.13
 
 > ⏰ Red LED numerals, and no snooze button. The machine will wake you, and it will not negotiate.
