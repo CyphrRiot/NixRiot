@@ -13,6 +13,11 @@ Rectangle {
     property real position: 0
     readonly property real duration: player ? Math.max(0, player.length) : 0
     readonly property real progress: duration > 0 ? Math.max(0, Math.min(1, position / duration)) : 0
+    readonly property string album: player ? String(player.trackAlbum || "").trim() : ""
+    readonly property bool isAlbum: album.length > 0
+        && album.toLowerCase() !== String(player.trackTitle || "").trim().toLowerCase()
+    readonly property int  platter: 82
+    readonly property int  recordSize: Math.round(platter * (isAlbum ? 0.95 : 0.5))
     implicitWidth: 300
     implicitHeight: 180
     radius: 22
@@ -91,7 +96,7 @@ Rectangle {
 
     Item {
         id: record
-        x: 14; y: 39; width: 82; height: 82
+        x: 14; y: 39; width: card.platter; height: card.platter
         RotationAnimation on rotation {
             from: 0; to: 360; duration: 12000
             loops: Animation.Infinite
@@ -118,7 +123,9 @@ Rectangle {
             Rectangle {
                 id: label
                 anchors.centerIn: parent
-                width: 50; height: 50; radius: 25
+                width: card.recordSize
+                height: width
+                radius: width / 2
                 color: "#39393c"
                 border.color: "#57575a"; border.width: 1
                 Image {
@@ -166,7 +173,7 @@ Rectangle {
     }
     Text {
         anchors.right: parent.right; anchors.rightMargin: 16; y: 12
-        text: "33⅓ RPM"; color: "#66666c"
+        text: card.isAlbum ? "33⅓ RPM" : "45 RPM"; color: "#66666c"
         font { family: card.sys ? card.sys.fontFam : "sans-serif"; pixelSize: 9; letterSpacing: 0.5 }
     }
     Rectangle { x: 15; y: 30; width: card.width - 30; height: 1; color: Qt.rgba(1, 1, 1, 0.08) }

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 3.9
+
+> 💿 The flock has opinions about records now.
+
+- The music widget finally knows the difference between a single and an album. A track from an album gets a big record filling the platter and reads 33⅓ RPM; a single gets a small one and reads 45 RPM, which is what a 7 inch actually spins at. It reads the album tag the player reports, so tagged files do the right thing with no setting to find.
+- play-music plays an album folder in order, and the widget follows the tags from there: play-music ~/Music/"Artist"/"Album". Its volume keys move the system volume rather than mpv's own, so the level you set is the level you keep instead of resetting to full on every track.
+- Cover art in play-music is off by default and available with --art. The terminal art mode clears the screen and eats the track name, which is not what anyone asked for at 2am.
+
 ## 3.8
 
 > 🎧 The flock can hear you now.
