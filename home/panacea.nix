@@ -62,10 +62,31 @@ let
       MimeType=image/png;image/jpeg;image/gif;image/webp;image/bmp;image/tiff;image/svg+xml;video/mp4;video/webm;video/x-matroska;video/quicktime;
     '';
   };
+
+  filesOpen = pkgs.writeShellScript "panacea-files-open" ''
+    exec ${pkgs.quickshell}/bin/qs -c "${config.home.homeDirectory}/.config/panacea" \
+      ipc call pill filesAt "$(realpath -- "''${1:-$HOME}")"
+  '';
+
+  filesDesktop = {
+    text = ''
+      [Desktop Entry]
+      Type=Application
+      Version=1.0
+      Name=Panacea Files
+      Comment=The file manager built into the shell
+      Exec=${filesOpen} %f
+      Icon=${config.home.homeDirectory}/.config/panacea/assets/logo-128.png
+      Terminal=false
+      Categories=System;FileManager;
+      MimeType=inode/directory;
+    '';
+  };
 in
 {
   xdg.dataFile = {
     "applications/panacea-media.desktop" = mediaDesktop;
+    "applications/panacea-files.desktop" = filesDesktop;
   };
 
   home.activation.panaceaConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

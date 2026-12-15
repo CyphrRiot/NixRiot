@@ -22,8 +22,8 @@
       "x-scheme-handler/http" = "firefox.desktop";
       "x-scheme-handler/https" = "firefox.desktop";
       "application/pdf" = "firefox.desktop";
-      "text/markdown" = "org.gnome.gitlab.somas.Apostrophe.desktop";
-      "text/x-markdown" = "org.gnome.gitlab.somas.Apostrophe.desktop";
+      "text/markdown" = "text-editor.desktop";
+      "text/x-markdown" = "text-editor.desktop";
       "text/plain" = "text-editor.desktop";
       "inode/directory" = "panacea-files.desktop";
 

@@ -1,6 +1,6 @@
 SHELL := bash
 
-.PHONY: check build iso switch local sync update crush fmt test-backup test-vault bump ship release release-major do-release publish
+.PHONY: check check-syntax build iso switch local sync update crush fmt test-backup test-vault bump ship release release-major do-release publish
 
 VERSION_FILE = VERSION
 CHANGELOG = CHANGELOG.md
@@ -14,6 +14,28 @@ SECKEY ?= $(HOME)/.ssh/nixriot
 check:
 	nix flake check
 
+# Nix parses the modules, not what they generate: the fish config, the shell
+# scripts and the Lua are all written as strings, so a syntax error in them
+# builds cleanly and only breaks the running shell. Render the generated fish
+# config and parse everything the way its own interpreter would.
+check-syntax:
+	@set -euo pipefail; \
+	  user=$$(nix eval --json .#nixosConfigurations.installed.config.home-manager.users \
+	            --apply 'builtins.attrNames' | tail -1 | tr -d '[]"'); \
+	  cfg=$$(nix build --no-link --print-out-paths \
+	          ".#nixosConfigurations.installed.config.home-manager.users.$$user.xdg.configFile.\"fish/config.fish\".source"); \
+	  fish -n "$$cfg"; \
+	  echo "fish config: ok"; \
+	  n=0; \
+	  for f in $$(find panacea -name '*.sh'); do bash -n "$$f" || exit 1; n=$$((n+1)); done; \
+	  echo "shell scripts: ok ($$n)"; \
+	  if command -v luac >/dev/null 2>&1; then \
+	    m=0; for f in $$(find panacea -name '*.lua'); do luac -p "$$f" || exit 1; m=$$((m+1)); done; \
+	    echo "lua: ok ($$m)"; \
+	  else \
+	    echo "lua: skipped (luac not installed)"; \
+	  fi
+
 build:
 	nix build .#nixosConfigurations.nixriot.config.system.build.toplevel
 
@@ -26,7 +48,7 @@ switch:
 # Build and activate the working tree on this machine. Syncs the tree into
 # /etc/nixriot first (via the sync dependency), so the feature installer and
 # any local nixos-rebuild build from the same code.
-local: sync
+local: check-syntax sync
 	@set -euo pipefail; \
 	  dst=/tmp/nixriot-candidate; \
 	  rm -rf "$$dst"; \
@@ -66,18 +88,37 @@ sync:
 	    "$(CURDIR)/" /etc/nixriot/
 
 update:
-	nix flake update
-	git add flake.lock
-	@if git diff --cached --quiet; then \
-	  echo "nixpkgs is already up to date"; \
-	else \
+	@set -euo pipefail; \
+	  oldpkg=$$(git show HEAD:flake.lock | jq -r '.nodes.nixpkgs.locked.lastModified'); \
+	  oldhm=$$(git show HEAD:flake.lock | jq -r '.nodes."home-manager".locked.lastModified'); \
+	  nix flake update; \
+	  newpkg=$$(jq -r '.nodes.nixpkgs.locked.lastModified' flake.lock); \
+	  newhm=$$(jq -r '.nodes."home-manager".locked.lastModified' flake.lock); \
+	  git add flake.lock; \
+	  if git diff --cached --quiet; then \
+	    echo "nixpkgs is already up to date"; \
+	    exit 0; \
+	  fi; \
+	  note=""; \
+	  if [ "$$oldpkg" != "$$newpkg" ]; then \
+	    note="nixpkgs from $$(date -u -d @$$oldpkg +%%F) to $$(date -u -d @$$newpkg +%%F)"; \
+	  fi; \
+	  if [ "$$oldhm" != "$$newhm" ]; then \
+	    hm="home-manager from $$(date -u -d @$$oldhm +%%F) to $$(date -u -d @$$newhm +%%F)"; \
+	    if [ -n "$$note" ]; then note="$$note, $$hm"; else note="$$hm"; fi; \
+	  fi; \
+	  if [ -n "$$note" ]; then \
+	    line="- Every package moved: $$note. Updates after a pin change download and rebuild far more than usual, so give this one longer than the last few."; \
+	    awk -v line="$$line" 'function emit() { sub(/\n+$$/, "", buf); print buf; print ""; print line; print ""; buf = "" } /^## Unreleased$$/ { insec = 1; print; next } insec { if (/^## /) { emit(); insec = 0; print; next } if (/^- Every package moved: /) next; buf = buf $$0 "\n"; next } { print } END { if (insec) emit() }' CHANGELOG.md > CHANGELOG.md.new; \
+	    mv CHANGELOG.md.new CHANGELOG.md; \
+	    git add CHANGELOG.md; \
+	  fi; \
 	  git commit -m "Update nixpkgs"; \
 	  prev=$$(git show HEAD~1:flake.lock | jq -r '.nodes.nixpkgs.locked.rev'); \
 	  cur=$$(jq -r '.nodes.nixpkgs.locked.rev' flake.lock); \
 	  echo; \
 	  echo "nixpkgs: $$prev -> $$cur"; \
-	  echo "https://github.com/NixOS/nixpkgs/compare/$$prev...$$cur"; \
-	fi
+	  echo "https://github.com/NixOS/nixpkgs/compare/$$prev...$$cur"
 
 # Move the pinned Crush prebuilt to the latest upstream release.
 crush:
@@ -191,7 +232,7 @@ bump: crush
 # Bump and publish to installed machines without building an ISO or creating a
 # GitHub release. The version and tag are the whole change: machines compare
 # VERSION with main, so pushing both is the release.
-ship: crush
+ship: check-syntax crush
 	@$(MAKE) --no-print-directory do-release BUMP=minor PUBLISH=0
 	git push origin main
 	git push origin "v$$(cat VERSION)"

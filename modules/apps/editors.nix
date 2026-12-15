@@ -11,7 +11,7 @@ in
       helix
       gnome-text-editor
       git
-    ] ++ [ apostrophe ]
+    ] ++ lib.optionals config.nixriot.apostrophe [ apostrophe ]
       ++ lib.optionals config.nixriot.crush [ crush ]
       ++ lib.optionals config.nixriot.claude [ claude-code ];
   };

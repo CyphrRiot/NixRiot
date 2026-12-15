@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 3.17
+
+> 📦 The big one was not the update. It was one editor nobody opened.
+
+- Apostrophe is opt-in now, and it is why the last update was enormous. The markdown editor carries 2.5 GB of TeX Live, plus webkit and a spelling engine, for 3.6 GB on every machine with apps enabled. Nobody asked for a LaTeX toolchain. Machines that want it can switch it on in Installs, and markdown files open in Text Editor by default.
+- Updates that move every package now say so in their own notes. A release that bumps nixpkgs rebuilds and refetches far more than one that changes a line of text, so it announces itself instead of just taking twenty minutes.
+- Panacea Files is what opens a folder from another app again. The desktop entry for it was never installed, so double-clicking a directory in Firefox or a file manager did nothing at all.
+- The Display settings actually write a monitor file. The script that does it had been truncated by a translation pass long ago, so it failed to parse and both Apply and Reset did nothing at all.
+
 ## 3.16
 
 > 🔀 Shuffle is a button, not a default. The alphabet is not a track list.

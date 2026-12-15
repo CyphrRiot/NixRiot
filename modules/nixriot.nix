@@ -104,6 +104,8 @@ in
 
     npu = lib.mkEnableOption "Intel NPU support (driver, firmware, Level Zero)";
 
+    apostrophe = lib.mkEnableOption "the Apostrophe markdown editor, which pulls in about 2.5 GB of TeX Live";
+
     plymouth = lib.mkEnableOption "the NixRiot boot splash (Plymouth)";
 
     autologin = lib.mkEnableOption "automatic login into the desktop session";

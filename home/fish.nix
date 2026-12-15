@@ -202,7 +202,7 @@
             return 1
         end
         set -l opts --volume=100 --replaygain=track --term-osd=no
-        set -a opts --term-playing-msg=''${media-title}'
+        set -a opts --term-playing-msg="\$"'{media-title}'
         if test $art -eq 1
             set -a opts --vo=tct
             set -a opts --video-scale-x=0.35 --video-scale-y=0.35
