@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 3.10
+## 3.11
 
 > 📼 Be kind, rewind. Not here. A release that verifies can still be an old one, so the updater has stopped playing tapes backwards.
 

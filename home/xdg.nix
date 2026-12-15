@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   xdg.enable = true;
 
@@ -55,6 +55,14 @@
     '';
 
   };
+
+  # Home-manager writes xdg.dataFile entries but never removes the ones it stops
+  # managing, so the old Media Player entry outlives the switch that replaced it
+  # with Celluloid, and the launcher keeps offering mpv.
+  home.activation.removeStaleMpvEntry =
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run rm -f "$HOME/.local/share/applications/mpv.desktop"
+    '';
 
   programs.mpv = {
     enable = true;
