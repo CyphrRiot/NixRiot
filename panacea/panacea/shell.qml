@@ -1267,25 +1267,20 @@ PanelWindow {
     // immediately, which covers both a machine that was off and a missed one.
     function alarmArm() {
         var list = root.cfg.alarms || [];
-        var soonest = 0;
         for (var i = 0; i < list.length; i++) {
             var t = Number(list[i].at) || 0;
-            if (t <= 0) continue;
-            if (t <= Date.now()) { root.alarmFire(list[i]); return; }
-            if (soonest === 0 || t < soonest) soonest = t;
+            if (t > 0 && t <= Date.now()) {
+                console.log("alarm: firing", list[i].title, "at", new Date(t).toString());
+                root.alarmFire(list[i]);
+                return;
+            }
         }
-        if (soonest === 0) { alarmTimer.stop(); return; }
-        // Timer.interval is a 32-bit int, so cap it and let the re-arm handle
-        // the rest of the wait.
-        alarmTimer.interval = Math.min(2000000000, Math.max(250, soonest - Date.now()));
-        alarmTimer.restart();
     }
 
     function alarmFire(entry) {
         if (root.alarmOpen) return;
         root.alarmEntry = entry;
         root.alarmOpen = true;
-        alarmTimer.stop();
         alarmSound.running = false;
         alarmSound.running = true;
     }
@@ -1349,7 +1344,9 @@ PanelWindow {
 
     Timer {
         id: alarmTimer
-        repeat: false
+        interval: 30000
+        repeat: true
+        running: root.cfg.alarms.length > 0
         onTriggered: root.alarmArm()
     }
 

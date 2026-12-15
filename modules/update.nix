@@ -120,10 +120,16 @@ let
         done
         nix-collect-garbage >/dev/null 2>&1 || true
 
+        # Measure rather than guess. An update materialises a second closure
+        # roughly the size of the running one, so ask this machine what that
+        # costs instead of carrying a fixed figure that no small disk can meet.
+        closure_kb=$(nix path-info -S /run/current-system 2>/dev/null | awk '{print $2}')
+        closure_kb=''${closure_kb:-0}
+        need_kb=$(( closure_kb / 1024 + closure_kb / 1024 / 8 ))
         free_kb=$(df -Pk /nix/store | awk 'NR == 2 { print $4 }')
         free_kb=''${free_kb:-0}
-        if [ "$free_kb" -lt 6291456 ]; then
-          echo "Only $((free_kb / 1024)) MiB free on /nix/store; the update needs about 6 GiB." >&2
+        if [ "$need_kb" -gt 0 ] && [ "$free_kb" -lt "$need_kb" ]; then
+          echo "The new system needs about $((need_kb / 1024)) MiB on /nix/store; $((free_kb / 1024)) MiB is free." >&2
           echo "Free space first: sudo nix-collect-garbage -d" >&2
           rsync -a --delete "$previous/" /etc/nixriot/
           chmod 755 /etc/nixriot

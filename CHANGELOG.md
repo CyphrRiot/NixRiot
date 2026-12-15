@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 3.16
+
+> 🔀 Shuffle is a button, not a default. The alphabet is not a track list.
+
+- play-music plays an album in track order now. mpv expands a folder in whatever order the filesystem hands over and has no sort option at all, so the playlist is sorted by the track tags before playback and each album plays as it was pressed.
+- The terminal output is quieter. The redrawn status line and progress bar are gone, and each track prints one line with its title instead of a file path.
+- Alarms fire through a restart or a resume. The old one-shot timer could be spent and never re-armed, which is how a 2:30 PM alarm stayed silent, so a thirty second check now catches anything due, at worst half a minute late.
+- Updates work out their own disk space. The installer used to demand a flat 6 GiB free, which a small disk cannot offer even when the update would fit, so a healthy machine was told to free space it did not have. It measures the running system now and asks for one more copy of that, and quotes both numbers if it really is too tight.
+
 ## 3.15
 
 - The volume keys in play-music survive updates again. The keybind file sat outside the directory the installer refreshes, so every update quietly deleted it and d fell back to deinterlace.

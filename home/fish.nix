@@ -201,7 +201,8 @@
             echo 'usage: play-music [--shuffle] [--art] <folder>' >&2
             return 1
         end
-        set -l opts --directory-mode=recursive --volume=100 --replaygain=track
+        set -l opts --volume=100 --replaygain=track --term-osd=no
+        set -a opts --term-playing-msg=''${media-title}'
         if test $art -eq 1
             set -a opts --vo=tct
             set -a opts --video-scale-x=0.35 --video-scale-y=0.35
@@ -209,7 +210,30 @@
             set -a opts --no-video
         end
         test -f "$HOME/.config/panacea/mpv-music.conf"; and set -a opts --input-conf="$HOME/.config/panacea/mpv-music.conf"
-        test $shuffle -eq 1; and set -a opts --shuffle
+        if test $shuffle -eq 1
+            set -a opts --directory-mode=recursive --shuffle
+        else
+            # mpv expands a folder in readdir order and has no sort option, so
+            # order albums by their track tags before handing it a playlist.
+            set -l raw (mktemp)
+            for d in $dirs
+                for f in $d/*.mp3 $d/*.flac
+                    test -f $f; or continue
+                    set -l n (ffprobe -v error -show_entries format_tags=track \
+                                -of default=nw=1:nk=1 "$f" 2>/dev/null | string split / | head -n1)
+                    string match -qr '^\d+$' -- "$n"; or set n 0
+                    printf '%s|%04d|%s\n' "$d" "$n" "$f" >> $raw
+                end
+            end
+            set -l m3u (mktemp)
+            echo '#EXTM3U' > $m3u
+            for line in (sort $raw)
+                echo (string split -f3 '|' -- "$line") >> $m3u
+            end
+            rm -f $raw
+            set dirs
+            set -a opts --playlist="$m3u"
+        end
         mpv $opts $dirs
     end
 
