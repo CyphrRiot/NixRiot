@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 3.23
+
+> 🔁 Restarting something only helps if it reads the new instructions.
+
+- The desktop shell picks up systemd's updated unit file when it starts, not only when you log in. Before this, a shell that crashed after an update came back using the settings from before that update, which is how the pill failed to return at all on 3.21. A restart now fixes things instead of needing a logout.
+
 ## 3.22
 
 > 🧯 A crash mid-update used to leave a lump in the road that nothing could drive over.
