@@ -187,6 +187,11 @@ in
       ln -sfn ${pkgs.bashInteractive}/bin/bash /bin/bash
     '';
 
+    # An activation killed part way through leaves /.bin.tmp as a real
+    # directory, and every later switch then fails with
+    # "cannot overwrite non-directory '/bin' with directory '/.bin.tmp'".
+    systemd.tmpfiles.rules = [ "R /.bin.tmp" ];
+
     boot.consoleLogLevel = 4;
     boot.zfs.forceImportRoot = false;
 

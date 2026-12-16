@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 3.22
+
+> 🧯 A crash mid-update used to leave a lump in the road that nothing could drive over.
+
+- A machine that was interrupted in the middle of an update now cleans up after itself. The half-finished swap left a temporary directory behind, and every later update then refused to run, saying it could not overwrite a directory with a directory. That leftover is removed at boot now, so the next start heals it.
+- If your updates are already failing with that message, remove it once by hand and everything after that works: sudo rm -rf /.bin.tmp
+
 ## 3.21
 
 > 🔌 The pill stayed dark because it was looking for a library that had moved.
