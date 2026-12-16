@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 3.24
+
+> 🔔 The alarm went off. So did the styling.
+
+- The alarm popups wear the same border as the windows now: a 2px diagonal gradient in the desktop's teal, blue and purple, with a slightly lifted background behind it. The popup that rings pulses while it waits for you.
+- Confirm is the gradient itself rather than a tinted box, so the primary action is obvious at a glance.
+- The shell picks up a shipped unit file when it restarts, not only when you log in. That is what stopped the pill coming back after a crash on 3.21.
+- make local now restarts the shell after the switch, so QML edits appear on screen instead of waiting for the next login.
+
 ## 3.23
 
 > 🔁 Restarting something only helps if it reads the new instructions.

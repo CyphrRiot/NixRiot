@@ -36,6 +36,54 @@ check-syntax:
 	    echo "lua: skipped (luac not installed)"; \
 	  fi
 
+# Load every Qt-only QML component offscreen and fail on missing types or
+# properties. qmllint cannot resolve the QtQuick.Shapes module, so a property
+# like LinearGradient.angle passed it and only failed once the desktop was
+# already switched to it. Components that import Quickshell are skipped: their
+# plugin does not load outside quickshell itself.
+check-qml:
+	@set -uo pipefail; \
+	  src=panacea/panacea; \
+	  tmp=$$(mktemp -d); \
+	  trap 'rm -rf "$$tmp"' EXIT; \
+	  cp -a "$$src"/. "$$tmp"/; \
+	  export QML2_IMPORT_PATH=/run/current-system/sw/lib/qt-6/qml; \
+	  export QML_IMPORT_PATH="$$QML2_IMPORT_PATH"; \
+	  printf '%s\n' \
+	    'import QtQuick' \
+	    'QtObject {' \
+	    '    property color colBg: "#000000"' \
+	    '    property color colFg: "#e5d1c5"' \
+	    '    property color colOn: "#50c9c3"' \
+	    '    property color colMuted: "#8a706b"' \
+	    '    property color colLine: "#333333"' \
+	    '    property color colHover: "#222222"' \
+	    '    property color colCrit: "#f7768e"' \
+	    '    property string fontFam: "sans-serif"' \
+	    '    property int fontSize: 13' \
+	    '    property real mutedAlpha: 0.7' \
+	    '    property var cfg: QtObject { property bool featWidgets: false; property bool featPlayer: false; property var alarms: [] }' \
+	    '    property var screen: null' \
+	    '    function tr(s) { return s }' \
+	    '    function playSound(n) {}' \
+	    '}' > "$$tmp/Stub.qml"; \
+	  n=0; bad=0; \
+	  for f in "$$tmp"/*.qml; do \
+	    name=$$(basename "$$f" .qml); \
+	    case "$$name" in main|Stub|lock|shell) continue ;; esac; \
+	    case "$$name" in [[:upper:]]*) ;; *) continue ;; esac; \
+	    grep -q 'import Quickshell' "$$f" && continue; \
+	    printf 'import QtQuick\nimport "file://%s" as C\nWindow { width: 400; height: 300; visible: true\n  property var stub: Stub {}\n  C.%s { sys: parent.stub }\n}\n' "$$tmp" "$$name" > "$$tmp/main.qml"; \
+	    out=$$(QT_QPA_PLATFORM=offscreen timeout 25 qmlscene "$$tmp/main.qml" 2>&1 || true); \
+	    n=$$((n+1)); \
+	    if printf '%s' "$$out" | grep -qE 'is not installed|unavailable|non-existent property|is not a type|Expected|plugin .* not found'; then \
+	      printf '%s\n' "$$out" | grep -E 'is not installed|unavailable|non-existent property|is not a type|Expected|plugin .* not found' | head -3; \
+	      bad=$$((bad+1)); \
+	    fi; \
+	  done; \
+	  if [ "$$bad" -gt 0 ]; then echo "qml: $$bad of $$n components failed to load"; exit 1; fi; \
+	  echo "qml: ok ($$n components, Quickshell ones skipped)"
+
 build:
 	nix build .#nixosConfigurations.nixriot.config.system.build.toplevel
 
@@ -60,6 +108,9 @@ local: check-syntax sync
 	    cp /etc/nixriot/hosts/installed/features.nix "$$dst/hosts/installed/"; \
 	  fi; \
 	  sudo nixos-rebuild switch --flake "$$dst#installed"; \
+	  if systemctl --user cat panacea-shell.service >/dev/null 2>&1; then \
+	    "$$HOME/.config/panacea/scripts/restart.sh" >/dev/null 2>&1 || true; \
+	  fi; \
 	  for i in 1 2 3 4 5 6 7 8 9 10; do \
 	    systemctl --user is-active --quiet panacea-shell.service && break; \
 	    sleep 1; \

@@ -28,6 +28,10 @@ Item {
     property bool pm: view.initial.getHours() >= 12
     property bool daily: false
     property string title: ""
+
+    property bool cardIn: false
+
+    Component.onCompleted: view.cardIn = true
     property string dayValue: "0"
 
     readonly property int dayOffset: Number(view.dayValue || "0")
@@ -64,17 +68,39 @@ Item {
     }
 
     Rectangle {
+        anchors.fill: parent
+        color: Qt.rgba(0, 0, 0, 0.45)
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: view.cancelled()
+        }
+    }
+
+    Rectangle {
+        id: card
+
         anchors.centerIn: parent
         width: 430
-        height: 292 + (datePick.open ? 190 : 0)
-        radius: 24
-        color: view.sys.colBg
-        border.width: 2
-        border.color: Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.45)
+        height: body.implicitHeight + 40
+        radius: 22
+        color: Qt.tint(view.sys.colBg, Qt.rgba(1, 1, 1, 0.055))
+        opacity: view.cardIn ? 1 : 0
+        scale: view.cardIn ? 1 : 0.97
+
+        GradientRim {
+            anchors.fill: parent
+            radius: card.radius
+            thickness: 2
+        }
 
         Behavior on height { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
         ColumnLayout {
+            id: body
+
             anchors.fill: parent
             anchors.margins: 20
             spacing: 12
@@ -98,6 +124,14 @@ Item {
                     color: view.sys.colMuted
                     font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 4 }
                 }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.leftMargin: -20
+                Layout.rightMargin: -20
+                Layout.preferredHeight: 1
+                color: view.sys.colLine
             }
 
             TextField {
@@ -124,62 +158,86 @@ Item {
                 }
             }
 
-            RowLayout {
+            Text {
                 Layout.fillWidth: true
-                Layout.topMargin: 4
-                spacing: 10
-
-                AlarmSpin {
-                    sys: view.sys
-                    value: view.hour
-                    maxValue: 12
-                    onStepped: v => view.hour = v === 0 ? 12 : v
+                Layout.topMargin: 2
+                text: view.sys.tr("Time").toUpperCase()
+                color: view.sys.colMuted
+                font {
+                    family: view.sys.fontFam
+                    pixelSize: view.sys.fontSize - 4
+                    letterSpacing: 1
                 }
+            }
 
-                Text {
-                    text: ":"
-                    color: view.sys.colMuted
-                    font { family: view.sys.fontFam; pixelSize: view.sys.fontSize + 8 }
-                }
-
-                AlarmSpin {
-                    sys: view.sys
-                    value: view.minute
-                    maxValue: 59
-                    onStepped: v => view.minute = v
-                }
-
-                Item { Layout.fillWidth: true }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 62
+                radius: 14
+                color: Qt.rgba(1, 1, 1, 0.04)
+                border.width: 1
+                border.color: view.sys.colLine
 
                 RowLayout {
-                    spacing: 4
+                        anchors.fill: parent
+                        anchors.leftMargin: 14
+                        anchors.rightMargin: 14
+                        anchors.topMargin: 8
+                        anchors.bottomMargin: 8
+                        spacing: 10
 
-                    Repeater {
-                        model: [false, true]
+                    AlarmSpin {
+                        sys: view.sys
+                        value: view.hour
+                        maxValue: 12
+                        onStepped: v => view.hour = v === 0 ? 12 : v
+                    }
 
-                        delegate: Rectangle {
-                            required property var modelData
+                    Text {
+                        text: ":"
+                        color: view.sys.colMuted
+                        font { family: view.sys.fontFam; pixelSize: view.sys.fontSize + 8 }
+                    }
 
-                            Layout.preferredWidth: 46
-                            Layout.preferredHeight: 32
-                            radius: 8
-                            color: modelData === view.pm
-                                   ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.22)
-                                   : Qt.rgba(1, 1, 1, 0.05)
-                            border.width: 1
-                            border.color: modelData === view.pm ? view.sys.colOn : view.sys.colLine
+                    AlarmSpin {
+                        sys: view.sys
+                        value: view.minute
+                        maxValue: 59
+                        onStepped: v => view.minute = v
+                    }
 
-                            Text {
-                                anchors.centerIn: parent
-                                text: modelData ? "PM" : "AM"
-                                color: modelData === view.pm ? view.sys.colFg : view.sys.colMuted
-                                font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 2 }
-                            }
+                    Item { Layout.fillWidth: true }
 
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: view.pm = modelData
+                    RowLayout {
+                        spacing: 4
+
+                        Repeater {
+                            model: [false, true]
+
+                            delegate: Rectangle {
+                                required property var modelData
+
+                                Layout.preferredWidth: 46
+                                Layout.preferredHeight: 32
+                                radius: 8
+                                color: modelData === view.pm
+                                       ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.22)
+                                       : Qt.rgba(1, 1, 1, 0.05)
+                                border.width: 1
+                                border.color: modelData === view.pm ? view.sys.colOn : view.sys.colLine
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: modelData ? "PM" : "AM"
+                                    color: modelData === view.pm ? view.sys.colFg : view.sys.colMuted
+                                    font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 2 }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: view.pm = modelData
+                                }
                             }
                         }
                     }
@@ -271,27 +329,32 @@ Item {
                     }
                 }
 
-                Rectangle {
+                Item {
                     id: okBtn
 
                     Layout.preferredWidth: 96
                     Layout.preferredHeight: 36
-                    radius: 10
-                    color: view.future()
-                           ? (okMa.containsMouse ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.28)
-                                                 : Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.16))
-                           : Qt.rgba(1, 1, 1, 0.04)
-                    opacity: view.future() ? 1 : 0.5
-                    border.width: 1
-                    border.color: view.future() ? view.sys.colOn : view.sys.colLine
-                    activeFocusOnTab: true
-                    Keys.onReturnPressed: view.submit()
-                    Keys.onEnterPressed: view.submit()
+                    opacity: view.future() ? (okMa.containsMouse ? 1.0 : 0.92) : 0.45
+
+                    GradientFill {
+                        anchors.fill: parent
+                        radius: 10
+                        visible: view.future()
+                    }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 10
+                        visible: !view.future()
+                        color: Qt.rgba(1, 1, 1, 0.04)
+                        border.width: 1
+                        border.color: view.sys.colLine
+                    }
 
                     Text {
                         anchors.centerIn: parent
                         text: view.sys.tr("Confirm")
-                        color: view.sys.colFg
+                        color: view.future() ? view.sys.colBg : view.sys.colFg
                         font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 2 }
                     }
 

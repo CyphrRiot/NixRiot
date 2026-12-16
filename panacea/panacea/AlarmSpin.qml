@@ -42,7 +42,7 @@ RowLayout {
         horizontalAlignment: Text.AlignHCenter
         text: spin.value < 10 ? "0" + spin.value : String(spin.value)
         color: spin.sys.colFg
-        font { family: spin.sys.fontFam; pixelSize: spin.sys.fontSize + 8 }
+        font { family: spin.sys.fontFam; pixelSize: spin.sys.fontSize + 10 }
     }
 
     Rectangle {

@@ -8,16 +8,36 @@ Item {
     property var sys
     property var entry: ({})
 
+    property bool cardIn: false
+
+    Component.onCompleted: view.cardIn = true
+
     signal confirmed()
 
     Rectangle {
+        anchors.fill: parent
+        color: Qt.rgba(0, 0, 0, 0.45)
+    }
+
+    Rectangle {
+        id: card
+
         anchors.centerIn: parent
         width: 420
         height: col.implicitHeight + 56
-        radius: 26
-        color: view.sys.colBg
-        border.width: 2
-        border.color: view.sys.colOn
+        radius: 24
+        color: Qt.tint(view.sys.colBg, Qt.rgba(1, 1, 1, 0.055))
+        opacity: view.cardIn ? 1 : 0
+        scale: view.cardIn ? 1 : 0.97
+
+        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+
+        GradientRim {
+            anchors.fill: parent
+            radius: card.radius
+            thickness: 2
+        }
 
         ColumnLayout {
             id: col
@@ -27,10 +47,19 @@ Item {
             spacing: 12
 
             Text {
+                id: bell
+
                 Layout.alignment: Qt.AlignHCenter
                 text: String.fromCodePoint(0xF051B)
                 color: view.sys.colOn
                 font { family: view.sys.fontFam; pixelSize: 46 }
+
+                SequentialAnimation on scale {
+                    running: view.visible
+                    loops: Animation.Infinite
+                    NumberAnimation { from: 1.0; to: 1.06; duration: 900; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 1.06; to: 1.0; duration: 900; easing.type: Easing.InOutSine }
+                }
             }
 
             Text {
@@ -64,9 +93,9 @@ Item {
                 Layout.preferredWidth: 240
                 Layout.preferredHeight: 44
                 radius: 12
-                color: confirmMa.containsMouse ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.18)
-                                               : Qt.rgba(1, 1, 1, 0.06)
-                border.width: confirmBtn.activeFocus ? 2 : 1
+                color: confirmMa.containsMouse ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.30)
+                                               : Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.20)
+                border.width: confirmBtn.activeFocus ? 1 : 0
                 border.color: view.sys.colOn
 
                 activeFocusOnTab: true
