@@ -35,10 +35,10 @@
       "image/tiff" = "panacea-media.desktop";
       "image/svg+xml" = "panacea-media.desktop";
 
-      "video/mp4" = "io.github.celluloid_player.Celluloid.desktop";
-      "video/webm" = "io.github.celluloid_player.Celluloid.desktop";
-      "video/x-matroska" = "io.github.celluloid_player.Celluloid.desktop";
-      "video/quicktime" = "io.github.celluloid_player.Celluloid.desktop";
+      "video/mp4" = "mpv.desktop";
+      "video/webm" = "mpv.desktop";
+      "video/x-matroska" = "mpv.desktop";
+      "video/quicktime" = "mpv.desktop";
     };
   };
 
@@ -66,6 +66,8 @@
 
   programs.mpv = {
     enable = true;
-    scripts = [ pkgs.mpvScripts.mpris ];
+    # yt-dlp pulls Deno (139 MiB) to run YouTube's JavaScript. Nothing here
+    # plays URLs, so the support is off rather than shipped to every machine.
+    package = pkgs.mpv.override { youtubeSupport = false; };
   };
 }

@@ -2,9 +2,8 @@
 {
   config = lib.mkIf (config.nixriot.enable && config.nixriot.apps) {
     environment.systemPackages = with pkgs; [
-      mpv
+      (mpv.override { youtubeSupport = false; })
       gapless
-      celluloid
       ffmpeg
       ffmpegthumbnailer
       cava

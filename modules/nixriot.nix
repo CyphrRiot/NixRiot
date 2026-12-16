@@ -177,6 +177,12 @@ in
     nix.settings.min-free = 5 * 1024 * 1024 * 1024;
     nix.settings.max-free = 15 * 1024 * 1024 * 1024;
 
+    # NixOS pins nixpkgs in /etc/nix/registry.json for flake-built systems,
+    # which puts the whole nixpkgs source tree (209 MiB) in every install just
+    # so `nix run nixpkgs#...` can reuse it. Nothing here needs that.
+    nixpkgs.flake.setFlakeRegistry = false;
+    nixpkgs.flake.setNixPath = false;
+
     system.activationScripts.binbash = ''
       ln -sfn ${pkgs.bashInteractive}/bin/bash /bin/bash
     '';

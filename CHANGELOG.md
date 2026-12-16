@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 3.20
+
+> 🧹 The install went on a diet. Nothing you use got eaten.
+
+- The install is about 380 MB smaller. A pin that put the whole of nixpkgs' source code inside every machine is gone, and so is the video player that was quietly dragging in a JavaScript runtime and a YouTube downloader with it.
+- Celluloid is gone, and video files open in mpv instead. It looked small and was not: it pulled yt-dlp, which pulled Deno, 170 MB of runtime for watching streams nobody here opens.
+- mpv itself no longer carries YouTube support. Two lines of config replace it if that ever changes.
+
 ## 3.19
 
 > 📻 The player was quiet on every frequency the island listens to.
