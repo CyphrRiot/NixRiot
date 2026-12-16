@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 3.19
+
+> 📻 The player was quiet on every frequency the island listens to.
+
+- The terminal player shows up in the island and the music widget now. It runs its own plain mpv, which had no MPRIS bridge, so the island had nothing to listen to and stayed empty while music played. The bridge is handed over explicitly, so the island gets the track, the artist and the cover while it plays.
+- music starts unshuffled. The player's own default is shuffle on, which made picking an album play it in random order, so the setting now says no explicitly.
+
 ## 3.18
 
 > 🎧 A crate arrived. It plays records, and it did not bring TeX.
