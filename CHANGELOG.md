@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 3.21
+
+> 🔌 The pill stayed dark because it was looking for a library that had moved.
+
+- The desktop shell comes back after an update again. It held the path to one of Qt's libraries from the moment you logged in, so after an update moved that library the pill could not restart, and stayed gone until you logged out. It now reads the path from the running system every time.
+- The shell also sweeps up any leftover drive-watching processes when it starts, instead of leaving one behind per restart.
+
 ## 3.20
 
 > 🧹 The install went on a diet. Nothing you use got eaten.

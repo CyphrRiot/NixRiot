@@ -1,9 +1,4 @@
 { config, lib, pkgs, ... }:
-let
-  qmlImportPath = lib.makeSearchPath "lib/qt-6/qml" [
-    pkgs.qt6.qtmultimedia
-  ];
-in
 {
   config = lib.mkIf (config.nixriot.enable && config.nixriot.desktop.enable) {
     programs.hyprland.enable = true;
@@ -67,12 +62,9 @@ in
 
     environment.sessionVariables = {
       NIXOS_OZONE_WL = "1";
-      QML2_IMPORT_PATH = qmlImportPath;
-      QML_IMPORT_PATH = qmlImportPath;
-      QT_PLUGIN_PATH = lib.makeSearchPath "lib/qt-6/plugins" [
-        pkgs.qt6.qtimageformats
-        pkgs.qt6.qtbase
-      ];
+      QML2_IMPORT_PATH = "/run/current-system/sw/lib/qt-6/qml";
+      QML_IMPORT_PATH = "/run/current-system/sw/lib/qt-6/qml";
+      QT_PLUGIN_PATH = "/run/current-system/sw/lib/qt-6/plugins";
     };
 
     environment.systemPackages = with pkgs; [
@@ -113,6 +105,7 @@ in
       openssl
       python3
 
+      qt6.qtbase
       qt6.qtmultimedia
       qt6.qtdeclarative
       qt6.qtimageformats
