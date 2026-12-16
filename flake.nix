@@ -70,6 +70,8 @@
         iso = self.nixosConfigurations.live.config.system.build.isoImage;
 
         installer = import ./installer { pkgs = nixpkgs.legacyPackages.${system}; };
+
+        mpv-music = import ./modules/pkgs/mpv-music.nix { pkgs = nixpkgs.legacyPackages.${system}; };
       };
 
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-rfc-style;

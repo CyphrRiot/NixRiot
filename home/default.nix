@@ -7,6 +7,7 @@
     ./xdg.nix
     ./gtk.nix
     ./panacea.nix
+    ./mpv-music.nix
     ./launcher.nix
   ];
 

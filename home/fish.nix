@@ -168,7 +168,7 @@
     alias la='lsd -la'
 
     # Music
-    alias music='g4music'
+    alias music='mpv-music'
 
     # Rebuild after editing /etc/nixriot/hosts/installed/local.nix
     alias rebuild='sudo nixos-rebuild switch --flake /etc/nixriot#installed'

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 3.18
+
+> 🎧 A crate arrived. It plays records, and it did not bring TeX.
+
+- Music in the terminal is a real player now. music opens mpv-music, which indexes your whole library in a couple of seconds and gives you folders, tracks, playlists, tag search, radio and stream URLs in one screen, with the current track, album and progress drawn underneath. play-music is untouched and still plays a folder in track order.
+- Your keys still work. d and u change the volume through the same smart script, n skips, and the angle brackets seek, because mpv-music hands its mpv the same input file play-music uses, rather than mpv's built-in deinterlace toggle.
+- Shuffle and ReplayGain are its own settings now, so albums level out the same way they do on the desktop.
+- Built from the crate source rather than a prebuilt binary. It compiles once per machine, about four minutes, and then never bothers you again.
+- The picker is a folder browser: pressing Enter on an artist plays that folder straight away, which is either exactly what you wanted or startling, depending on the day. Use Track Mode when you want one song.
+
 ## 3.17
 
 > 📦 The big one was not the update. It was one editor nobody opened.

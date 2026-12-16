@@ -11,7 +11,7 @@
       sound-theme-freedesktop
     ] ++ lib.optionals config.nixriot.media.transmission [
       pkgs.transmission_4-gtk
-    ];
+    ] ++ [ (import ../pkgs/mpv-music.nix { inherit pkgs; }) ];
 
     systemd.tmpfiles.rules = [
       "d /home/${config.nixriot.user}/Music 0750 ${config.nixriot.user} users -"
