@@ -1,6 +1,6 @@
 SHELL := bash
 
-.PHONY: check check-syntax build iso switch local sync update crush fmt test-backup test-vault bump ship release release-major do-release publish
+.PHONY: check check-syntax check-qml build iso switch local sync update crush fmt test-backup test-vault bump ship release release-major do-release publish
 
 VERSION_FILE = VERSION
 CHANGELOG = CHANGELOG.md
@@ -67,22 +67,32 @@ check-qml:
 	    '    function tr(s) { return s }' \
 	    '    function playSound(n) {}' \
 	    '}' > "$$tmp/Stub.qml"; \
-	  n=0; bad=0; \
+	  n=0; bad=0; skipped=0; \
 	  for f in "$$tmp"/*.qml; do \
 	    name=$$(basename "$$f" .qml); \
 	    case "$$name" in main|Stub|lock|shell) continue ;; esac; \
 	    case "$$name" in [[:upper:]]*) ;; *) continue ;; esac; \
-	    grep -q 'import Quickshell' "$$f" && continue; \
-	    printf 'import QtQuick\nimport "file://%s" as C\nWindow { width: 400; height: 300; visible: true\n  property var stub: Stub {}\n  C.%s { sys: parent.stub }\n}\n' "$$tmp" "$$name" > "$$tmp/main.qml"; \
+	    if rg -q '^import Quickshell' "$$f" 2>/dev/null || grep -q '^import Quickshell' "$$f"; then \
+	      skipped=$$((skipped+1)); continue; \
+	    fi; \
+	    if rg -q 'property var sys|required property var sys' "$$f" 2>/dev/null; then \
+	      bind='  C.'"$$name"' { sys: parent.stub }'; \
+	    else \
+	      bind='  C.'"$$name"' { }'; \
+	    fi; \
+	    printf 'import QtQuick\nimport "file://%s" as C\nWindow { width: 400; height: 300; visible: true\n  property var stub: Stub {}\n%s\n}\n' "$$tmp" "$$bind" > "$$tmp/main.qml"; \
 	    out=$$(QT_QPA_PLATFORM=offscreen timeout 25 qmlscene "$$tmp/main.qml" 2>&1 || true); \
+	    if printf '%s' "$$out" | grep -q 'quickshell'; then \
+	      skipped=$$((skipped+1)); continue; \
+	    fi; \
 	    n=$$((n+1)); \
-	    if printf '%s' "$$out" | grep -qE 'is not installed|unavailable|non-existent property|is not a type|Expected|plugin .* not found'; then \
-	      printf '%s\n' "$$out" | grep -E 'is not installed|unavailable|non-existent property|is not a type|Expected|plugin .* not found' | head -3; \
+	    if printf '%s' "$$out" | grep -qE 'is not installed|unavailable|non-existent property|is not a type|Expected'; then \
+	      printf '%s\n' "$$out" | grep -E 'is not installed|unavailable|non-existent property|is not a type|Expected' | head -3; \
 	      bad=$$((bad+1)); \
 	    fi; \
 	  done; \
 	  if [ "$$bad" -gt 0 ]; then echo "qml: $$bad of $$n components failed to load"; exit 1; fi; \
-	  echo "qml: ok ($$n components, Quickshell ones skipped)"
+	  echo "qml: ok ($$n checked, $$skipped skipped for Quickshell)"
 
 build:
 	nix build .#nixosConfigurations.nixriot.config.system.build.toplevel

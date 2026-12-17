@@ -99,7 +99,7 @@ Item {
         width: Math.min(620, parent.width - 80)
         height: Math.min(body.implicitHeight + 56, parent.height - 60)
         radius: 26
-        color: view.sys.colBg
+        color: view.sys.colGlass
         border.width: 1
         border.color: Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.12)
 

@@ -67,14 +67,21 @@ Item {
         id: card
         property bool hover: false
 
+        readonly property color fill: view.sys
+            ? Qt.rgba(view.sys.colBg.r, view.sys.colBg.g, view.sys.colBg.b, 0.82)
+            : Qt.rgba(0, 0, 0, 0.82)
+
         radius: 22
-        color: view.sys ? view.sys.colBg : "#000000"
-        border.width: 0
+        color: card.fill
+        border.width: 1
+        border.color: view.sys ? view.sys.colPillBorder : Qt.rgba(1, 1, 1, 0.16)
 
         Rectangle {
             anchors.fill: parent
             radius: card.radius
-            visible: card.hover
+            opacity: card.hover ? 0.30 : 0.12
+
+            Behavior on opacity { NumberAnimation { duration: 120 } }
 
             gradient: Gradient {
                 orientation: Gradient.Horizontal
@@ -87,7 +94,7 @@ Item {
                 anchors.fill: parent
                 anchors.margins: 1
                 radius: card.radius - 1
-                color: view.sys ? view.sys.colBg : "#000000"
+                color: card.fill
             }
         }
     }

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 3.25
+
+> 🪟 Not glass, but you can see through it, and that is the point.
+
+- The pill, the island, the widgets and the bigger panels are one material now. Each is the desktop background at ninety percent, so a bright wallpaper shows faintly through and the edges come from what is behind them instead of from a line drawn round them.
+- The widgets keep a thinner glass than the pill on purpose, since they sit on the wallpaper rather than over your windows, and they now carry the same one-pixel edge as the pill whether you hover or not.
+- Settings, the run dialog and the update notes joined them, so opening one of those no longer drops you back onto a black rectangle.
+
 ## 3.24
 
 > 🔔 The alarm went off. So did the styling.

@@ -21,15 +21,21 @@ Rectangle {
     implicitWidth: 300
     implicitHeight: 180
     radius: 22
-    color: card.sys ? card.sys.colBg : "#000000"
-    border.width: 0
+    readonly property color fill: card.sys
+        ? Qt.rgba(card.sys.colBg.r, card.sys.colBg.g, card.sys.colBg.b, 0.82)
+        : Qt.rgba(0, 0, 0, 0.82)
+    color: card.fill
+    border.width: 1
+    border.color: card.sys ? card.sys.colPillBorder : Qt.rgba(1, 1, 1, 0.16)
 
     HoverHandler { id: cardHover }
 
     Rectangle {
         anchors.fill: parent
         radius: card.radius
-        visible: cardHover.hovered
+        opacity: cardHover.hovered ? 0.30 : 0.12
+
+        Behavior on opacity { NumberAnimation { duration: 120 } }
 
         gradient: Gradient {
             orientation: Gradient.Horizontal
@@ -42,7 +48,7 @@ Rectangle {
             anchors.fill: parent
             anchors.margins: 1
             radius: card.radius - 1
-            color: card.sys ? card.sys.colBg : "#000000"
+            color: card.fill
         }
     }
 

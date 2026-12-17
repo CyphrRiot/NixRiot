@@ -1584,6 +1584,7 @@ PanelWindow {
     }
 
     readonly property color colBg:     theme.bg
+    readonly property color colGlass:  Qt.rgba(theme.bg.r, theme.bg.g, theme.bg.b, 0.90)
     readonly property color colFg:     theme.fg
     readonly property color colMuted:  Qt.rgba(colFg.r, colFg.g, colFg.b, cfg.mutedAlpha)
     readonly property color colLine:   Qt.rgba(colFg.r, colFg.g, colFg.b, 0.10)
@@ -5093,7 +5094,7 @@ PanelWindow {
         visible: opacity > 0.01
         Behavior on opacity { NumberAnimation { duration: root.animFast } }
 
-        color: root.colBg
+        color: root.colGlass
         readonly property real edgeR: (inlineSettings || !root.cfg.notchMode)
                                       ? (root.cfg.islandRadius > 0 ? root.cfg.islandRadius : 26)
                                       : 0
@@ -7013,8 +7014,9 @@ PanelWindow {
               : Math.max(12, Math.min(root.height - height - 12, capsule.y + (capsule.height - height) / 2))
 
         radius: root.cfg.islandRadius > 0 ? root.cfg.islandRadius : 24
-        color: root.colBg
-        border.width: 0
+        color: root.colGlass
+        border.width: 1
+        border.color: root.colPillBorder
         clip: true
 
         HoverHandler {
@@ -7223,7 +7225,7 @@ LazyLoader {
             readonly property real fullW: Math.min(1280, parent.width - 80)
             readonly property real fullH: Math.min(940, parent.height - 80)
 
-            color: root.colBg
+            color: root.colGlass
             clip: true
             x: root.keysWindowOpen ? (parent.width - fullW) / 2 : root.pillRectX
             y: root.keysWindowOpen ? (parent.height - fullH) / 2 : root.pillRectY

@@ -134,7 +134,7 @@ Item {
         width: Math.min(760, parent.width - 120)
         height: col.implicitHeight + 32
         radius: 20
-        color: view.sys.colBg
+        color: view.sys.colGlass
         border.width: 1
         border.color: Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.14)
 
