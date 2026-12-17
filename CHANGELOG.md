@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+
+- Every package moved: nixpkgs from %F to %F, home-manager from %F to %F. Updates after a pin change download and rebuild far more than usual, so give this one longer than the last few.
+
 ## 3.27
 
 > 🧹 The widgets were wearing a coat of paint nobody ordered.
