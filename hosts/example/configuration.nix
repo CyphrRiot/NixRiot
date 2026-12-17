@@ -11,10 +11,10 @@
     user = "user";
     desktop.enable = true;
     crypto = {
-      monero = true;
-      bitcoin = true;
+      monero = false;
+      bitcoin = false;
     };
-    media.transmission = true;
+    media.transmission = false;
     games = false;
   };
 
@@ -33,6 +33,8 @@
   };
 
   security.sudo.wheelNeedsPassword = true;
+
+  home-manager.users.user = import ../../home;
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;

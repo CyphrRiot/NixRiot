@@ -1,4 +1,4 @@
-{ nixriotUser ? "user", ... }:
+{ osConfig, ... }:
 {
   imports = [
     ./fish.nix
@@ -11,7 +11,7 @@
     ./launcher.nix
   ];
 
-  home.username = nixriotUser;
-  home.homeDirectory = "/home/${nixriotUser}";
+  home.username = osConfig.nixriot.user;
+  home.homeDirectory = "/home/${osConfig.nixriot.user}";
   home.stateVersion = "26.05";
 }

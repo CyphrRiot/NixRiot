@@ -106,7 +106,7 @@ switch:
 # Build and activate the working tree on this machine. Syncs the tree into
 # /etc/nixriot first (via the sync dependency), so the feature installer and
 # any local nixos-rebuild build from the same code.
-local: check-syntax sync
+local: check-syntax crush sync
 	@set -euo pipefail; \
 	  dst=/tmp/nixriot-candidate; \
 	  rm -rf "$$dst"; \
@@ -150,9 +150,14 @@ sync:
 
 update:
 	@set -euo pipefail; \
+	  bash scripts/update-crush.sh; \
+	  if ! git diff --quiet -- modules/pkgs/crush.nix; then \
+	    git add modules/pkgs/crush.nix CHANGELOG.md; \
+	    git commit -m "Update Crush"; \
+	  fi; \
 	  oldpkg=$$(git show HEAD:flake.lock | jq -r '.nodes.nixpkgs.locked.lastModified'); \
 	  oldhm=$$(git show HEAD:flake.lock | jq -r '.nodes."home-manager".locked.lastModified'); \
-	  nix flake update; \
+	  nix flake update nixpkgs home-manager; \
 	  newpkg=$$(jq -r '.nodes.nixpkgs.locked.lastModified' flake.lock); \
 	  newhm=$$(jq -r '.nodes."home-manager".locked.lastModified' flake.lock); \
 	  git add flake.lock; \

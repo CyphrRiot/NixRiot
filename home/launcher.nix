@@ -1,4 +1,4 @@
-{ config, lib, nixriotSignal ? true, nixriotCrush ? true, ... }:
+{ config, lib, osConfig, ... }:
 let
   hiddenFile = name: {
     text = ''
@@ -61,14 +61,14 @@ in
       categories = "System;FileManager;";
     };
   }
-  // lib.optionalAttrs nixriotCrush {
+  // lib.optionalAttrs osConfig.nixriot.crush {
     "applications/crush.desktop" = appFile {
       name = "Crush AI";
       exec = "footclient -e crush";
       categories = "Utility;Development;";
     };
   }
-  // lib.optionalAttrs nixriotSignal {
+  // lib.optionalAttrs osConfig.nixriot.signal {
     "applications/signal.desktop" = appFile {
       name = "Signal";
       exec = "signal-desktop";

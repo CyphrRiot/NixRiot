@@ -26,45 +26,26 @@
         inherit self inputs;
         panaceaSrc = ./panacea;
       };
-    in
-    {
-      nixosConfigurations.nixriot = lib.nixosSystem {
+      mkHost = { hostModule }: lib.nixosSystem {
         inherit system specialArgs;
         modules = [
-          ./hosts/example/configuration.nix
+          hostModule
           home-manager.nixosModules.home-manager
-          ({ config, ... }:
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = specialArgs // {
-              nixriotUser = "user";
-              nixriotApps = true;
-              nixriotSignal = config.nixriot.signal;
-              nixriotCrush = config.nixriot.crush;
-            };
-            home-manager.users.user = import ./home;
-          })
+            home-manager.extraSpecialArgs = specialArgs;
+          }
         ];
       };
+    in
+    {
+      nixosConfigurations.nixriot = mkHost {
+        hostModule = ./hosts/example/configuration.nix;
+      };
 
-      nixosConfigurations.installed = lib.nixosSystem {
-        inherit system specialArgs;
-        modules = [
-          ./hosts/installed/default.nix
-          home-manager.nixosModules.home-manager
-          ({ config, ... }:
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = specialArgs // {
-              nixriotUser = (import ./hosts/installed/local.nix).nixriotUser;
-              nixriotApps = true;
-              nixriotSignal = config.nixriot.signal;
-              nixriotCrush = config.nixriot.crush;
-            };
-          })
-        ];
+      nixosConfigurations.installed = mkHost {
+        hostModule = ./hosts/installed/default.nix;
       };
 
       nixosConfigurations.live = lib.nixosSystem {
@@ -74,8 +55,6 @@
 
       packages.${system} = {
         iso = self.nixosConfigurations.live.config.system.build.isoImage;
-
-        installer = import ./installer { pkgs = nixpkgs.legacyPackages.${system}; };
 
         mpv-music = import ./modules/pkgs/mpv-music.nix {
           pkgs = inputs.nixpkgs-music.legacyPackages.${system};

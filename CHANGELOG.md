@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 3.30
+
+> 🧹 A tidy flake, and a smaller demo.
+
+- The flake got lighter to read. The host configurations share one helper instead of copying six lines each, a package output nobody used is gone, and the values the flake handed to the desktop setup are read from the system configuration directly.
+- Updating now moves nixpkgs and home-manager on their own. The music player's compiler pin only moves when asked for, which is what keeps its four-minute build off every update.
+- The example configuration used by `make build` no longer turns on a Bitcoin node, a Monero wallet or Transmission. Those are options, not defaults.
+- Crush updates land in both the local build and the update command, and each bump writes its own line here.
+
 ## 3.29
 
 > 🦀 The crab stopped rebuilding.

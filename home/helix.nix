@@ -1,8 +1,8 @@
-{ nixriotApps ? true, ... }:
+{ osConfig, ... }:
 {
   programs.helix = {
-    enable = nixriotApps;
-    defaultEditor = nixriotApps;
+    enable = osConfig.nixriot.apps;
+    defaultEditor = osConfig.nixriot.apps;
     settings = {
       theme = "tokyonight";
       editor = {
