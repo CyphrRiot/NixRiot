@@ -2,8 +2,13 @@
 
 ## Unreleased
 
+## 3.28
 
-- Every package moved: nixpkgs from %F to %F, home-manager from %F to %F. Updates after a pin change download and rebuild far more than usual, so give this one longer than the last few.
+> 🧘 The pill stopped fidgeting.
+
+- The clock in the pill holds still while the CPU percentage changes. The load readout grows by a character when it goes from 8% to 12%, and the whole row used to re-centre around it, shifting the time, the day and the workspace sideways every few seconds. Each of those now sits in a fixed-width slot.
+- The pill samples the load every ten seconds instead of every five, and the island every three instead of every two. Same numbers, a third as many process spawns, and nothing twitching between them.
+- Every package moved: nixpkgs from 2026-12-13 to 2026-12-16, home-manager from 2026-12-15 to 2026-12-16. Updates after a pin change download and rebuild far more than usual, so give this one longer than the last few.
 
 ## 3.27
 

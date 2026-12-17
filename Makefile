@@ -162,10 +162,10 @@ update:
 	  fi; \
 	  note=""; \
 	  if [ "$$oldpkg" != "$$newpkg" ]; then \
-	    note="nixpkgs from $$(date -u -d @$$oldpkg +%%F) to $$(date -u -d @$$newpkg +%%F)"; \
+	    note="nixpkgs from $$(date -u -d @$$oldpkg +%F) to $$(date -u -d @$$newpkg +%F)"; \
 	  fi; \
 	  if [ "$$oldhm" != "$$newhm" ]; then \
-	    hm="home-manager from $$(date -u -d @$$oldhm +%%F) to $$(date -u -d @$$newhm +%%F)"; \
+	    hm="home-manager from $$(date -u -d @$$oldhm +%F) to $$(date -u -d @$$newhm +%F)"; \
 	    if [ -n "$$note" ]; then note="$$note, $$hm"; else note="$$hm"; fi; \
 	  fi; \
 	  if [ -n "$$note" ]; then \

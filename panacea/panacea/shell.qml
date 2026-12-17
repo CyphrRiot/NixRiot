@@ -2532,7 +2532,7 @@ PanelWindow {
     }
 
     Timer {
-        interval: root.expanded ? 2000 : 5000
+        interval: root.expanded ? 3000 : 10000
         running: root.loadWanted
         repeat: true
         triggeredOnStart: true
@@ -6433,18 +6433,25 @@ PanelWindow {
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 18
+                    horizontalAlignment: Text.AlignHCenter
                     text: String(root.wsId)
                     color: root.colFg
                     font { family: root.fontFam; pixelSize: root.fontSize - 1; bold: true }
                 }
                 Text {
                     Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 28
+                    horizontalAlignment: Text.AlignHCenter
                     text: root.kbLayout
                     color: root.colFg
                     font { family: root.fontFam; pixelSize: root.fontSize - 4; bold: true }
                 }
                 Text {
                     Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 92
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
                     visible: root.cfg.systemLoadOnIsland && (root.loadCpu >= 0 || root.loadGpu >= 0)
                     text: (root.loadCpu >= 0 ? "C" + root.loadCpu + "%" + (root.loadTempCpu >= 0 ? "/" + root.loadTempCpu + "°" : "") : "")
                           + (root.loadGpu >= 0 ? " G" + root.loadGpu + "%" + (root.loadTempGpu >= 0 ? "/" + root.loadTempGpu + "°" : "") : "")
