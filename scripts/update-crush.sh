@@ -7,7 +7,9 @@
 set -euo pipefail
 
 repo="charmbracelet/crush"
-file="$(cd "$(dirname "$0")/.." && pwd)/modules/pkgs/crush.nix"
+root="$(cd "$(dirname "$0")/.." && pwd)"
+file="$root/modules/pkgs/crush.nix"
+changelog="$root/CHANGELOG.md"
 
 tag="$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" | jq -r .tag_name)"
 ver="${tag#v}"
@@ -29,6 +31,23 @@ sed -i \
     -e "s|hash = \".*\";|hash = \"$hash\";|" \
     -e "s|sourceRoot = \"crush_[^\"]*\";|sourceRoot = \"crush_${ver}_Linux_x86_64\";|" \
     "$file"
+
+# One changelog line per release, replaced rather than stacked on a second run.
+if [ -f "$changelog" ]; then
+  line="- Crush moved from $current to $ver."
+  awk -v line="$line" '
+    function emit() { sub(/\n+$/, "", buf); print buf; print ""; print line; print ""; buf = "" }
+    /^## Unreleased$/ { insec = 1; print; next }
+    insec {
+      if (/^## /) { emit(); insec = 0; print; next }
+      if (/^- Crush moved from /) next
+      buf = buf $0 "\n"; next
+    }
+    { print }
+    END { if (insec) emit() }
+  ' "$changelog" > "$changelog.new"
+  mv "$changelog.new" "$changelog"
+fi
 
 echo "crush $ver"
 echo "  $hash"

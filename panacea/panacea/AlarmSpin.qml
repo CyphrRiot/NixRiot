@@ -8,6 +8,7 @@ RowLayout {
     property var sys
     property int value: 0
     property int maxValue: 59
+    property int minValue: 0
 
     signal stepped(int v)
 
@@ -33,7 +34,7 @@ RowLayout {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: spin.stepped(spin.value <= 0 ? spin.maxValue : spin.value - 1)
+            onClicked: spin.stepped(spin.value <= spin.minValue ? spin.maxValue : spin.value - 1)
         }
     }
 
@@ -65,7 +66,7 @@ RowLayout {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: spin.stepped(spin.value >= spin.maxValue ? 0 : spin.value + 1)
+            onClicked: spin.stepped(spin.value >= spin.maxValue ? spin.minValue : spin.value + 1)
         }
     }
 }

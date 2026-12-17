@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 3.29
+
+> 🦀 The crab stopped rebuilding.
+
+- Updates stopped recompiling the music player. Every package move used to change the compiler it was built with, so each machine spent four minutes building mpv-music from scratch. Its toolchain is pinned separately now, and it is reused until someone deliberately moves that pin.
+- The alarm hour spinner wraps both ways: 12 plus one is 1, and 1 minus one is 12, like the minutes already did.
+- The changelog writes its own line when Crush moves to a new release, so a bump no longer ships without a note.
+
 ## 3.28
 
 > 🧘 The pill stopped fidgeting.

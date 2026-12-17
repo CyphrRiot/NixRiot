@@ -4,6 +4,12 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # mpv-music is built from a crate inside this repo, so any nixpkgs move
+    # changes its stdenv and rustc and forces a fresh Rust build on every
+    # machine. This pin moves only when someone runs `nix flake update
+    # nixpkgs-music`, so ordinary `make update` runs reuse the cached build.
+    nixpkgs-music.url = "github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -71,7 +77,9 @@
 
         installer = import ./installer { pkgs = nixpkgs.legacyPackages.${system}; };
 
-        mpv-music = import ./modules/pkgs/mpv-music.nix { pkgs = nixpkgs.legacyPackages.${system}; };
+        mpv-music = import ./modules/pkgs/mpv-music.nix {
+          pkgs = inputs.nixpkgs-music.legacyPackages.${system};
+        };
       };
 
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-rfc-style;

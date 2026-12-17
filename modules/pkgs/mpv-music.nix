@@ -11,14 +11,7 @@ pkgs.rustPlatform.buildRustPackage {
 
   cargoHash = "sha256-et0iCVqNGA5ekSvknG4CKWZRWLT65pFnfFe17YLO8qo=";
 
-  nativeBuildInputs = [ pkgs.makeWrapper ];
-
   doCheck = false;
-
-  postFixup = ''
-    wrapProgram $out/bin/mpv-music \
-      --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.mpv ]}
-  '';
 
   meta = {
     description = "TUI music player wrapper for mpv";

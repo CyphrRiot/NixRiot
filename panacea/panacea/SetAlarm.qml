@@ -189,8 +189,9 @@ Item {
                     AlarmSpin {
                         sys: view.sys
                         value: view.hour
+                        minValue: 1
                         maxValue: 12
-                        onStepped: v => view.hour = v === 0 ? 12 : v
+                        onStepped: v => view.hour = v
                     }
 
                     Text {
