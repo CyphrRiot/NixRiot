@@ -18,9 +18,7 @@ Rectangle {
     implicitWidth: 300
     implicitHeight: col.implicitHeight + 32
     radius: 22
-    readonly property color fill: alarm.sys
-        ? Qt.rgba(alarm.sys.colBg.r, alarm.sys.colBg.g, alarm.sys.colBg.b, alarm.sys.cfg.glassAlpha)
-        : Qt.rgba(0, 0, 0, 0.93)
+    readonly property color fill: alarm.sys ? alarm.sys.colBg : "#000000"
     color: alarm.fill
     border.width: 1
     border.color: alarm.sys ? alarm.sys.colPillBorder : Qt.rgba(1, 1, 1, 0.16)
@@ -30,7 +28,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         radius: alarm.radius
-        opacity: cardHover.hovered ? 0.30 : 0.12
+        opacity: cardHover.hovered ? 0.30 : 0.0
 
         Behavior on opacity { NumberAnimation { duration: 120 } }
 

@@ -11,11 +11,11 @@ RowLayout {
 
     signal stepped(int v)
 
-    spacing: 3
+    spacing: 8
 
     Rectangle {
-        Layout.preferredWidth: 26
-        Layout.preferredHeight: 32
+        Layout.preferredWidth: 30
+        Layout.preferredHeight: 34
         radius: 8
         color: minusMa.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.05)
         border.width: 1
@@ -38,7 +38,7 @@ RowLayout {
     }
 
     Text {
-        Layout.preferredWidth: 24
+        Layout.preferredWidth: 38
         horizontalAlignment: Text.AlignHCenter
         text: spin.value < 10 ? "0" + spin.value : String(spin.value)
         color: spin.sys.colFg
@@ -46,8 +46,8 @@ RowLayout {
     }
 
     Rectangle {
-        Layout.preferredWidth: 26
-        Layout.preferredHeight: 32
+        Layout.preferredWidth: 30
+        Layout.preferredHeight: 34
         radius: 8
         color: plusMa.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.05)
         border.width: 1

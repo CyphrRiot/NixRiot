@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 3.27
+
+> 🧹 The widgets were wearing a coat of paint nobody ordered.
+
+- The desktop widgets are their own colour again: solid desktop background, no wash of colour over the top. A rim was being drawn across every card at rest instead of only under the pointer, and with a translucent card underneath it the whole thing read as a lighter blue-grey, worst of all on a bright wallpaper.
+- The alarm spinner has room to breathe: the minus and plus buttons no longer touch the numbers.
+- The Glass opacity slider now only governs the pill, the island and the big panels. The widgets do not follow it any more, because they were never meant to be glass.
+
 ## 3.26
 
 > 🔋 Two batteries' worth of honesty: one in the panel, one in the setting.

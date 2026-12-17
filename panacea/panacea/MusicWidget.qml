@@ -21,9 +21,7 @@ Rectangle {
     implicitWidth: 300
     implicitHeight: 180
     radius: 22
-    readonly property color fill: card.sys
-        ? Qt.rgba(card.sys.colBg.r, card.sys.colBg.g, card.sys.colBg.b, card.sys.cfg.glassAlpha)
-        : Qt.rgba(0, 0, 0, 0.93)
+    readonly property color fill: card.sys ? card.sys.colBg : "#000000"
     color: card.fill
     border.width: 1
     border.color: card.sys ? card.sys.colPillBorder : Qt.rgba(1, 1, 1, 0.16)
@@ -33,7 +31,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         radius: card.radius
-        opacity: cardHover.hovered ? 0.30 : 0.12
+        opacity: cardHover.hovered ? 0.30 : 0.0
 
         Behavior on opacity { NumberAnimation { duration: 120 } }
 

@@ -67,9 +67,7 @@ Item {
         id: card
         property bool hover: false
 
-        readonly property color fill: view.sys
-            ? Qt.rgba(view.sys.colBg.r, view.sys.colBg.g, view.sys.colBg.b, view.sys.cfg.glassAlpha)
-            : Qt.rgba(0, 0, 0, 0.93)
+        readonly property color fill: view.sys ? view.sys.colBg : "#000000"
 
         radius: 22
         color: card.fill
@@ -79,7 +77,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: card.radius
-            opacity: card.hover ? 0.30 : 0.12
+            opacity: card.hover ? 0.30 : 0.0
 
             Behavior on opacity { NumberAnimation { duration: 120 } }
 
