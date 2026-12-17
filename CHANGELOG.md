@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 3.26
+
+> 🔋 Two batteries' worth of honesty: one in the panel, one in the setting.
+
+- The Bluetooth page shows each device's charge next to its name, right where you already look for that device. It appears only when the device reports it, so the mouse shows a percentage and the keyboard, which says nothing, does not.
+- How glassy everything is became one setting instead of a hardcoded number. Settings has a Glass opacity slider, so a bright wallpaper can be tamed on one machine without changing the other.
+- The default is a little darker than what shipped in 3.25. If a machine already saved a value, the slider there wins, so the default only reaches machines that never touched it.
+
 ## 3.25
 
 > 🪟 Not glass, but you can see through it, and that is the point.

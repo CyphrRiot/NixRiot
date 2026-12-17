@@ -68,8 +68,8 @@ Item {
         property bool hover: false
 
         readonly property color fill: view.sys
-            ? Qt.rgba(view.sys.colBg.r, view.sys.colBg.g, view.sys.colBg.b, 0.82)
-            : Qt.rgba(0, 0, 0, 0.82)
+            ? Qt.rgba(view.sys.colBg.r, view.sys.colBg.g, view.sys.colBg.b, view.sys.cfg.glassAlpha)
+            : Qt.rgba(0, 0, 0, 0.93)
 
         radius: 22
         color: card.fill

@@ -87,6 +87,8 @@ PanelWindow {
             property int    islandGap: 12
             // capsule rounding outside notch mode (0 means half its height)
             property int    islandRadius: 0
+            // how opaque the pill, island, widgets and panels are; 1.0 is solid
+            property real   glassAlpha: 0.96
 
             // ---------------------------------------------- Clock & Date
             property bool   clockSeconds: false
@@ -388,7 +390,7 @@ PanelWindow {
         pillDrag: false, panelW: 540,
         monOverrides: "",
         notchMode: false, notchFlare: 12, collapsedW: 260, expandedH: 620,
-        islandGap: 12, islandRadius: 0,
+        islandGap: 12, islandRadius: 0, glassAlpha: 0.96,
         reduceMotion: false, animMove: 230, animFade: 200, animHover: 150, animBounce: 0,
         clock12: true, clockSeconds: false, clockWeekday: true,
         clockTz: "auto", clockDateFmt: "d MMMM",
@@ -1584,7 +1586,7 @@ PanelWindow {
     }
 
     readonly property color colBg:     theme.bg
-    readonly property color colGlass:  Qt.rgba(theme.bg.r, theme.bg.g, theme.bg.b, 0.90)
+    readonly property color colGlass:  Qt.rgba(theme.bg.r, theme.bg.g, theme.bg.b, cfg.glassAlpha)
     readonly property color colFg:     theme.fg
     readonly property color colMuted:  Qt.rgba(colFg.r, colFg.g, colFg.b, cfg.mutedAlpha)
     readonly property color colLine:   Qt.rgba(colFg.r, colFg.g, colFg.b, 0.10)

@@ -171,6 +171,15 @@ ColumnLayout {
 
         SetSlider {
             sys: page.sys
+            label: page.sys.tr("Glass opacity")
+            from: 0.7; to: 1.0; step: 0.01
+            decimals: 2
+            value: page.sys.cfg.glassAlpha
+            onMoved: v => { page.sys.cfg.glassAlpha = v; page.sys.saveCfg(); }
+        }
+
+        SetSlider {
+            sys: page.sys
             label: page.sys.tr("Terminal transparency")
             from: 0.5; to: 1.0; step: 0.01
             decimals: 2

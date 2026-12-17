@@ -22,8 +22,8 @@ Rectangle {
     implicitHeight: 180
     radius: 22
     readonly property color fill: card.sys
-        ? Qt.rgba(card.sys.colBg.r, card.sys.colBg.g, card.sys.colBg.b, 0.82)
-        : Qt.rgba(0, 0, 0, 0.82)
+        ? Qt.rgba(card.sys.colBg.r, card.sys.colBg.g, card.sys.colBg.b, card.sys.cfg.glassAlpha)
+        : Qt.rgba(0, 0, 0, 0.93)
     color: card.fill
     border.width: 1
     border.color: card.sys ? card.sys.colPillBorder : Qt.rgba(1, 1, 1, 0.16)

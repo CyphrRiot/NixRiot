@@ -19,8 +19,8 @@ Rectangle {
     implicitHeight: col.implicitHeight + 32
     radius: 22
     readonly property color fill: alarm.sys
-        ? Qt.rgba(alarm.sys.colBg.r, alarm.sys.colBg.g, alarm.sys.colBg.b, 0.82)
-        : Qt.rgba(0, 0, 0, 0.82)
+        ? Qt.rgba(alarm.sys.colBg.r, alarm.sys.colBg.g, alarm.sys.colBg.b, alarm.sys.cfg.glassAlpha)
+        : Qt.rgba(0, 0, 0, 0.93)
     color: alarm.fill
     border.width: 1
     border.color: alarm.sys ? alarm.sys.colPillBorder : Qt.rgba(1, 1, 1, 0.16)

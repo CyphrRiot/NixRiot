@@ -145,7 +145,8 @@ ColumnLayout {
             "for m in $(bluetoothctl devices Paired 2>/dev/null | awk '{print $2}'); do " +
             "tr=$(bluetoothctl info \"$m\" 2>/dev/null | sed -n 's/^[[:space:]]*Trusted: //p' | head -1); " +
             "rs=$(bluetoothctl info \"$m\" 2>/dev/null | sed -n 's/^[[:space:]]*RSSI: //p' | head -1); " +
-            "printf 'meta\\037%s\\037%s\\037%s\\n' \"$m\" \"${tr:-no}\" \"$rs\"; done"]
+            "bt=$(bluetoothctl info \"$m\" 2>/dev/null | sed -n 's/^[[:space:]]*Battery Percentage: .*(\\([0-9]*\\)).*/\\1/p' | head -1); " +
+            "printf 'meta\\037%s\\037%s\\037%s\\037%s\\n' \"$m\" \"${tr:-no}\" \"$rs\" \"$bt\"; done"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var pr = [], kn = [], conn = {}, meta = {};
@@ -161,13 +162,14 @@ ColumnLayout {
                     else if (k === "paired") pr.push({ mac: f[1], name: f[2] || f[1] });
                     else if (k === "conn") conn[f[1]] = true;
                     else if (k === "known") kn.push({ mac: f[1], name: f[2] || f[1] });
-                    else if (k === "meta") meta[f[1]] = { trusted: f[2] === "yes", rssi: f[3] || "" };
+                    else if (k === "meta") meta[f[1]] = { trusted: f[2] === "yes", rssi: f[3] || "", battery: f[4] || "" };
                 }
                 for (var j = 0; j < pr.length; j++) {
                     pr[j].connected = conn[pr[j].mac] === true;
                     var m = meta[pr[j].mac];
                     pr[j].trusted = m ? m.trusted : false;
                     pr[j].rssi = m ? m.rssi : "";
+                    pr[j].battery = m ? m.battery : "";
                 }
                 var found = [];
                 for (var x = 0; x < kn.length; x++) {
@@ -313,6 +315,12 @@ ColumnLayout {
                         color: devRow.modelData.connected ? page.sys.colOn : page.sys.colFg
                         elide: Text.ElideRight
                         font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 3 }
+                    }
+                    Text {
+                        visible: String(devRow.modelData.battery || "").length > 0
+                        text: "󰥉 " + devRow.modelData.battery + "%"
+                        color: Number(devRow.modelData.battery || "0") <= 20 ? page.sys.colCrit : page.sys.colMuted
+                        font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 4 }
                     }
                     Text {
                         visible: devRow.modelData.rssi.length > 0
