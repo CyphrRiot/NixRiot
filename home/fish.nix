@@ -218,19 +218,27 @@
             # order albums by their track tags before handing it a playlist.
             set -l raw (mktemp)
             for d in $dirs
-                for f in $d/**/*.mp3 $d/**/*.flac
-                    test -f $f; or continue
-                    set -l n (ffprobe -v error -show_entries format_tags=track \
-                                -of default=nw=1:nk=1 "$f" 2>/dev/null | string split / | head -n1)
-                    string match -qr '^\d+$' -- "$n"; or set n 0
-                    set n (string replace -r '^0+(?=\d)' "" -- "$n")
-                    printf '%s|%04d|%s\n' (dirname $f) "$n" "$f" >> $raw
+                for album in (for f in $d/**/*.mp3 $d/**/*.flac
+                                  test -f $f; and dirname $f
+                              end | sort -u)
+                    set -l files $album/*.mp3 $album/*.flac
+                    set -l y (ffprobe -v error -show_entries format_tags=date \
+                                -of default=nw=1:nk=1 "$files[1]" 2>/dev/null | string sub -l4)
+                    string match -qr '^\d{4}$' -- "$y"; or set y 0000
+                    for f in $files
+                        test -f $f; or continue
+                        set -l n (ffprobe -v error -show_entries format_tags=track \
+                                    -of default=nw=1:nk=1 "$f" 2>/dev/null | string split / | head -n1)
+                        string match -qr '^\d+$' -- "$n"; or set n 0
+                        set n (string replace -r '^0+(?=\d)' "" -- "$n")
+                        printf '%s|%s|%04d|%s\n' "$y" "$album" "$n" "$f" >> $raw
+                    end
                 end
             end
             set -l m3u (mktemp)
             echo '#EXTM3U' > $m3u
             for line in (sort $raw)
-                echo (string split -f3 '|' -- "$line") >> $m3u
+                echo (string split -f4 '|' -- "$line") >> $m3u
             end
             rm -f $raw
             set dirs

@@ -702,7 +702,7 @@ PanelWindow {
     }
 
     Timer {
-        interval: 3000
+        interval: 30000
         running: true
         repeat: true
         triggeredOnStart: true
@@ -1672,6 +1672,7 @@ PanelWindow {
     property string vpnCity: ""
     property bool vpnConnected: false
     property var vpnActiveIds: []
+    property bool vpnEmpty: false
     readonly property bool vpnBusy: vpnQuick.running || vpnClientState === "busy"
     property string vpnClientState: "unknown"
     property string vpnQuickAction: ""
@@ -1701,8 +1702,8 @@ PanelWindow {
         stdout: StdioCollector { onStreamFinished: { try {
             var d = JSON.parse(text);
             if (vpnQuick.running) return;
-            if (d.clientState && d.clientState !== "unknown") { root.vpnClientState = d.clientState; root.vpnConnected = d.clientState === "connected"; }
-            else { root.vpnActiveIds = (d.profiles || []).filter(p => p.active).map(p => p.id); root.vpnConnected = root.vpnActiveIds.length > 0 || !!d.tunnelActive; }
+            if (d.clientState && d.clientState !== "unknown") { root.vpnClientState = d.clientState; root.vpnConnected = d.clientState === "connected"; root.vpnEmpty = false; }
+            else { var profs = d.profiles || []; root.vpnActiveIds = profs.filter(p => p.active).map(p => p.id); root.vpnConnected = root.vpnActiveIds.length > 0 || !!d.tunnelActive; root.vpnEmpty = profs.length === 0 && !d.tunnelActive; }
         } catch(e) {} } }
     }
     Process {
@@ -1734,7 +1735,7 @@ PanelWindow {
     Process { id: vpnNotify }
     Process { id: vpnClient }
     Timer { id: vpnGeoDelay; interval: 3000; onTriggered: root.refreshVpnGeo() }
-    Timer { interval: root.cfg.vpnPreferredClient ? 4000 : 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refreshVpnStatus() }
+    Timer { interval: root.cfg.vpnPreferredClient ? 4000 : (root.vpnEmpty ? 300000 : (root.expanded ? 4000 : 60000)); running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refreshVpnStatus() }
     Timer { interval: 180000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refreshVpnGeo() }
     property string page: "main"
     property string quickFilePath: ""
@@ -1810,10 +1811,6 @@ PanelWindow {
         }
     }
     Timer { id: fsProbe; interval: 120; onTriggered: if (!Compositor.isNiri) pFullscreen.running = true }
-    Timer {
-        interval: 5000; running: !Compositor.isNiri; repeat: true; triggeredOnStart: true
-        onTriggered: pFullscreen.running = true
-    }
 
     Connections {
         target: Hyprland
@@ -1890,11 +1887,6 @@ PanelWindow {
         root.launchpadOpen = true;
     }
     function closeLaunchpad() { root.launchpadOpen = false; }
-    Timer {
-        interval: 4000
-        running: root.cfg.featLaunchpad && !root.launchpadWarm
-        onTriggered: root.launchpadWarm = true
-    }
     function toggleLaunchpad() {
         if (root.launchpadOpen) closeLaunchpad(); else openLaunchpad();
     }
@@ -2135,6 +2127,7 @@ PanelWindow {
         if (!pageEnabled(name)) return;
         if (name === "files" && cfg.filesWindow) { openFilesWindow(); return; }
         if (expanded && page === name) { collapse(); return; }
+        if (name === "vpn") root.vpnEmpty = false;
         pageResetTimer.stop();
         page = name;
         expanded = true;
@@ -3779,6 +3772,7 @@ PanelWindow {
     property int timeHour: 0
     property int timeMinute: 0
     property int timeSecond: 0
+    property bool clockReady: false
     property string dayNum: ""
     property bool   weekend: false
     property string monthText: ""
@@ -3786,6 +3780,8 @@ PanelWindow {
         interval: 1000; running: true; repeat: true; triggeredOnStart: true
         onTriggered: {
             var d = new Date();
+            if (root.clockReady && !root.cfg.clockSeconds && !root.expanded
+                    && d.getHours() === root.timeHour && d.getMinutes() === root.timeMinute) return;
             root.timeHour = d.getHours();
             root.timeMinute = d.getMinutes();
             root.timeSecond = d.getSeconds();
@@ -3805,6 +3801,7 @@ PanelWindow {
             root.dayNum = String(d.getDate());
             root.weekend = d.getDay() === 0 || d.getDay() === 6;
             root.monthText = dateLocale.monthName(d.getMonth(), Locale.LongFormat);
+            root.clockReady = true;
         }
     }
 
@@ -3934,7 +3931,7 @@ PanelWindow {
         pWifiStatus.running = true;
     }
     Timer {
-        interval: root.expanded ? 4000 : 15000
+        interval: root.expanded ? 4000 : 60000
         running: true; repeat: true
         onTriggered: root.refreshWifiStatus()
     }

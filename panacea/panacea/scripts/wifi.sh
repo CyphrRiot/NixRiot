@@ -250,9 +250,20 @@ autoconnect() {
 case "$1" in
 status)
     last_file="${XDG_CONFIG_HOME:-$HOME/.config}/panacea/last_wifi_ssid"
-    cur_s="$(current_ssid)"
-    [ -n "$cur_s" ] && printf '%s' "$cur_s" > "$last_file" 2>/dev/null
-    echo "$(radio_state)|$cur_s|$(current_quality)"
+    r=$(nmcli -t -f WIFI general 2>/dev/null)
+    if [ -n "$r" ]; then
+        line=$(nmcli -t -f IN-USE,SSID,SIGNAL dev wifi list --rescan no 2>/dev/null \
+               | awk -F: '$1 ~ /^(\*|yes)$/ { print $2 "|" $3; exit }')
+        s="${line%%|*}"; q="${line##*|}"
+        [ -n "$line" ] || { s=""; q=0; }
+        [ "$r" = "enabled" ] && r=on || r=off
+        [ -n "$s" ] && printf '%b' "$s" > "$last_file" 2>/dev/null
+        printf '%s|%b|%s\n' "$r" "$s" "$q"
+    else
+        cur_s="$(current_ssid)"
+        [ -n "$cur_s" ] && printf '%s' "$cur_s" > "$last_file" 2>/dev/null
+        echo "$(radio_state)|$cur_s|$(current_quality)"
+    fi
     ;;
 
 scan)

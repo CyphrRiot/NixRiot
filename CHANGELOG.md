@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 4.0
+
+> 🪶 Lighter while it sits.
+
+- The shell is quieter at rest. Wifi status refreshes once a minute instead of every fifteen seconds while the island is closed, the VPN poll backs off when there is no VPN or the island is closed, the fullscreen check listens to Hyprland events instead of asking every five seconds, the wired-network probe runs every thirty seconds instead of every three, and the clock only recomputes when the minute changes. Idle CPU halves.
+- The shell is lighter too. The launchpad is no longer preloaded at startup, which costs about 17 MB until it is first opened.
+- The wifi status script asks NetworkManager twice instead of six times, cutting each refresh from 115 ms to 47 ms.
+- play-music orders albums by their release year now, so an artist plays in chronological order instead of alphabetically by folder name.
+
 ## 3.36
 
 > 🔊 Every press counts.
