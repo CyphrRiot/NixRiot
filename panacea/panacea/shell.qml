@@ -2248,10 +2248,9 @@ PanelWindow {
     property string mediaArt: ""
     property string mediaArtTrack: ""
     function refreshMediaArt() {
-        if (!player) { return; }
-        var title = String(player.trackTitle || "");
+        var title = player ? String(player.trackTitle || "").trim() : "";
+        if (title.length === 0) { root.mediaArt = ""; root.mediaArtTrack = ""; return; }
         var art = String(player.trackArtUrl || "");
-        if (title.length === 0) return;
         if (title !== root.mediaArtTrack) {
             root.mediaArtTrack = title;
             root.mediaArt = art;

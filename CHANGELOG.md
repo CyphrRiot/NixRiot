@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 3.33
+
+> 🎨 No more ghost cover art.
+
+- The now playing widget no longer keeps the last album art after playback stops. It says No media and shows nothing, instead of No media over an old cover.
+- Volume changes go in 2.5% steps instead of 5%, in the volume keys and in the music player alike, speeding up to 5% and 10% while a key is held.
+
 ## 3.32
 
 > 🧵 The label finally fits.
