@@ -7211,6 +7211,8 @@ LazyLoader {
             readonly property real fullH: Math.min(940, parent.height - 80)
 
             color: root.colGlass
+            border.width: 1
+            border.color: root.colPillBorder
             clip: true
             x: root.keysWindowOpen ? (parent.width - fullW) / 2 : root.pillRectX
             y: root.keysWindowOpen ? (parent.height - fullH) / 2 : root.pillRectY

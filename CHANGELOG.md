@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 4.5
+
+> ⌨️ Every key is back on the cheat sheet.
+
+- The shortcuts sheet shows every binding again. It had gone blank because a settings change stopped falling back to the shipped defaults for keys that were never customised.
+- The shortcuts sheet also has a proper outline now instead of a borderless dark card.
+
 ## 4.4
 
 > 🩹 Small things that were quietly broken.

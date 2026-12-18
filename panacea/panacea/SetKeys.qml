@@ -21,13 +21,15 @@ ColumnLayout {
     function bindCombo(id) {
         bindRev;
         var raw = page.bindDraft[id] !== undefined
-                  ? String(page.bindDraft[id]) : String((page.sys.cfg.bindings || {})[id] || "");
+                  ? String(page.bindDraft[id])
+                  : String((page.sys.cfg.bindings || {})[id] || page.sys.defaultBinds[id] || "");
         return page.prettyCombo(raw);
     }
     function bindRaw(id) {
         bindRev;
         return page.bindDraft[id] !== undefined
-               ? String(page.bindDraft[id]) : String((page.sys.cfg.bindings || {})[id] || "");
+               ? String(page.bindDraft[id])
+               : String((page.sys.cfg.bindings || {})[id] || page.sys.defaultBinds[id] || "");
     }
 
     readonly property var keySigns: ({
