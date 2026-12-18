@@ -111,7 +111,7 @@ local: check-syntax crush sync
 	  dst=/tmp/nixriot-candidate; \
 	  rm -rf "$$dst"; \
 	  mkdir -p "$$dst"; \
-	  rsync -a --exclude .git "$(CURDIR)/" "$$dst/"; \
+	  rsync -a --exclude .git --exclude .crush "$(CURDIR)/" "$$dst/"; \
 	  cp /etc/nixriot/hosts/installed/local.nix \
 	     /etc/nixriot/hosts/installed/hardware-configuration.nix "$$dst/hosts/installed/"; \
 	  if [ -f /etc/nixriot/hosts/installed/features.nix ]; then \
@@ -142,7 +142,7 @@ local: check-syntax crush sync
 # diverges from upstream until the next release.
 sync:
 	@set -euo pipefail; \
-	  sudo rsync -a --delete --exclude .git \
+	  sudo rsync -a --delete --exclude .git --exclude .crush \
 	    --exclude hosts/installed/local.nix \
 	    --exclude hosts/installed/features.nix \
 	    --exclude hosts/installed/hardware-configuration.nix \

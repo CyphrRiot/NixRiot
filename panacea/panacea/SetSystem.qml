@@ -145,7 +145,7 @@ ColumnLayout {
                     font { family: page.sys.fontDisplay; pixelSize: page.sys.fontSize + 1 }
                 }
                 Text {
-                    text: page.sys.tr("The NixRiot project. The shell is Panacea, by EnsixD.")
+                    text: page.sys.tr("The NixRiot project. The shell started as Panacea, by EnsixD, and is heavily modified.")
                     color: page.sys.colMuted
                     font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 4 }
                 }
@@ -344,7 +344,7 @@ ColumnLayout {
         Fact { k: page.sys.tr("Videos");      v: page.gpuName }
         Fact { k: page.sys.tr("Hostname"); v: page.host }
         Fact { k: page.sys.tr("Uptime");     v: page.uptime }
-        Fact { k: page.sys.tr("Shell");   v: "Panacea " + page.sys.version }
+        Fact { k: page.sys.tr("Shell");   v: "NixRiot shell (Panacea " + page.sys.version + ")" }
     }
 
     SetCard {

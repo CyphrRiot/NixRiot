@@ -3,7 +3,7 @@
 ![NixRiot](docs/img/banner.webp)
 
 ![Status](https://img.shields.io/badge/status-release-9a2eef?labelColor=1b2b34)
-![Version](https://img.shields.io/badge/version-3.33-9a2eef?labelColor=1b2b34)
+![Version](https://img.shields.io/badge/version-3.34-9a2eef?labelColor=1b2b34)
 ![Platform](https://img.shields.io/badge/platform-NixOS-9a2eef?logo=nixos&logoColor=white&labelColor=1b2b34)
 ![Shell](https://img.shields.io/badge/shell-Hyprland-9a2eef?logo=hyprland&logoColor=9a2eef&labelColor=1b2b34)
 ![UI](https://img.shields.io/badge/UI-Quickshell-9a2eef?labelColor=1b2b34)
@@ -91,9 +91,10 @@ them, and one pinned flake builds both the installer image and the system it
 installs. The ISO and the machine come from the same inputs, so the image you
 download is the system you end up running.
 
-NixRiot is that combination: Panacea's shell, OpenRiot's defaults where they
-still make sense on Linux, and Nix owning installation and updates. It now runs
-on about two thousand machines, much of it hardware we have never touched.
+NixRiot is that combination: the shell built on Panacea, by EnsixD, OpenRiot's
+defaults where they still make sense on Linux, and Nix owning installation and
+updates. It now runs on about two thousand machines, much of it hardware we have
+never touched.
 
 ---
 
@@ -1011,5 +1012,5 @@ NixRiot's own code is MIT. Panacea is MIT. OpenRiot is MIT. Wallpapers, fonts,
 and bundled assets keep their original authors' terms.
 
 - [NixOS](https://nixos.org)
-- [Panacea](https://github.com/EnsixD/Panacea)
+- [Panacea](https://github.com/EnsixD/Panacea) by EnsixD: the shell NixRiot's desktop is built on, adopted and heavily modified
 - [OpenRiot](https://github.com/CyphrRiot/OpenRiot)

@@ -61,7 +61,7 @@ ColumnLayout {
                     font { family: page.sys.fontDisplay; pixelSize: page.sys.fontSize + 1 }
                 }
                 Text {
-                    text: page.sys.tr("The NixRiot project. The shell is Panacea, by EnsixD.")
+                    text: page.sys.tr("The NixRiot project. The shell started as Panacea, by EnsixD, and is heavily modified.")
                     color: page.sys.colMuted
                     font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 4 }
                 }

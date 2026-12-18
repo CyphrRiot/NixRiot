@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 3.34
+
+> 🙏 Standing on a shell.
+
+- Credits are clearer. The README, the About page and the Update view now say the shell started as Panacea, by EnsixD, and has been heavily modified since.
+- Local builds stopped copying the Crush transcripts into the build directory, so a local rebuild is about 600 MB lighter on disk.
+
 ## 3.33
 
 > 🎨 No more ghost cover art.
