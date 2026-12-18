@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 4.4
+
+> 🩹 Small things that were quietly broken.
+
+- Thumbnails in the wallpaper view and the lock screen background now refresh when a wallpaper is replaced, even when the new file lands with the same name and the same store timestamp. Previously the picker kept showing the old previews after a wallpaper update.
+- Moving the pill between the top and the bottom of the screen no longer leaves it stretched from one edge to the other. The position picker restarts the shell so the island is rebuilt for the chosen edge.
+- If a newer release removes the wallpaper a machine had selected, the desktop falls back to the default wallpaper on the next activation instead of coming up with nothing.
+
 ## 4.3
 
 > 📦 Less to unpack.

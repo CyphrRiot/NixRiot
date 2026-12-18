@@ -103,6 +103,14 @@ in
       run cp ${defaultHyprpaper} "$HOME/.config/hypr/hyprpaper.conf"
     fi
 
+    cur_wall=$(sed -n 's/^[$]wallpaper *= *//p' "$HOME/.config/hypr/wallpaper.conf" 2>/dev/null | head -1)
+    rest_wall=$(printf '%s' "$cur_wall" | sed 's/^~//')
+    case "$cur_wall" in "~"*) cur_wall="$HOME$rest_wall" ;; esac
+    if [ -n "$cur_wall" ] && [ ! -f "$cur_wall" ]; then
+      run cp ${defaultWallpaper} "$HOME/.config/hypr/wallpaper.conf"
+      run cp ${defaultHyprpaper} "$HOME/.config/hypr/hyprpaper.conf"
+    fi
+
     run chmod -R u+x "$HOME/.config/panacea/scripts" "$HOME/.config/hypr/scripts" 2>/dev/null || true
 
     if [ ! -e "$HOME/.nanorc" ] && [ -f ${panaceaSrc}/nano/nanorc ]; then

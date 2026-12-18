@@ -15,7 +15,7 @@ make_thumb() {
     local name stamp
     name=$(basename "$src")
     name="${name%.*}"
-    stamp=$(stat -c %Y "$src" 2>/dev/null) || return 1
+    stamp=$(stat -c '%Y-%s' "$src" 2>/dev/null) || return 1
     local dst="$CACHE/$name-$stamp.jpg"
 
     if [ ! -f "$dst" ]; then
@@ -36,7 +36,7 @@ make_lockbg() {
     local name stamp
     name=$(basename "$src")
     name="${name%.*}"
-    stamp=$(stat -c %Y "$src" 2>/dev/null) || return 1
+    stamp=$(stat -c '%Y-%s' "$src" 2>/dev/null) || return 1
     local dst="$LOCKBG/$name-$stamp.jpg"
 
     if [ ! -f "$dst" ]; then
@@ -57,7 +57,7 @@ case "$1" in
         src="$2"
         [ -f "$src" ] || exit 1
         name=$(basename "$src"); name="${name%.*}"
-        stamp=$(stat -c %Y "$src" 2>/dev/null) || exit 1
+        stamp=$(stat -c '%Y-%s' "$src" 2>/dev/null) || exit 1
         dst="$CACHE/$name-$stamp.jpg"
         [ -f "$dst" ] && printf '%s\n' "$dst"
         ;;

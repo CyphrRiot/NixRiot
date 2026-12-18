@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Io
 
 ColumnLayout {
     id: page
@@ -7,6 +8,16 @@ ColumnLayout {
     property var sys
     property bool detailsOpen: false
     readonly property bool notch: page.sys.cfg.notchMode
+
+    Process {
+        id: pRestartShell
+        command: ["systemctl", "--user", "restart", "panacea-shell"]
+    }
+    Timer {
+        id: restartTimer
+        interval: 200
+        onTriggered: { pRestartShell.running = false; pRestartShell.running = true; }
+    }
 
     Layout.fillWidth: true
     spacing: 12
@@ -27,6 +38,7 @@ ColumnLayout {
                 page.sys.cfg.pillPos = id;
                 page.sys.saveCfg();
                 page.sys.holdOpen = false;
+                restartTimer.restart();
             }
         }
 
