@@ -108,7 +108,7 @@ hyprpaper_new_format() {
         done
     fi
     printf 'splash = false\nipc = on\n'
-} > "$HOME/.config/hypr/hyprpaper.conf"
+} > "$HOME/.config/hypr/hyprpaper.conf.tmp" && mv -f "$HOME/.config/hypr/hyprpaper.conf.tmp" "$HOME/.config/hypr/hyprpaper.conf"
 
 # setsid: the script is called both from the shell and from autostart, and
 # hyprpaper must not stay on our output and hold the channel open after we exit

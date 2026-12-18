@@ -118,7 +118,7 @@ ColumnLayout {
     }
 
     function connectDevice(mac) {
-        if (!page.pairingOpen) page.act("systemctl --user start bt-agent; bluetoothctl connect " + page.q(mac),
+        if (!page.pairingOpen) page.act("systemctl --user start bt-agent; timeout 20 bluetoothctl connect " + page.q(mac) + "; systemctl --user stop bt-agent",
                                         page.sys.tr("Connecting"));
         else page.act("bluetoothctl connect " + page.q(mac), page.sys.tr("Connecting"));
     }

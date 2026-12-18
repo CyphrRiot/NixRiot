@@ -112,54 +112,6 @@ ColumnLayout {
             value: page.sys.cfg.searchEngine
             onPicked: id => { page.sys.cfg.searchEngine = id; page.sys.saveCfg(); }
         }
-
-        component Field: TextField {
-            Layout.fillWidth: true
-            color: page.sys.colFg
-            placeholderTextColor: page.sys.colMuted
-            font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 2 }
-            leftPadding: 12; rightPadding: 12; topPadding: 9; bottomPadding: 9
-            selectByMouse: true
-            background: Rectangle {
-                radius: 10
-                color: Qt.rgba(1, 1, 1, 0.06)
-                border.width: 1
-                border.color: parent.activeFocus ? page.sys.colOn : page.sys.colLine
-            }
-        }
-        Text {
-            Layout.fillWidth: true
-            text: page.sys.tr("API settings for the Chat tab in the island: an OpenAI-compatible service, model and key.")
-            color: page.sys.colMuted
-            wrapMode: Text.WordWrap
-            font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 4 }
-        }
-        Field {
-            placeholderText: page.sys.tr("API URL, e.g. https://api.openai.com/v1")
-            text: page.sys.cfg.aiUrl
-            onEditingFinished: { page.sys.cfg.aiUrl = text.trim(); page.sys.saveCfg(); }
-        }
-        Field {
-            placeholderText: page.sys.tr("Model")
-            text: page.sys.cfg.aiModel
-            onEditingFinished: { page.sys.cfg.aiModel = text.trim(); page.sys.saveCfg(); }
-        }
-        Field {
-            placeholderText: page.sys.tr("API key (not needed for local models)")
-            echoMode: TextInput.Password
-            text: page.sys.cfg.aiKey
-            onEditingFinished: { page.sys.cfg.aiKey = text.trim(); page.sys.saveCfg(); }
-        }
-    }
-    SetCard {
-        sys: page.sys
-        SetSelect {
-            sys: page.sys
-            label: page.sys.tr("Agent events in chat")
-            value: page.sys.cfg.agentEventFilter
-            options: [{id:"all", text:page.sys.tr("All")}, {id:"claude", text:"Claude"}, {id:"codex", text:"Codex"}, {id:"antigravity", text:"Antigravity"}]
-            onPicked: id => { page.sys.cfg.agentEventFilter = id; page.sys.saveCfg(); }
-        }
     }
 
 }

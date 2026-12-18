@@ -127,13 +127,6 @@ FocusScope {
 
     readonly property var results: {
         var q = query.trim().toLowerCase();
-        if (view.isAsk) return [{
-            builtin: "ai", id: "panacea:ai",
-            glyph: String.fromCodePoint(0xF1719),
-            name: view.sys.tr("Ask AI: ") + view.askText,
-            genericName: view.sys.tr("The answer appears right here"),
-            keys: ""
-        }];
         var all = DesktopEntries.applications ? DesktopEntries.applications.values : [];
         var starts = [], contains = [];
         var pinned = [];
@@ -175,13 +168,6 @@ FocusScope {
         return out;
     }
 
-    readonly property bool aiOn: String(view.sys.cfg.aiUrl || "").length > 0
-    readonly property bool isAsk: false
-    readonly property string askText: query.trim().substring(1).trim()
-    property string aiAnswer: ""
-    property bool   aiBusy: false
-    onIsAskChanged: if (!isAsk) { aiAnswer = ""; }
-
     readonly property var engines: ({
         duckduckgo: { n: "DuckDuckGo", u: "https://duckduckgo.com/?q=" },
         google:     { n: "Google",     u: "https://www.google.com/search?q=" },
@@ -198,32 +184,6 @@ FocusScope {
                 : view.engine().u + encodeURIComponent(q);
         sys.openFileWith(url, "");
         sys.closeLauncher();
-    }
-    function ask() {
-        if (view.aiBusy || !view.askText.length) return;
-        if (view.aiAnswer.length) {
-            pCopyCalc.command = ["sh", "-c", "printf '%s' \"$1\" | wl-copy", "_", view.aiAnswer];
-            pCopyCalc.running = true;
-            sys.closeLauncher();
-            return;
-        }
-        view.aiBusy = true;
-        pAi.command = ["sh", view.sys.scriptDir + "/ai.sh", view.askText];
-        pAi.running = true;
-    }
-    Process {
-        id: pAi
-        stdout: StdioCollector {
-            onStreamFinished: {
-                view.aiBusy = false;
-                var t = String(text).trim();
-                if (t.indexOf("ERROR not-configured") === 0 || t.indexOf("ERROR no-model") === 0)
-                    t = view.sys.tr("AI isn't set up — add the URL and model in Settings → Launcher");
-                else if (t.indexOf("ERROR") === 0)
-                    t = view.sys.tr("Error: ") + t.substring(6);
-                view.aiAnswer = t.length ? t : view.sys.tr("Empty answer");
-            }
-        }
     }
 
     readonly property bool isMath: {
@@ -263,7 +223,6 @@ FocusScope {
         if (app.builtin === "agents") { rememberApp(app); sys.openAgents(); return; }
         if (app.builtin === "bootos") { bootInto(app); return; }
         if (app.builtin === "web") { webSearch(); return; }
-        if (app.builtin === "ai") { ask(); return; }
         var already = view.appAlreadyRunning(app);
         rememberApp(app);
         app.execute();
@@ -372,31 +331,6 @@ FocusScope {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
                 onClicked: view.copyResult()
-            }
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            visible: view.isAsk && (view.aiBusy || view.aiAnswer.length > 0)
-            Layout.preferredHeight: Math.min(aiText.implicitHeight + 28, 360)
-            radius: 12
-            color: Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.10)
-            border.color: Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.35)
-            border.width: 1
-            Flickable {
-                anchors.fill: parent
-                anchors.margins: 14
-                contentHeight: aiText.implicitHeight
-                clip: true
-                Text {
-                    id: aiText
-                    width: parent.width
-                    text: view.aiBusy ? view.sys.tr("Thinking…") : view.aiAnswer
-                    color: view.aiBusy ? view.sys.colMuted : view.sys.colFg
-                    wrapMode: Text.Wrap
-                    textFormat: Text.PlainText
-                    font { family: view.sys.fontFam; pixelSize: 13 }
-                }
             }
         }
 

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 3.31
+
+> 🧽 Nothing left to chat about.
+
+- The chat tab is gone for good. Its page, its script, the file picker it used to attach files and the agent-event feed behind it have all been removed, along with the API fields in Launcher settings. Agents in the launcher stay where they are.
+- The launcher no longer carries the disabled Ask AI entry or its script.
+- Hardening: the kernel ignores IPv6 redirects, keeps a stricter perf policy, locks kexec until reboot, no longer autoloads line-discipline modules from a tty, drops packets aimed at TIME_WAIT sockets and protects FIFOs in /tmp. Next boot also stops merging slab caches and refuses to load seventeen unused protocol modules (DCCP, SCTP, TIPC, the old LAN stacks, CAN, ATM, FireWire).
+- The Bluetooth pairing agent can no longer linger. Connecting outside the two-minute pairing window starts it for that connect only, and it stops when the connect finishes or after two minutes at most.
+- Wifi status polling stopped forcing a fresh scan on every tick, so the network list settles instead of churning.
+- Switching themes writes the wallpaper config through a temporary file and renames it, so hyprpaper can no longer catch an empty config and leave a black background.
+- A dozen dead leftovers are gone: the unused QML components, the old installer's manifest helper and the chat page's co-conspirators.
+
 ## 3.30
 
 > 🧹 A tidy flake, and a smaller demo.

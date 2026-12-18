@@ -15,8 +15,8 @@ Item {
     property int  windowId: 0
 
     function leave() {
-        if (view.pickerMode) view.sys.chatFilePickerOpen = false;
-        else if (view.windowMode) view.sys.closeFilesWindow(view.windowId);
+        if (view.pickerMode) return;
+        if (view.windowMode) view.sys.closeFilesWindow(view.windowId);
         else                 view.sys.collapse();
     }
 

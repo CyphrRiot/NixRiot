@@ -205,11 +205,7 @@ PanelWindow {
 
             property bool   featLauncher: true
             property string searchEngine: "brave"
-            property string agentEventFilter: "all"
-            property string aiUrl: ""
             property string updNotifiedVer: ""
-            property string aiKey: ""
-            property string aiModel: ""
             property bool   featLaunchpad: true
             property bool   featPlayer: true
             property bool   featWifi: true
@@ -1740,11 +1736,6 @@ PanelWindow {
     Timer { id: vpnGeoDelay; interval: 3000; onTriggered: root.refreshVpnGeo() }
     Timer { interval: root.cfg.vpnPreferredClient ? 4000 : 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refreshVpnStatus() }
     Timer { interval: 180000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refreshVpnGeo() }
-    property bool chatFilePickerOpen: false
-    signal chatFilesPicked(var paths)
-    property string islandChatService: "chat"
-    property var islandChatMessages: []
-    property var islandAgentEvents: []
     property string page: "main"
     property string quickFilePath: ""
     property var quickFilePaths: []
@@ -2078,7 +2069,6 @@ PanelWindow {
             capsuleHover.markArmPoint();
         }
         expanded = false;
-        chatFilePickerOpen = false;
         holdOpen = false;
         weatherDetailsOpen = false;
         pageResetTimer.restart();
@@ -2948,11 +2938,6 @@ PanelWindow {
 
             var app = String(n.appName || "");
             var sum = String(n.summary || "");
-            if (/claude|codex|antigravity/i.test(app + " " + sum)) {
-                var events = root.islandAgentEvents.slice();
-                events.unshift({title: sum, body: String(n.body || ""), app: app});
-                root.islandAgentEvents = events.slice(0, 20);
-            }
             var isTransient = (app === "Panacea"
                                || sum === root.tr("Screenshot")
                                || sum.indexOf(root.tr("Screenshot")) >= 0);
@@ -4594,8 +4579,6 @@ PanelWindow {
         function launchpad(): void { root.toggleLaunchpad(); }
         function controls(): void { root.togglePage("main"); }
         function keepAwake(): void { root.toggleKeepAwake(); }
-        function chat(): void { root.page = "chat"; root.expanded = true; root.holdOpen = true; }
-        function chatService(name: string): void { if (["chat", "gemini", "chatgpt", "deepseek"].indexOf(name) < 0) return; root.islandChatService = name; root.page = "chat"; root.expanded = true; root.holdOpen = true; }
         function wifi(): void {
             if (root.expanded && root.page === "wifi") { root.collapse(); return; }
             root.togglePage("wifi");
@@ -4779,8 +4762,8 @@ PanelWindow {
             intersection: Intersection.Combine
         }
     }
-    mask: root.holdOpen && root.expanded && !root.chatFilePickerOpen ? null : capsuleRegion
-    WlrLayershell.keyboardFocus: root.holdOpen && root.expanded && !root.chatFilePickerOpen ? WlrKeyboardFocus.Exclusive
+    mask: root.holdOpen && root.expanded ? null : capsuleRegion
+    WlrLayershell.keyboardFocus: root.holdOpen && root.expanded ? WlrKeyboardFocus.Exclusive
                                               : WlrKeyboardFocus.None
 
     readonly property var activePanel: (root.cfg.pillKeepVisible && root.expanded) ? detachedPanel : capsule
@@ -5033,7 +5016,7 @@ PanelWindow {
         function applyContentH() {
             var it = contentLoader.item;
             if (!it || it.implicitHeight <= 40) return;
-            var target = it.implicitHeight + ((root.page === "main" || root.page === "chat" || root.page === "vpn") && !root.settingsMode ? 75 : 30);
+            var target = it.implicitHeight + ((root.page === "main" || root.page === "vpn") && !root.settingsMode ? 75 : 30);
             if (Math.abs(target - capsule.contentH) < 8) return;
             capsule.contentH = target;
         }
@@ -6534,7 +6517,7 @@ PanelWindow {
             anchors.leftMargin: 16
             z: 65
             spacing: 6
-            visible: root.expanded && !root.settingsMode && (root.page === "main" || root.page === "chat" || root.page === "vpn")
+            visible: root.expanded && !root.settingsMode && (root.page === "main" || root.page === "vpn")
             Repeater {
                 model: [
                     {page:"home", title:root.tr("Home"), icon:0xF02DC},
@@ -6576,7 +6559,7 @@ PanelWindow {
                  : updHover.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
             Behavior on color { ColorAnimation { duration: root.animFast } }
             visible: root.expanded && !root.settingsMode
-                     && (root.page === "main" || root.page === "chat" || root.page === "vpn")
+                     && (root.page === "main" || root.page === "vpn")
 
             Row {
                 id: updRow
@@ -6620,7 +6603,7 @@ PanelWindow {
             width: trayRow.implicitWidth
             visible: root.expanded && !root.settingsMode
                      && root.trayItems && root.trayItems.values.length > 0
-                     && (root.page === "main" || root.page === "chat" || root.page === "vpn")
+                     && (root.page === "main" || root.page === "vpn")
 
             Row {
                 id: trayRow
@@ -6689,7 +6672,7 @@ PanelWindow {
             readonly property string label: root.vpnCity.length ? root.vpnCity : root.vpnCountry
             width: Math.max(34, vpnChipLabel.implicitWidth + (root.vpnBusy ? 20 : 40))
             height: 34; radius: 17
-            visible: root.expanded && !root.settingsMode && (root.page === "main" || root.page === "chat" || root.page === "vpn")
+            visible: root.expanded && !root.settingsMode && (root.page === "main" || root.page === "vpn")
             color: root.page === "vpn" ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
             Behavior on color { ColorAnimation { duration: root.animFast } }
             Text {
@@ -6771,7 +6754,7 @@ PanelWindow {
             height: 34
             spacing: 6
             visible: root.expanded && !root.settingsMode
-                     && (root.page === "main" || root.page === "chat" || root.page === "vpn")
+                     && (root.page === "main" || root.page === "vpn")
 
             component HeaderBtn: Rectangle {
                 property string glyph: ""
@@ -6854,7 +6837,7 @@ PanelWindow {
             z: 10
             parent: (root.cfg.pillKeepVisible && (root.expanded || detachedPanel.opacity > 0.005)) ? detachedPanel : capsule
             anchors.top: parent ? parent.top : undefined
-            anchors.topMargin: (root.page === "main" || root.page === "chat" || root.page === "vpn") && !root.settingsMode ? 55 : 15
+            anchors.topMargin: (root.page === "main" || root.page === "vpn") && !root.settingsMode ? 55 : 15
             anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
             width: (root.settingsMode ? root.settingsW : root.panelW) - 30
             // Constrain the loader to the panel so the page can scroll when what
@@ -6893,7 +6876,6 @@ PanelWindow {
             }
 
             sourceComponent: root.page === "vpn" ? vpnComp
-                           : root.page === "chat" ? chatComp
                            : root.page === "launcher" ? launcherComp
                            : root.page === "settings" ? settingsComp
                            : root.page === "clip"     ? clipComp
@@ -6913,7 +6895,6 @@ PanelWindow {
         }
 
         Component { id: vpnComp; VpnView { sys: root } }
-        Component { id: chatComp; ChatView { sys: root } }
         Component { id: controlsComp; ControlsView { sys: root } }
         Component { id: launcherComp; LauncherView { sys: root } }
         Component { id: settingsComp; SettingsView { sys: root; tab: root.settingsTab } }
@@ -7550,43 +7531,6 @@ Instantiator {
             windowMode: true
             windowId: floatingwin.model.wid
         }
-    }
-}
-
-// File selection uses the same floating file manager as the rest of Panacea.
-LazyLoader {
-    active: root.chatFilePickerOpen
-    FloatingWindow {
-    id: chatPickerWindow
-    title: "Panacea · " + root.tr("Choose a file")
-    color: root.colBg
-    minimumSize.width: 720; minimumSize.height: 500
-    visible: true
-    onVisibleChanged: if (!visible) root.chatFilePickerOpen = false
-    FilesView {
-        id: chatPickerFiles
-        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: pickerFooter.top; margins: 15 }
-        sys: root
-        windowMode: true
-        pickerMode: true
-        onFilePicked: path => { root.chatFilesPicked([path]); root.chatFilePickerOpen = false; }
-    }
-    Row {
-        id: pickerFooter
-        anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 15
-        spacing: 10; height: 34
-        Repeater {
-            model: [{text:root.tr("Cancel"), accept:false},{text:root.tr("Attach"), accept:true}]
-            delegate: Rectangle {
-                required property var modelData
-                width: 112; height: 34; radius: 17
-                color: modelData.accept ? root.colFg : Qt.rgba(1,1,1,0.09)
-                opacity: modelData.accept && chatPickerFiles.selectedCount === 0 ? 0.4 : 1
-                Text { anchors.centerIn: parent; text: modelData.text; color: modelData.accept ? root.colBg : root.colFg }
-                MouseArea { anchors.fill: parent; enabled: !modelData.accept || chatPickerFiles.selectedCount > 0; cursorShape: Qt.PointingHandCursor; onClicked: { if (modelData.accept) root.chatFilesPicked(chatPickerFiles.selectedPaths); root.chatFilePickerOpen = false; } }
-            }
-        }
-    }
     }
 }
 

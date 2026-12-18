@@ -120,7 +120,8 @@
       description = "Bluetooth pairing agent";
       serviceConfig = {
         ExecStart = "${pkgs.bluez-tools}/bin/bt-agent -c NoInputNoOutput";
-        Restart = "always";
+        Restart = "no";
+        RuntimeMaxSec = 120;
       };
     };
 
