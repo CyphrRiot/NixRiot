@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 3.36
+
+> 🔊 Every press counts.
+
+- Rapid volume key presses no longer cancel each other. Volume is now moved in 2.5% steps relative to where it is, and the script runs one press at a time, so holding or tapping the keys lands every step instead of losing most of them.
+
 ## 3.35
 
 > 📀 One album at a time.

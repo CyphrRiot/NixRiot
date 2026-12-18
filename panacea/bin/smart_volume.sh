@@ -5,13 +5,13 @@
 # held, so we measure the pause between calls: if they come back to back, the
 # step grows.
 #
-# wpctl can do relative steps, but if the current value is not a multiple of
-# the step it stays that way: 43 -> 48 -> 53. So we do the arithmetic
-# ourselves: round the current level to a multiple of the step and go from
-# there.
+# The change is relative (2.5%+), so concurrent presses each apply their own
+# step instead of reading, rounding and writing the same value.
 
 SINK="@DEFAULT_AUDIO_SINK@"
-MAX=100
+
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/panacea-vol.lock"
+flock 9
 
 STATE="${XDG_RUNTIME_DIR:-/tmp}/panacea-vol.streak"
 GAP_MS=280          # a longer pause counts as the hold being released
@@ -34,27 +34,14 @@ elif [ "$streak" -lt 10 ]; then STEP=5
 else                            STEP=10
 fi
 
-cur_pct() {
-    # "Volume: 0.45" or "Volume: 0.45 [MUTED]"
-    wpctl get-volume "$SINK" | LC_ALL=C awk '{printf "%.1f", $2 * 100}'
-}
-
-set_pct() {
-    local p
-    p=$(awk -v p="$1" -v m="$MAX" 'BEGIN{ if (p < 0) p = 0; if (p > m) p = m; printf "%.1f", p }')
-    wpctl set-volume "$SINK" "${p}%"
-}
-
 case "$1" in
     up)
-        cur=$(cur_pct)
-        set_pct "$(awk -v c="$cur" -v s="$STEP" 'BEGIN{ printf "%.1f", int(c / s) * s + s }')"
+        wpctl set-volume "$SINK" "${STEP}%+"
         # raising the volume clears mute, otherwise it is unclear why it is quiet
         wpctl set-mute "$SINK" 0
         ;;
     down)
-        cur=$(cur_pct)
-        set_pct "$(awk -v c="$cur" -v s="$STEP" 'BEGIN{ p = (int((c + s - 0.001) / s) - 1) * s; if (p < 0) p = 0; printf "%.1f", p }')"
+        wpctl set-volume "$SINK" "${STEP}%-"
         ;;
     mute)
         wpctl set-mute "$SINK" toggle
