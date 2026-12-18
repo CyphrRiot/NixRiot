@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 3.32
+
+> 🧵 The label finally fits.
+
+- The Pack workspaces row in the island no longer cuts off its description; the text wraps and the row grows to fit.
+
 ## 3.31
 
 > 🧽 Nothing left to chat about.

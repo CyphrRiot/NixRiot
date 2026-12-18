@@ -1719,7 +1719,7 @@ Item {
                 id: packRow
 
                 Layout.fillWidth: true
-                Layout.preferredHeight: 44
+                Layout.preferredHeight: Math.max(44, packCol.implicitHeight + 24)
                 radius: 12
                 color: packMa.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.05)
                 border.color: view.sys.colLine
@@ -1741,6 +1741,7 @@ Item {
                         size: view.sys.iconSize + 2
                     }
                     ColumnLayout {
+                        id: packCol
                         Layout.fillWidth: true
                         spacing: 2
 
@@ -1754,7 +1755,7 @@ Item {
                             Layout.fillWidth: true
                             text: view.sys.tr("Moves every window down to fill the first free workspaces.")
                             color: view.sys.colMuted
-                            elide: Text.ElideRight
+                            wrapMode: Text.Wrap
                             font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 4 }
                         }
                     }
