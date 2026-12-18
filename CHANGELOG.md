@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.3
+
+> 📦 Less to unpack.
+
+- Updates stop downloading the whole repo history. The updater now grabs only the current tree and the release tag it is about to verify, which cuts every update's download from tens of megabytes to a few.
+
 ## 4.2
 
 > 🌄 A fresh sky above the same watcher.

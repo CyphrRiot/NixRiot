@@ -59,7 +59,7 @@ let
         # $repo is the bare owner/name form, which the rest of this script needs
         # for raw.githubusercontent.com. git has no such shorthand, so the clone
         # gets the HTTPS URL built from it.
-        git clone --quiet "https://github.com/$repo" "$tmp"
+        git clone --quiet --depth 1 --no-tags "https://github.com/$repo" "$tmp"
 
         # Keep the working tree the running system was built from. A failed
         # update restores this instead of leaving /etc/nixriot half replaced.
@@ -69,6 +69,10 @@ let
         cp -a /etc/nixriot/. "$previous/"
 
         ver=$(tr -d ' \n' < "$tmp/VERSION")
+        if ! git -C "$tmp" fetch --quiet --depth 1 origin "refs/tags/v$ver:refs/tags/v$ver"; then
+          echo "v$ver is not on GitHub; nothing was installed." >&2
+          exit 1
+        fi
         if [ "''${NIXRIOT_VERIFY:-1}" != 0 ]; then
           if [ ! -s "$previous/allowed_signers" ]; then
             echo "The running tree has no allowed_signers, so v$ver cannot be verified." >&2
