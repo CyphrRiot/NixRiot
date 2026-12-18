@@ -218,12 +218,13 @@
             # order albums by their track tags before handing it a playlist.
             set -l raw (mktemp)
             for d in $dirs
-                for f in $d/*.mp3 $d/*.flac
+                for f in $d/**/*.mp3 $d/**/*.flac
                     test -f $f; or continue
                     set -l n (ffprobe -v error -show_entries format_tags=track \
                                 -of default=nw=1:nk=1 "$f" 2>/dev/null | string split / | head -n1)
                     string match -qr '^\d+$' -- "$n"; or set n 0
-                    printf '%s|%04d|%s\n' "$d" "$n" "$f" >> $raw
+                    set n (string replace -r '^0+(?=\d)' "" -- "$n")
+                    printf '%s|%04d|%s\n' (dirname $f) "$n" "$f" >> $raw
                 end
             end
             set -l m3u (mktemp)

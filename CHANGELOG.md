@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 3.35
+
+> 📀 One album at a time.
+
+- play-music now takes an artist folder, not just a single album. It walks the subfolders, plays each album in full, tracks in order, and albums in folder order. Folders with no track tags still work and sort by name.
+
 ## 3.34
 
 > 🙏 Standing on a shell.
