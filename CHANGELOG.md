@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 4.2
+
+> 🌄 A fresh sky above the same watcher.
+
+- The wallpaper collection is back to fourteen images. Twelve new dark mountain scenes replace the old repeats, and the two favourites from the previous set stay. The whole set is a fifth of the size it was, so updates carry much less wallpaper.
+- If your wallpaper was one of the removed ones, pick a new one from the wallpaper view; your current choice is kept per machine, so it only changes when you choose.
+
 ## 4.1
 
 > 🎯 Dead centre.
