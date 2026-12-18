@@ -2054,6 +2054,7 @@ PanelWindow {
     }
 
     readonly property bool launcherOpen: expanded && page === "launcher"
+    property bool centerLauncherOpen: false
 
     function collapse() {
         if (expanded) {
@@ -2135,14 +2136,12 @@ PanelWindow {
     }
     function openLauncher() {
         if (!cfg.featLauncher) return;
-        pageResetTimer.stop();
-        page = "launcher";
-        expanded = true;
-        holdOpen = true;
+        if (root.expanded) root.collapse();
+        root.centerLauncherOpen = true;
     }
-    function closeLauncher() { collapse(); }
+    function closeLauncher() { if (root.centerLauncherOpen) { root.centerLauncherOpen = false; return; } collapse(); }
     function toggleLauncher() {
-        if (launcherOpen) closeLauncher(); else openLauncher();
+        if (root.centerLauncherOpen) closeLauncher(); else openLauncher();
     }
 
     property int agentsEpoch: 0
@@ -7233,6 +7232,41 @@ LazyLoader {
                 opacity: root.keysWindowOpen ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: root.animMs } }
             }
+        }
+    }
+}
+
+PanelWindow {
+    visible: root.centerLauncherOpen
+    anchors { top: true; bottom: true; left: true; right: true }
+    screen: root.screen
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "panacea-launcher"
+    WlrLayershell.keyboardFocus: root.centerLauncherOpen ? WlrKeyboardFocus.Exclusive
+                                                         : WlrKeyboardFocus.None
+
+    MouseArea {
+        anchors.fill: parent
+        onClicked: root.centerLauncherOpen = false
+    }
+
+    Rectangle {
+        anchors.centerIn: parent
+        width: Math.min(780, parent.width - 80)
+        height: Math.min(600, parent.height - 120)
+        radius: 22
+        color: root.colBg
+        border.width: 1
+        border.color: root.colPillBorder
+
+        MouseArea { anchors.fill: parent }
+
+        LauncherView {
+            anchors.fill: parent
+            anchors.margins: 12
+            sys: root
         }
     }
 }

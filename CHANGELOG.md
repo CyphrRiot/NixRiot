@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 4.1
+
+> 🎯 Dead centre.
+
+- Super+D opens a launcher card in the middle of the screen now, like OpenRiot had, instead of folding out of the pill. Bigger type, eight rows, Esc or a click outside closes it. The launchpad is also loaded on first open instead of at startup, which saves memory until you use it.
+- The flamingos 🦩 approve of the new centre-stage perch.
+
 ## 4.0
 
 > 🪶 Lighter while it sits.

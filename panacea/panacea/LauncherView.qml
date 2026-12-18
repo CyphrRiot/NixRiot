@@ -15,7 +15,7 @@ FocusScope {
 
     property string query: ""
     property int index: 0
-    readonly property int maxRows: 6
+    readonly property int maxRows: 8
 
     property var recent: []
     readonly property string recentFile:
@@ -270,7 +270,7 @@ FocusScope {
                     placeholderText: view.sys.tr("Search apps…")
                     color: view.sys.colFg
                     placeholderTextColor: view.sys.colMuted
-                    font { family: view.sys.fontFam; pixelSize: 13 }
+                    font { family: view.sys.fontFam; pixelSize: 16 }
                     background: null
                     onTextChanged: view.query = text
 
@@ -318,7 +318,7 @@ FocusScope {
                     text: view.mathResult
                     color: view.sys.colFg
                     elide: Text.ElideRight
-                    font { family: view.sys.fontFam; pixelSize: view.sys.fontSize + 3; bold: true }
+                    font { family: view.sys.fontFam; pixelSize: view.sys.fontSize + 5; bold: true }
                 }
                 Text {
                     text: "Enter"
@@ -339,7 +339,7 @@ FocusScope {
             Layout.fillWidth: true
             visible: view.mathResult.length === 0
             Layout.preferredHeight: view.mathResult.length > 0 ? 0
-                                  : Math.min(view.results.length, view.maxRows) * 46
+                                  : Math.min(view.results.length, view.maxRows) * 56
             clip: true
             model: view.results
             currentIndex: view.index
@@ -359,7 +359,7 @@ FocusScope {
                 required property int index
 
                 width: list.width
-                height: 44
+                height: 54
                 radius: 12
                 color: index === view.index ? Qt.rgba(1, 1, 1, 0.11)
                      : (rowMa.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
@@ -397,14 +397,14 @@ FocusScope {
                                 glyph: row.modelData.glyph || ""
                                 color: view.sys.colFg
                                 fontFam: view.sys.fontFam
-                                size: 15
+                                size: 18
                             }
                             Text {
                                 anchors.centerIn: parent
                                 visible: String(row.modelData.glyph || "").length === 0
                                 text: String(row.modelData.name || "?").charAt(0).toUpperCase()
                                 color: view.sys.colFg
-                                font { family: view.sys.fontFam; pixelSize: 12; bold: true }
+                                font { family: view.sys.fontFam; pixelSize: 14; bold: true }
                             }
                         }
                     }
@@ -419,7 +419,7 @@ FocusScope {
                             elide: Text.ElideRight
                             font {
                                 family: view.sys.fontFam
-                                pixelSize: 13
+                                pixelSize: 16
                                 bold: row.index === view.index
                             }
                         }
@@ -429,7 +429,7 @@ FocusScope {
                             text: row.modelData.genericName || ""
                             color: view.sys.colMuted
                             elide: Text.ElideRight
-                            font { family: view.sys.fontFam; pixelSize: 10 }
+                            font { family: view.sys.fontFam; pixelSize: 12 }
                         }
                     }
 
@@ -437,7 +437,7 @@ FocusScope {
                         visible: row.index === view.index
                         text: "󰌑"
                         color: view.sys.colMuted
-                        font { family: view.sys.fontFam; pixelSize: 12 }
+                        font { family: view.sys.fontFam; pixelSize: 14 }
                     }
                 }
 
