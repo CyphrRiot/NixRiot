@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 4.6
+
+> 🖼️ Three more horizons.
+
+- Three new dark mountain wallpapers join the set as 15, 16 and 17. Seventeen images now, still under four megabytes.
+- Super+D starts with an empty search box again, instead of remembering what was typed the last time the centred launcher was opened.
+
 ## 4.5
 
 > ⌨️ Every key is back on the cheat sheet.

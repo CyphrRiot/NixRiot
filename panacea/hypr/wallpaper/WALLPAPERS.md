@@ -1,8 +1,8 @@
 # NixRiot Wallpapers
 
-The set is 14 WebP images, `01.webp` through `14.webp`. `01` through `12` are
-the current dark mountain set; `13` and `14` are the two survivors from the
-previous collection.
+The set is 17 WebP images, `01.webp` through `17.webp`. `01` through `12` and
+`15` through `17` are the dark mountain set; `13` and `14` are the two survivors
+from the previous collection.
 
 This set replaced the earlier OpenRiot background collection, which was
 BSD-3-Clause and borrowed. That collection is no longer shipped.
@@ -23,6 +23,9 @@ BSD-3-Clause and borrowed. That collection is no longer shipped.
 | `12.webp` | User-provided (`~/Downloads/grok-image-fb21c245-d518-4718-b93a-bdc66a027a83.jpg`) | NixRiot project, license to confirm |
 | `13.webp` | Previous set's `04.webp` (user-provided, `~/Downloads/33.jpg`) | NixRiot project, license to confirm |
 | `14.webp` | Previous set's `32.webp` (user-provided, `~/Downloads/27.jpg`, dark) | NixRiot project, license to confirm |
+| `15.webp` | User-provided (`~/Downloads/grok-image-879c4857-4566-4e8b-affc-4396529c9fdf.jpg`) | NixRiot project, license to confirm |
+| `16.webp` | User-provided (`~/Downloads/grok-image-36131155-46d6-45f0-924f-d5593483ca6a.jpg`) | NixRiot project, license to confirm |
+| `17.webp` | User-provided (`~/Downloads/grok-image-234b45e1-1306-4b53-8053-8104563eadfd.jpg`) | NixRiot project, license to confirm |
 
 The default is `02.webp`, referenced by `hypr/wallpaper.conf` and
 `hypr/hyprpaper.conf`.

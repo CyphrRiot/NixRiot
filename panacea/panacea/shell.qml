@@ -2138,6 +2138,7 @@ PanelWindow {
         if (!cfg.featLauncher) return;
         if (root.expanded) root.collapse();
         root.centerLauncherOpen = true;
+        centerLauncher.reset();
     }
     function closeLauncher() { if (root.centerLauncherOpen) { root.centerLauncherOpen = false; return; } collapse(); }
     function toggleLauncher() {
@@ -7266,6 +7267,7 @@ PanelWindow {
         MouseArea { anchors.fill: parent }
 
         LauncherView {
+            id: centerLauncher
             anchors.fill: parent
             anchors.margins: 12
             sys: root

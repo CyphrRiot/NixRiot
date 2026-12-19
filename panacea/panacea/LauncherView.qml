@@ -17,6 +17,8 @@ FocusScope {
     property int index: 0
     readonly property int maxRows: 8
 
+    function reset() { view.query = ""; view.index = 0; input.text = ""; }
+
     property var recent: []
     readonly property string recentFile:
         (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache"))
