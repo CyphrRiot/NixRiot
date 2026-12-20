@@ -54,15 +54,20 @@
       MimeType=text/plain;text/markdown;text/x-markdown;text/rtf;application/json;
     '';
 
-  };
-
-  # Home-manager writes xdg.dataFile entries but never removes the ones it stops
-  # managing, so the old Media Player entry outlives the switch that replaced it
-  # with Celluloid, and the launcher keeps offering mpv.
-  home.activation.removeStaleMpvEntry =
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run rm -f "$HOME/.local/share/applications/mpv.desktop"
+    "applications/mpv.desktop".text = ''
+      [Desktop Entry]
+      Type=Application
+      Name=Media Player
+      TryExec=mpv
+      Exec=mpv --player-operation-mode=pseudo-gui -- %U
+      Icon=mpv
+      Terminal=false
+      Categories=AudioVideo;Audio;Video;Player;TV;
+      MimeType=video/mp4;video/webm;video/x-matroska;video/quicktime;audio/mpeg;audio/flac;audio/ogg;audio/wav;audio/mp4;audio/x-m4a;
+      StartupWMClass=mpv
     '';
+
+  };
 
   programs.mpv = {
     enable = true;

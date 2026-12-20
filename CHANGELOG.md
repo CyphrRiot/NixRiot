@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 4.7
+
+> 🦩 The search box waddled home to the top.
+
+- Super+D puts the launcher back where the pill lives: the pill steps aside while you search, the card takes its place at the top of the screen, and the pill returns the moment you pick an app or press Esc.
+- Every search starts fresh. Type sig, close it, open it again, and the box is empty instead of holding onto last time's clue. The flamingos call that closure.
+- App rows are all cut from the same cloth now. The bit under the name is gone, so no more wondering why Transmission gets a subtitle and the terminal gets none.
+- mpv stops calling itself "mpv Media Player" in the launcher and the Open With list. It is plain Media Player now, which is what the rest of the desktop calls it.
+
 ## 4.6
 
 > 🖼️ Three more horizons.

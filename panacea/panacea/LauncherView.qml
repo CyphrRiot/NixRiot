@@ -425,14 +425,6 @@ FocusScope {
                                 bold: row.index === view.index
                             }
                         }
-                        Text {
-                            Layout.fillWidth: true
-                            visible: text.length > 0
-                            text: row.modelData.genericName || ""
-                            color: view.sys.colMuted
-                            elide: Text.ElideRight
-                            font { family: view.sys.fontFam; pixelSize: 12 }
-                        }
                     }
 
                     Text {

@@ -4702,7 +4702,7 @@ PanelWindow {
                    ? 0 : pillH + gap
     WlrLayershell.layer: WlrLayer.Overlay
 
-    visible: !root.fullscreenActive || root.expanded || root.osdActive
+    visible: (!root.fullscreenActive || root.expanded || root.osdActive) && !root.centerLauncherOpen
 
     Process {
         id: pCloseWin
@@ -7256,7 +7256,9 @@ PanelWindow {
     }
 
     Rectangle {
-        anchors.centerIn: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: root.cfg.islandGap
         width: Math.min(780, parent.width - 80)
         height: Math.min(600, parent.height - 120)
         radius: 22
