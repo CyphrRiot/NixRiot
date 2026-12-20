@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.8
+
+> 🎞️ A little polish on the moving pictures.
+
+- Media Player now uses uosc, a one-megabyte Lua script that gives mpv a modern hover bar with a real timeline, and a right-click menu for playlist, chapters, audio and subtitles. No new runtime, no Deno, no yt-dlp, and the grim reaper of 2 GB closures stays retired. Hover the bottom of a playing video and see for yourself.
+
 ## 4.7
 
 > 🦩 The search box waddled home to the top.

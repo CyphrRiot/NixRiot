@@ -73,6 +73,9 @@
     enable = true;
     # yt-dlp pulls Deno (139 MiB) to run YouTube's JavaScript. Nothing here
     # plays URLs, so the support is off rather than shipped to every machine.
-    package = pkgs.mpv.override { youtubeSupport = false; };
+    package = pkgs.mpv.override {
+      youtubeSupport = false;
+      scripts = [ pkgs.mpvScripts.uosc ];
+    };
   };
 }
