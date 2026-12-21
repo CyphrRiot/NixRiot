@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 4.11
+
+> 📺 The TV came back, and so did the pill.
+
+- If every display disappears and comes back, the shell now finds the new screen again instead of staying invisible on Qt's placeholder output until someone restarts it. The mini PC behind a TV no longer loses its pill when the TV is switched off and on.
+- Touchpad taps are off by default. A bug in libinput 1.33.0 could abort the whole compositor when palm detection and a tap overlapped on a ThinkPad T14, and the tap state machine is the thing that crashes. Click the buttons, or wait for a fixed libinput. The flamingos 🦩 recommend two-finger scroll and a firm press.
+
 ## 4.10
 
 > 📝 Words, finally polite.

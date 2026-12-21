@@ -1821,8 +1821,16 @@ PanelWindow {
                 || n === "closewindow" || n === "openwindow" || n === "workspace"
                 || n === "focusedmon")
                 fsProbe.restart();
+            if (n === "monitoradded" || n === "monitoraddedv2"
+                || n === "monitorremoved" || n === "monitorremovedv2")
+                screenEpochTimer.restart();
             if (n === "configreloaded") monReplayTimer.restart();
         }
+    }
+    Timer {
+        id: screenEpochTimer
+        interval: 200
+        onTriggered: root.screenEpoch++
     }
     Timer {
         id: monReplayTimer
@@ -4672,7 +4680,8 @@ PanelWindow {
         function close(): void { root.collapse(); }
     }
 
-    screen: root.pickScreen
+    property int screenEpoch: 0
+    screen: { root.screenEpoch; return root.pickScreen; }
 
     readonly property var pickScreen: {
         var want = root.cfg.pillScreen;

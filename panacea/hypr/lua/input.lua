@@ -18,7 +18,7 @@ hl.config({
             natural_scroll = true,
             scroll_factor = 1.0,
             disable_while_typing = true,
-            tap_to_click = true,
+            tap_to_click = false,
             -- drag_lock left the button "held" after the finger was lifted: the
             -- selection kept going by itself until you tapped again
             drag_lock = false,
