@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.12
+
+> ⌨️ No mouse, no problem.
+
+- Super+U followed by Enter or Space now checks for an update, and if there is one, the same Enter takes the Update button. The Update page picks the right button to focus and moves to Update by itself when a check finds something. Mouse optional, coffee still required.
+
 ## 4.11
 
 > 📺 The TV came back, and so did the pill.

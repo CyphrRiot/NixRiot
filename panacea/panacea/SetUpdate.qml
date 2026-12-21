@@ -32,6 +32,16 @@ ColumnLayout {
 
     Process { id: pOpen; property string url: ""; command: ["xdg-open", pOpen.url] }
 
+    function focusDefault() {
+        if (page.sys.updateAvailable) updBtn.forceActiveFocus();
+        else checkBtn.forceActiveFocus();
+    }
+    Component.onCompleted: focusDefault()
+    Connections {
+        target: page.sys
+        function onUpdateAvailableChanged() { page.focusDefault(); }
+    }
+
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 64
@@ -130,10 +140,17 @@ ColumnLayout {
             }
 
             Rectangle {
+                id: checkBtn
                 Layout.preferredWidth: Math.max(104, checkRow.implicitWidth + 24)
                 Layout.preferredHeight: 32
                 radius: 10
                 visible: !page.sys.updBusy
+                activeFocusOnTab: true
+                border.width: activeFocus ? 2 : 0
+                border.color: page.sys.colOn
+                Keys.onSpacePressed: if (!page.sys.updChecking) page.sys.checkUpdate()
+                Keys.onReturnPressed: if (!page.sys.updChecking) page.sys.checkUpdate()
+                Keys.onEnterPressed: if (!page.sys.updChecking) page.sys.checkUpdate()
                 color: checkMa.containsMouse
                        ? Qt.rgba(page.sys.colFg.r, page.sys.colFg.g, page.sys.colFg.b, 0.14)
                        : Qt.rgba(page.sys.colFg.r, page.sys.colFg.g, page.sys.colFg.b, 0.06)
@@ -182,15 +199,20 @@ ColumnLayout {
             }
 
             Rectangle {
+                id: updBtn
                 Layout.preferredWidth: Math.max(120, updRow.implicitWidth + 24)
                 Layout.preferredHeight: 32
                 radius: 10
                 visible: page.sys.updateAvailable || page.sys.updBusy
                 opacity: page.sys.updBusy ? 0.6 : 1
+                activeFocusOnTab: true
+                Keys.onSpacePressed: if (!page.sys.updBusy) page.sys.applyUpdate()
+                Keys.onReturnPressed: if (!page.sys.updBusy) page.sys.applyUpdate()
+                Keys.onEnterPressed: if (!page.sys.updBusy) page.sys.applyUpdate()
                 color: updMa.containsMouse && !page.sys.updBusy
                        ? Qt.rgba(page.sys.colOn.r, page.sys.colOn.g, page.sys.colOn.b, 0.34)
                        : Qt.rgba(page.sys.colOn.r, page.sys.colOn.g, page.sys.colOn.b, 0.22)
-                border.width: 1
+                border.width: activeFocus ? 2 : 1
                 border.color: page.sys.colOn
                 Behavior on color { ColorAnimation { duration: page.sys.animFade } }
 
