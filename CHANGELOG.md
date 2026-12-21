@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.10
+
+> 📝 Words, finally polite.
+
+- Every Settings page has a plain-English subtitle now. "Version, and installing a newer one" became "Check for a newer release and install it", and a dozen others lost their riddles. The shells are no longer cryptic.
+
 ## 4.9
 
 > 🎛️ A calm little dashboard.
