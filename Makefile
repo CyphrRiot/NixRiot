@@ -363,9 +363,9 @@ do-release:
 	    echo; \
 	    git --no-pager diff --cached --stat; \
 	    echo; \
-	    read -r -p "Commit everything as '$$msg'? [y/N] " commit_answer; \
+	    read -r -p "Commit everything as '$$msg'? [Y/n] " commit_answer; \
 	    case "$$commit_answer" in \
-	      y|Y) ;; \
+	      ""|y|Y) ;; \
 	      *) \
 	        git reset -q; \
 	        cp "$$tmp/$(VERSION_FILE)" $(VERSION_FILE); \

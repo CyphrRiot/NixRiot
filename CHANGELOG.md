@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.9
+
+> 🎛️ A calm little dashboard.
+
+- The pill shows CPU and memory as two tidy glyphs with percentages: a processor and a memory chip, full-size, each in its own fixed lane. No temperatures, no GPU clutter, and no jitter when the numbers grow a digit. The flamingos are zen about it.
+
 ## 4.8
 
 > 🎞️ A little polish on the moving pictures.

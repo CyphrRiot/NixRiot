@@ -6105,8 +6105,9 @@ PanelWindow {
 
                 Text {
                     visible: root.cfg.systemLoadOnIsland && (root.loadCpu >= 0 || root.loadGpu >= 0)
-                    text: (root.loadCpu >= 0 ? "CPU " + root.loadCpu + "%" + (root.loadTempCpu >= 0 ? " " + root.loadTempCpu + "°" : "") : "")
-                        + (root.loadGpu >= 0 ? "  GPU " + root.loadGpu + "%" + (root.loadTempGpu >= 0 ? " " + root.loadTempGpu + "°" : "") : "")
+                    text: (root.loadCpu >= 0 ? "\u{F0EE0} " + root.loadCpu + "%" : "")
+                        + (root.loadMem >= 0 ? "  \u{F035B} " + root.loadMem + "%" : "")
+                        + (root.loadGpu >= 0 ? "  GPU " + root.loadGpu + "%" : "")
                     color: root.colFg
                     font { family: root.fontFam; pixelSize: root.fontSize - 5 }
                 }
@@ -6428,12 +6429,39 @@ PanelWindow {
                 }
                 Text {
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 92
+                    Layout.preferredWidth: 16
                     horizontalAlignment: Text.AlignHCenter
+                    visible: root.cfg.systemLoadOnIsland && root.loadCpu >= 0
+                    text: "\u{F0EE0}"
+                    color: root.colFg
+                    font { family: root.fontFam; pixelSize: root.fontSize }
+                }
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 40
+                    horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
-                    visible: root.cfg.systemLoadOnIsland && (root.loadCpu >= 0 || root.loadGpu >= 0)
-                    text: (root.loadCpu >= 0 ? "C" + root.loadCpu + "%" + (root.loadTempCpu >= 0 ? "/" + root.loadTempCpu + "°" : "") : "")
-                          + (root.loadGpu >= 0 ? " G" + root.loadGpu + "%" + (root.loadTempGpu >= 0 ? "/" + root.loadTempGpu + "°" : "") : "")
+                    visible: root.cfg.systemLoadOnIsland && root.loadCpu >= 0
+                    text: root.loadCpu + "%"
+                    color: root.colFg
+                    font { family: root.fontFam; pixelSize: root.fontSize - 5 }
+                }
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 16
+                    horizontalAlignment: Text.AlignHCenter
+                    visible: root.cfg.systemLoadOnIsland && root.loadMem >= 0
+                    text: "\u{F035B}"
+                    color: root.colFg
+                    font { family: root.fontFam; pixelSize: root.fontSize }
+                }
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 40
+                    horizontalAlignment: Text.AlignLeft
+                    elide: Text.ElideRight
+                    visible: root.cfg.systemLoadOnIsland && root.loadMem >= 0
+                    text: root.loadMem + "%"
                     color: root.colFg
                     font { family: root.fontFam; pixelSize: root.fontSize - 5 }
                 }
