@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 4.20
+
+> 🪟 Less clutter, more focus, same flamingos.
+
+- The music widget lost its giant transport buttons and the bright-as-a-headlight Play button. Prev, Play and Next are gone from the card; the widget already tells you what is playing, and the card is 44 pixels shorter because of it.
+- Desktop widgets now stack in a sensible order: date and time, weather, alarms, pomodoro, music, then the scratchpad. Everything else keeps its spot.
+- Hovering or clicking widgets no longer steals keyboard focus from the floating window you are working in. The widget layer asks for no keyboard focus until you start typing in the scratchpad.
+- The LUKS installer is back to cryptsetup's full calibrated argon2id memory cost (1 GiB) instead of the pinned 256 MiB that weaker installs got. New installs are memory-hard again; the header backup stays.
+
 ## 4.19
 
 > 🐚 New shell, same desktop, finally loaded.

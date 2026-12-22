@@ -19,7 +19,7 @@ Rectangle {
     readonly property int  platter: 82
     readonly property int  recordSize: Math.round(platter * (isAlbum ? 0.95 : 0.5))
     implicitWidth: 300
-    implicitHeight: 180
+    implicitHeight: 136
     radius: 22
     readonly property color fill: card.sys ? card.sys.colBg : "#000000"
     color: card.fill
@@ -70,34 +70,6 @@ Rectangle {
         var n = Math.max(0, Math.floor(sec || 0));
         return Math.floor(n / 60) + ":" + (n % 60 < 10 ? "0" : "") + (n % 60);
     }
-    component Action: Rectangle {
-        id: button
-        property string glyph: ""
-        property bool available: false
-        property bool primary: false
-        signal triggered()
-        implicitWidth: primary ? 94 : 80
-        implicitHeight: 30
-        radius: 10
-        color: primary ? (hit.containsMouse ? "#eeeeef" : "#d8d8da")
-                       : (hit.containsMouse ? "#3b3b3e" : "#262629")
-        opacity: available ? 1 : 0.35
-        Text {
-            anchors.centerIn: parent
-            text: button.glyph
-            color: button.primary ? "#19191b" : "#f0f0f0"
-            font { family: card.sys ? card.sys.fontFam : "sans-serif"; pixelSize: 15 }
-        }
-        MouseArea {
-            id: hit
-            anchors.fill: parent
-            hoverEnabled: true
-            enabled: button.available
-            cursorShape: Qt.PointingHandCursor
-            onClicked: button.triggered()
-        }
-    }
-
     Item {
         id: record
         x: 14; y: 39; width: card.platter; height: card.platter
@@ -164,6 +136,12 @@ Rectangle {
                 }
             }
         }
+        MouseArea {
+            anchors.fill: parent
+            enabled: card.player && card.player.canTogglePlaying
+            cursorShape: Qt.PointingHandCursor
+            onClicked: card.player.togglePlaying()
+        }
     }
 
     Rectangle { x: 16; y: 17; width: 5; height: 5; radius: 3; color: card.playing ? "#e84343" : "#77777b" }
@@ -206,12 +184,5 @@ Rectangle {
         anchors.right: parent.right; anchors.rightMargin: 16; y: 101
         text: card.time(card.duration); color: "#99999e"
         font { family: card.sys ? card.sys.fontFam : "sans-serif"; pixelSize: 9 }
-    }
-    RowLayout {
-        x: 14; y: 137; width: card.width - 28; height: 30
-        spacing: 6
-        Action { Layout.fillWidth: true; glyph: "󰒮"; available: card.player && card.player.canGoPrevious; onTriggered: card.player.previous() }
-        Action { Layout.fillWidth: true; primary: true; glyph: card.playing ? "󰏤" : "󰐊"; available: card.player && card.player.canTogglePlaying; onTriggered: card.player.togglePlaying() }
-        Action { Layout.fillWidth: true; glyph: "󰒭"; available: card.player && card.player.canGoNext; onTriggered: card.player.next() }
     }
 }

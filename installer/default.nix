@@ -255,7 +255,7 @@ pkgs.writeScriptBin "nixriot-install" ''
   echo "Encrypting $root (LUKS2) ..."
   cryptsetup luksFormat --type luks2 --label nixriot \
     --cipher aes-xts-plain64 --key-size 512 --hash sha256 \
-    --pbkdf argon2id --pbkdf-memory 262144 --pbkdf-parallel 4 \
+    --pbkdf argon2id \
     "''${luks_opts[@]}" "$root"
 
   echo "Backing up the LUKS header to /root/nixriot-luks-header.img ..."

@@ -696,6 +696,13 @@ Item {
             }
         }
 
+        AlarmWidget {
+            Layout.preferredWidth: view.fullW
+            Layout.preferredHeight: implicitHeight
+            visible: view.sys && view.sys.cfg && view.sys.cfg.featWidgets
+            sys: view.sys
+        }
+
         Card {
             id: progressCard
             visible: !view.sys || !view.sys.cfg || view.sys.cfg.featPomodoro !== false
@@ -802,13 +809,6 @@ Item {
             Layout.preferredWidth: view.fullW
             Layout.preferredHeight: implicitHeight
             visible: view.sys && view.sys.cfg && view.sys.cfg.widgetMusic !== false
-            sys: view.sys
-        }
-
-        AlarmWidget {
-            Layout.preferredWidth: view.fullW
-            Layout.preferredHeight: implicitHeight
-            visible: view.sys && view.sys.cfg && view.sys.cfg.featWidgets
             sys: view.sys
         }
 

@@ -11,7 +11,7 @@
     ] ++ lib.optionals config.nixriot.media.transmission [
       pkgs.transmission_4-gtk
     ] ++ [ (import ../pkgs/mpv-music.nix {
-      pkgs = inputs.nixpkgs-music.legacyPackages.${pkgs.system};
+      pkgs = inputs.nixpkgs-music.legacyPackages.${pkgs.stdenv.hostPlatform.system};
     }) ];
 
     systemd.tmpfiles.rules = [

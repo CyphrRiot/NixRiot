@@ -7714,7 +7714,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Bottom
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    WlrLayershell.keyboardFocus: widgets.scratchpadActive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     mask: Region { item: widgets }
 
     WidgetsView {
