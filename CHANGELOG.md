@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.21
+
+> 🔑 Your disk, your passphrase.
+
+- The installer no longer refuses a short LUKS passphrase. It still says plainly when a passphrase is shorter than 12 characters or not several words, but the warning does not stop the install; empty and mismatched entries are still rejected. The operator sets the threshold, and the flamingos have updated their password manager.
+
 ## 4.20
 
 > 🪟 Less clutter, more focus, same flamingos.

@@ -237,9 +237,8 @@ pkgs.writeScriptBin "nixriot-install" ''
       fi
       note=$(passphrase_note "$l1")
       if [ -n "$note" ]; then
-        echo "That passphrase is $note, and it is the only thing protecting the" >&2
-        echo "disk. Use a phrase of several words, at least 20 characters." >&2
-        continue
+        echo "WARNING: that passphrase is $note, and it is the only thing" >&2
+        echo "protecting the disk." >&2
       fi
       luks_pass="$l1"
       break
