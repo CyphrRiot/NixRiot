@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.15
+
+> 🌗 It was dark all along, you just needed a fresh pair of eyes.
+
+- Updates now restart the GTK portal if it is running, so file dialogs and other GTK popups stop showing yesterday's theme until the next reboot. The flamingos noticed immediately and have been admiring their dark reflections ever since.
+
 ## 4.14
 
 > ⏰ Rise and shine, without the ice pick.

@@ -48,4 +48,13 @@
       style-variant = "dark";
     };
   };
+
+  home.activation.restartXdgPortal = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    uid=$(id -u)
+    if [ -S "/run/user/$uid/systemd/private" ]; then
+      run env XDG_RUNTIME_DIR="/run/user/$uid" \
+          DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+          systemctl --user try-restart xdg-desktop-portal-gtk.service || true
+    fi
+  '';
 }
