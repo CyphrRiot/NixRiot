@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 4.18
+## 4.19
 
 > 🐚 New shell, same desktop, finally loaded.
 
