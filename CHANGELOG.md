@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.14
+
+> ⏰ Rise and shine, without the ice pick.
+
+- The alarm has a proper alarm clock ring now instead of a six-second high-pitched screech with a twenty-second silence in between. It is a real alarm bell that loops steadily until you get up and dismiss it. The flamingos hit snooze four times and are not sorry.
+
 ## 4.13
 
 > ⏰ Alarms have their own drawer now.

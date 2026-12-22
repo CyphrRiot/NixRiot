@@ -1378,7 +1378,7 @@ PanelWindow {
 
     Timer {
         id: alarmRepeat
-        interval: 20000
+        interval: 4600
         repeat: true
         running: root.alarmOpen
         onTriggered: { alarmSound.running = false; alarmSound.running = true; }
@@ -1387,7 +1387,7 @@ PanelWindow {
     Process {
         id: alarmSound
         command: ["pw-play",
-                  "/run/current-system/sw/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"]
+                  Quickshell.env("HOME") + "/.config/panacea/sounds/alarm.wav"]
     }
 
     readonly property bool whatsNewOpen: whatsNew.length > 0
