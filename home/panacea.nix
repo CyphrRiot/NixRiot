@@ -163,4 +163,13 @@ in
       run "$HOME/.config/hypr/scripts/palette.sh" >"$HOME/.cache/panacea/palette.log" 2>&1 || true
     fi
   '';
+
+  home.activation.restartPanaceaShell = lib.hm.dag.entryAfter [ "panaceaConfig" ] ''
+    uid=$(id -u)
+    if [ -S "/run/user/$uid/systemd/private" ]; then
+      run env XDG_RUNTIME_DIR="/run/user/$uid" \
+          DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+          "$HOME/.config/panacea/scripts/restart.sh" || true
+    fi
+  '';
 }

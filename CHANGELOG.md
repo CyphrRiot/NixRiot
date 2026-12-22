@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.18
+
+> 🐚 New shell, same desktop, finally loaded.
+
+- Updates now restart the desktop shell themselves instead of leaving the old one running until the next reboot. A pill update or nixriot-update apply picks up new shell code straight away, no logout and no TV unplugging required. The flamingos were wondering why the new curtains were still in the box.
+
 ## 4.17
 
 > 🐧 Seven is the new six, or six is the safe seven. Pick your fighter.
