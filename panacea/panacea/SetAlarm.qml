@@ -9,7 +9,7 @@ Item {
 
     property var sys
 
-    signal confirmed(string title, double at, bool daily)
+    signal confirmed(string title, double at, string repeat)
     signal cancelled()
 
     Keys.onReturnPressed: view.submit()
@@ -26,7 +26,7 @@ Item {
     }
     property int minute: Math.floor(view.initial.getMinutes() / 5) * 5
     property bool pm: view.initial.getHours() >= 12
-    property bool daily: false
+    property string repeat: "none"
     property string title: ""
 
     property bool cardIn: false
@@ -48,7 +48,7 @@ Item {
     function future() { return view.timestamp() > Date.now() + 5000; }
 
     function submit() {
-        if (view.future()) view.confirmed(view.title, view.timestamp(), view.daily);
+        if (view.future()) view.confirmed(view.title, view.timestamp(), view.repeat);
     }
 
     function dayLabel(offset) {
@@ -180,11 +180,11 @@ Item {
 
                 RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 14
-                        anchors.rightMargin: 14
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 10
                         anchors.topMargin: 8
                         anchors.bottomMargin: 8
-                        spacing: 10
+                        spacing: 6
 
                     AlarmSpin {
                         sys: view.sys
@@ -267,37 +267,53 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: 6
 
-                Rectangle {
-                    id: dailyBtn
+                Repeater {
+                    model: [
+                        { id: "none", label: view.sys.tr("Once") },
+                        { id: "daily", label: view.sys.tr("Daily") },
+                        { id: "weekly", label: view.sys.tr("Weekly") },
+                        { id: "monthly", label: view.sys.tr("Monthly") }
+                    ]
 
-                    Layout.preferredWidth: 132
-                    Layout.preferredHeight: 36
-                    radius: 10
-                    color: view.daily
-                           ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.22)
-                           : Qt.rgba(1, 1, 1, 0.05)
-                    border.width: 1
-                    border.color: view.daily ? view.sys.colOn : view.sys.colLine
-                    activeFocusOnTab: true
-                    Keys.onReturnPressed: view.daily = !view.daily
-                    Keys.onEnterPressed: view.daily = !view.daily
-                    Keys.onSpacePressed: view.daily = !view.daily
+                    Rectangle {
+                        required property var modelData
+                        readonly property bool selected: view.repeat === modelData.id
 
-                    Text {
-                        anchors.centerIn: parent
-                        text: view.sys.tr("Repeat daily")
-                        color: view.daily ? view.sys.colFg : view.sys.colMuted
-                        font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 3 }
-                    }
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 36
+                        radius: 10
+                        color: selected
+                               ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.22)
+                               : Qt.rgba(1, 1, 1, 0.05)
+                        border.width: 1
+                        border.color: selected ? view.sys.colOn : view.sys.colLine
+                        activeFocusOnTab: true
+                        Keys.onReturnPressed: view.repeat = modelData.id
+                        Keys.onEnterPressed: view.repeat = modelData.id
+                        Keys.onSpacePressed: view.repeat = modelData.id
 
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: view.daily = !view.daily
+                        Text {
+                            id: repLabel
+                            anchors.centerIn: parent
+                            text: modelData.label
+                            color: selected ? view.sys.colFg : view.sys.colMuted
+                            font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 3 }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: view.repeat = modelData.id
+                        }
                     }
                 }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
 
                 Item { Layout.fillWidth: true }
 

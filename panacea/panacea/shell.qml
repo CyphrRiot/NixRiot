@@ -1322,7 +1322,7 @@ PanelWindow {
         root.saveAlarms(out);
     }
 
-    // A daily alarm survives confirmation and moves to its next occurrence.
+    // A repeating alarm survives confirmation and moves to its next occurrence.
     // setDate keeps the wall-clock time through a daylight saving change, and
     // the loop skips occurrences missed while the machine was off.
     function alarmConfirm() {
@@ -1332,15 +1332,34 @@ PanelWindow {
         for (var i = 0; i < list.length; i++)
             if (String(list[i].id) === String(id)) entry = list[i];
 
-        if (entry && entry.repeat === "daily") {
-            var d = new Date(Number(entry.at) || Date.now());
-            do { d.setDate(d.getDate() + 1); } while (d.getTime() <= Date.now());
+        var rep = entry ? String(entry.repeat || "none") : "none";
+        if (entry && (rep === "daily" || rep === "weekly" || rep === "monthly")) {
+            var base = new Date(Number(entry.at) || Date.now());
+            var dom = Number(entry.monthDay) || base.getDate();
+            var d = new Date(base.getTime());
+            do {
+                if (rep === "daily") {
+                    d.setDate(d.getDate() + 1);
+                } else if (rep === "weekly") {
+                    d.setDate(d.getDate() + 7);
+                } else {
+                    d.setDate(1);
+                    d.setMonth(d.getMonth() + 1);
+                    var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+                    d.setDate(Math.min(dom, last));
+                }
+            } while (d.getTime() <= Date.now());
             var out = [];
-            for (var j = 0; j < list.length; j++)
-                out.push(String(list[j].id) === String(id)
-                         ? { id: list[j].id, title: list[j].title, at: d.getTime(),
-                             repeat: "daily", created: list[j].created }
-                         : list[j]);
+            for (var j = 0; j < list.length; j++) {
+                if (String(list[j].id) === String(id)) {
+                    var ne = { id: list[j].id, title: list[j].title, at: d.getTime(),
+                               repeat: rep, created: list[j].created };
+                    if (rep === "monthly") ne.monthDay = dom;
+                    out.push(ne);
+                } else {
+                    out.push(list[j]);
+                }
+            }
             root.saveAlarms(out);
         } else {
             root.alarmDrop(id);
@@ -1356,12 +1375,16 @@ PanelWindow {
         root.alarmArm();
     }
 
-    function alarmAdd(title, at, daily) {
+    function alarmAdd(title, at, repeat) {
         var list = (root.alarmsData || []).slice();
         if (list.length >= 6) return false;
-        list.push({ id: "a" + Date.now().toString(36), title: String(title || ""),
-                    at: Number(at) || 0, repeat: daily ? "daily" : "none",
-                    created: Date.now() });
+        var rep = repeat === true ? "daily"
+                : repeat === false ? "none"
+                : String(repeat || "none");
+        var entry = { id: "a" + Date.now().toString(36), title: String(title || ""),
+                      at: Number(at) || 0, repeat: rep, created: Date.now() };
+        if (rep === "monthly") entry.monthDay = new Date(Number(at) || Date.now()).getDate();
+        list.push(entry);
         list.sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
         root.saveAlarms(list);
         root.alarmArm();
@@ -7401,8 +7424,8 @@ PanelWindow {
 
         sourceComponent: SetAlarm {
             sys: root
-            onConfirmed: (title, at, daily) => {
-                root.alarmAdd(title && String(title).length > 0 ? title : root.tr("Alarm"), at, daily);
+            onConfirmed: (title, at, repeat) => {
+                root.alarmAdd(title && String(title).length > 0 ? title : root.tr("Alarm"), at, repeat);
                 root.alarmPickerOpen = false;
             }
             onCancelled: root.alarmPickerOpen = false

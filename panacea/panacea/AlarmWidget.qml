@@ -142,8 +142,12 @@ Rectangle {
                 }
 
                 Text {
-                    visible: row.modelData.repeat === "daily"
-                    text: String.fromCodePoint(0xF04E6)
+                    readonly property string mode: String(row.modelData.repeat || "none")
+                    visible: mode !== "none"
+                    text: String.fromCodePoint(
+                              mode === "weekly" ? 0xF0A33
+                            : mode === "monthly" ? 0xF00ED
+                            : 0xF04E6)
                     color: alarm.sys.colMuted
                     font { family: alarm.sys.fontFam; pixelSize: alarm.sys.fontSize - 4 }
                 }

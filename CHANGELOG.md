@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 4.16
+
+> ⏰ Wake me up when September ends. Or every Thursday. Your call.
+
+- Alarms can now repeat weekly and monthly, not just daily and once. Pick the day and time, then choose Once, Daily, Weekly or Monthly from the four chips at the bottom of the picker. Weekly keeps the same weekday and clock time; monthly keeps the same date of the month.
+- A monthly alarm on the 31st rings on the last day of shorter months (February 28 or 29, April 30) and hops back to the 31st when a long month returns. Missed occurrences while the machine was off are skipped to the next future one, so you do not wake to a pile of stale alarms.
+- Each repeating alarm wears its own badge in the widget: repeat arrows for daily, a weekly glyph, and a calendar page for monthly. Once stays badge-free.
+- The picker's repeat chips got their own row above Cancel and Confirm, and the time row got a little more breathing room, so PM no longer leans past the border. The flamingos are firmly against alarms before 10 AM and are reviewing their legal options.
+
 ## 4.15
 
 > 🌗 It was dark all along, you just needed a fresh pair of eyes.
