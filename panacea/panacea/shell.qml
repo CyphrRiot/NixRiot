@@ -39,6 +39,7 @@ PanelWindow {
         path: Quickshell.env("HOME") + "/.config/panacea/settings.json"
         watchChanges: true
         onFileChanged: reload()
+        onLoaded: { root.loadAlarms(); root.alarmArm(); }
         adapter: JsonAdapter {
             property string fontFam: "JetBrainsMono Nerd Font"
             property int    fontSize: 15
@@ -249,7 +250,6 @@ PanelWindow {
             property string widgetRightMode: "weather"
             property string widgetProgressMode: "day"
             property bool   widgetMusic: true
-            property var    alarms: []
             property bool   widgetScratchpad: true
             // JSON string: {"Turkish":"TR","Russian":"RU"}
             property string keyboardLayoutMap: ""
@@ -373,6 +373,38 @@ PanelWindow {
     Binding { target: Compositor; property: "keyboardLayoutMap"; value: root.cfg.keyboardLayoutMap }
     function saveCfgNow() { cfgFile.writeAdapter(); }
 
+    FileView {
+        id: alarmsFile
+        path: Quickshell.env("HOME") + "/.config/alarms.json"
+        blockLoading: true
+        atomicWrites: true
+    }
+    property var alarmsData: []
+    function saveAlarms(list) {
+        root.alarmsData = list;
+        alarmsFile.setText(JSON.stringify(list, null, 2) + "\n");
+    }
+    function loadAlarms() {
+        var list = [];
+        var tx = String(alarmsFile.text() || "").trim();
+        if (tx.length) {
+            try { var p = JSON.parse(tx); if (Array.isArray(p)) list = p; } catch (e) {}
+        }
+        if (!list.length) {
+            var old = [];
+            try {
+                var sc = JSON.parse(String(cfgFile.text() || "{}"));
+                if (sc && Array.isArray(sc.alarms)) old = sc.alarms;
+            } catch (e2) {}
+            if (old.length) {
+                root.saveAlarms(old.slice());
+                cfgFile.writeAdapter();
+                return;
+            }
+        }
+        root.alarmsData = list;
+    }
+
     // Factory values for everything edited in the settings window. Key
     // bindings are not here: they have their own list and their own reset
     // button.
@@ -410,7 +442,6 @@ PanelWindow {
         weatherOnIsland: true, systemLoadOnIsland: true, keyboardLayoutMap: "", featWidgets: true,
         widgetClockMode: "digital", widgetRightMode: "weather", widgetProgressMode: "day",
         widgetMusic: true,
-        alarms: [],
         widgetScratchpad: true,
         termAlpha: 0.90,
         uiSounds: true,
@@ -1264,7 +1295,7 @@ PanelWindow {
     // than on a polling interval. An alarm whose time has already passed fires
     // immediately, which covers both a machine that was off and a missed one.
     function alarmArm() {
-        var list = root.cfg.alarms || [];
+        var list = root.alarmsData || [];
         for (var i = 0; i < list.length; i++) {
             var t = Number(list[i].at) || 0;
             if (t > 0 && t <= Date.now()) {
@@ -1284,12 +1315,11 @@ PanelWindow {
     }
 
     function alarmDrop(id) {
-        var list = root.cfg.alarms || [];
+        var list = root.alarmsData || [];
         var out = [];
         for (var i = 0; i < list.length; i++)
             if (String(list[i].id) !== String(id)) out.push(list[i]);
-        root.cfg.alarms = out;
-        root.saveCfg();
+        root.saveAlarms(out);
     }
 
     // A daily alarm survives confirmation and moves to its next occurrence.
@@ -1297,7 +1327,7 @@ PanelWindow {
     // the loop skips occurrences missed while the machine was off.
     function alarmConfirm() {
         var id = root.alarmEntry && root.alarmEntry.id;
-        var list = root.cfg.alarms || [];
+        var list = root.alarmsData || [];
         var entry = null;
         for (var i = 0; i < list.length; i++)
             if (String(list[i].id) === String(id)) entry = list[i];
@@ -1311,8 +1341,7 @@ PanelWindow {
                          ? { id: list[j].id, title: list[j].title, at: d.getTime(),
                              repeat: "daily", created: list[j].created }
                          : list[j]);
-            root.cfg.alarms = out;
-            root.saveCfg();
+            root.saveAlarms(out);
         } else {
             root.alarmDrop(id);
         }
@@ -1328,14 +1357,13 @@ PanelWindow {
     }
 
     function alarmAdd(title, at, daily) {
-        var list = (root.cfg.alarms || []).slice();
+        var list = (root.alarmsData || []).slice();
         if (list.length >= 6) return false;
         list.push({ id: "a" + Date.now().toString(36), title: String(title || ""),
                     at: Number(at) || 0, repeat: daily ? "daily" : "none",
                     created: Date.now() });
         list.sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
-        root.cfg.alarms = list;
-        root.saveCfg();
+        root.saveAlarms(list);
         root.alarmArm();
         return true;
     }
@@ -1344,7 +1372,7 @@ PanelWindow {
         id: alarmTimer
         interval: 30000
         repeat: true
-        running: root.cfg.alarms.length > 0
+        running: root.alarmsData.length > 0
         onTriggered: root.alarmArm()
     }
 
@@ -1854,6 +1882,7 @@ PanelWindow {
         syncTermTheme();
         root.cornersOn = root.cornersWanted;
         root.wsList = root.wsRaw;
+        root.loadAlarms();
         root.alarmArm();
     }
 

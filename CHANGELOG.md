@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.13
+
+> ⏰ Alarms have their own drawer now.
+
+- Alarms moved out of settings.json into ~/.config/alarms.json, where user data belongs. Resetting your settings no longer wipes your alarm clock, and existing alarms are packed up and moved over on the first start. The flamingos set theirs for 6 AM and went back to sleep.
+
 ## 4.12
 
 > ⌨️ No mouse, no problem.

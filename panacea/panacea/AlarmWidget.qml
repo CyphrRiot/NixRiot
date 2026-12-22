@@ -9,8 +9,8 @@ Rectangle {
     property var sys
 
     readonly property var list: {
-        var a = (alarm.sys && alarm.sys.cfg && alarm.sys.cfg.alarms
-                 ? alarm.sys.cfg.alarms : []).slice();
+        var a = (alarm.sys && alarm.sys.alarmsData
+                 ? alarm.sys.alarmsData : []).slice();
         a.sort(function (x, y) { return (x.at || 0) - (y.at || 0); });
         return a;
     }
