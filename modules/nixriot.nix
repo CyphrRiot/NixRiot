@@ -108,6 +108,15 @@ in
 
     plymouth = lib.mkEnableOption "the NixRiot boot splash (Plymouth)";
 
+    kernel = lib.mkOption {
+      type = lib.types.enum [ "lts" "latest" ];
+      default = "latest";
+      description = ''
+        Linux kernel branch: "latest" tracks mainline 7.x, "lts" stays on the
+        NixOS default long-term branch (6.18).
+      '';
+    };
+
     autologin = lib.mkEnableOption "automatic login into the desktop session";
 
     ssh = lib.mkEnableOption "the OpenSSH server";
@@ -217,6 +226,9 @@ in
       reloadIfChanged = lib.mkForce false;
       restartIfChanged = lib.mkForce false;
     };
+
+    boot.kernelPackages = lib.mkDefault (
+      if cfg.kernel == "latest" then pkgs.linuxPackages_latest else pkgs.linuxPackages);
 
     boot.kernelParams = [ "quiet" "fbcon=nodefer" "amdgpu.dcdebugmask=0x410" "i915.enable_psr=0" "i915.enable_fbc=0" "i915.enable_dc=0" "xe.enable_psr=0" ];
 

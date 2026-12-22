@@ -162,7 +162,10 @@ Item {
           keys: "update upgrade version check release" },
         { id: "system",  title: view.sys.tr("About"),          g: 0xF0493, page: "SetSystem.qml",
           sub: view.sys.tr("Hardware, CPU, memory and temperatures."),
-          keys: "about system cpu ram temperature" }
+          keys: "about system cpu ram temperature" },
+        { id: "kernel",  title: view.sys.tr("Kernel"),         g: 0xF01A0, page: "SetKernel.qml",
+          sub: view.sys.tr("The Linux branch updates use: newest 7.x or long-term 6.18."),
+          keys: "kernel linux latest lts stable version" }
     ]
 
     // Each navigation entry contains a few related pages. Page ids stay stable
@@ -175,7 +178,7 @@ Item {
         { id: "network", title: view.sys.tr("Network"), g: 0xF05A9, pages: ["net", "vpn"] },
         { id: "security", title: view.sys.tr("Security"), g: 0xF033E, pages: ["lock", "ssh"] },
         { id: "maintenance", title: view.sys.tr("Maintenance"), g: 0xF0450, pages: ["update", "installs", "backup", "iso"] },
-        { id: "system", title: view.sys.tr("System"), g: 0xF0493, pages: ["system"] }
+        { id: "system", title: view.sys.tr("System"), g: 0xF0493, pages: ["system", "kernel"] }
     ]
 
     function groupForPage(pageId) {

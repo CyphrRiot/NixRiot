@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 4.17
+
+> 🐧 Seven is the new six, or six is the safe seven. Pick your fighter.
+
+- NixRiot now defaults to the newest mainline kernel, 7.x, for faster filesystems, newer GPU drivers and newer laptop hardware support. At the moment that is 7.3.9, and 7.4 hops in on the next package update.
+- There is a Kernel setting under Settings, System, with Latest (7.x) and LTS (6.18) to choose between. Switching rebuilds the kernel and asks for a reboot; the running kernel is shown right there.
+- Switching branches no longer trips over the feature writer forgetting to quote strings in features.nix. LTS is now actually written as LTS, and the previous kernel stays selected when a rebuild fails for real. The flamingos picked Latest and are already rereading their filesystem benchmarks.
+
 ## 4.16
 
 > ⏰ Wake me up when September ends. Or every Thursday. Your call.
