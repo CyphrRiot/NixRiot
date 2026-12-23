@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.31
+
+> 💡 Thirty-two tiny equalizers walk into a bar. None of them are bars anymore.
+
+- The music widget visualizer is now a proper LED meter: 32 columns of stacked 4×3 pixel blocks, dim lower cells and a bright top cell, 5 levels tall, white and wide-gapped. `WaveBars` gained a `style` switch so the island's mini wave keeps its plain bars while the widget gets the LED columns. The flamingos are calling it the studio console look.
+
 ## 4.30
 
 > 🩹 A hand-written mpv.conf walked into a managed one.

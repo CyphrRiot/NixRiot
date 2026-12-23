@@ -10,6 +10,11 @@ Item {
     property bool  active: true
     property int   barCount: 7
     property real  gap: 2
+    property string style: "bars"
+    property real cellHeight: 3
+    property real cellGap: 1
+    readonly property int maxCells: Math.max(1,
+        Math.floor((wave.height + wave.cellGap) / (wave.cellHeight + wave.cellGap)))
 
     property var levels: []
 
@@ -87,21 +92,46 @@ Item {
 
         Repeater {
             model: wave.barCount
-            Rectangle {
-                required property int index
-                width: wave.barWidth
-                radius: width / 2
-                color: wave.barColor
-                opacity: 0.55 + 0.45 * height / Math.max(1, wave.height)
-                height: Math.max(2,
-                    Math.pow(Math.min(1, wave.levels[index] || 0.06), 0.6) * wave.height)
-                anchors.verticalCenter: parent.verticalCenter
 
-                Behavior on height {
-                    NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
+            Item {
+                id: bar
+                required property int index
+                readonly property real lvl: Math.min(1, Math.max(0, wave.levels[index] || 0.06))
+                readonly property int lit: Math.max(1, Math.round(bar.lvl * wave.maxCells))
+
+                width: wave.barWidth
+                height: wave.height
+
+                Rectangle {
+                    visible: wave.style !== "led"
+                    width: parent.width
+                    radius: width / 2
+                    color: wave.barColor
+                    opacity: 0.55 + 0.45 * height / Math.max(1, wave.height)
+                    height: Math.max(2, Math.pow(bar.lvl, 0.6) * wave.height)
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    Behavior on height {
+                        NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
+                    }
+                    Behavior on opacity {
+                        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                    }
                 }
-                Behavior on opacity {
-                    NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+
+                Repeater {
+                    model: wave.style === "led" ? wave.maxCells : 0
+
+                    Rectangle {
+                        required property int index
+                        visible: index < bar.lit
+                        y: bar.height - (index + 1) * (wave.cellHeight + wave.cellGap) + wave.cellGap
+                        width: bar.width
+                        height: wave.cellHeight
+                        radius: 1
+                        color: wave.barColor
+                        opacity: index === bar.lit - 1 ? 0.95 : 0.45
+                    }
                 }
             }
         }

@@ -187,8 +187,9 @@ Rectangle {
         font { family: card.sys ? card.sys.fontFam : "sans-serif"; pixelSize: 9 }
     }
     WaveBars {
-        x: 20; y: 136; width: card.width - 40; height: 16
-        barCount: 32; gap: 6
+        x: 20; y: 133; width: card.width - 40; height: 20
+        barCount: 32; gap: 4
+        style: "led"; cellHeight: 3; cellGap: 1
         barColor: card.sys ? card.sys.colFg : "#ffffff"
         active: card.playing
         visible: card.hasTrack
