@@ -97,7 +97,7 @@ Item {
                 id: bar
                 required property int index
                 readonly property real lvl: Math.min(1, Math.max(0, wave.levels[index] || 0.06))
-                readonly property int lit: Math.max(1, Math.round(bar.lvl * wave.maxCells))
+                readonly property int lit: Math.min(wave.maxCells, Math.round(bar.lvl * wave.maxCells))
 
                 width: wave.barWidth
                 height: wave.height

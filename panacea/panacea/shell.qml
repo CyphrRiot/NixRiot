@@ -6484,6 +6484,7 @@ PanelWindow {
                             width: 28
                             height: 14
                             rotation: -90
+                            style: "led"; cellHeight: 3; cellGap: 1
                             barColor: root.colFg
                             active: root.player ? root.player.isPlaying : false
                         }

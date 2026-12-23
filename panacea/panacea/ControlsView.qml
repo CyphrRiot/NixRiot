@@ -1551,6 +1551,7 @@ Item {
                             anchors.fill: parent
                             barCount: 46
                             gap: 3
+                            style: "led"; cellHeight: 3; cellGap: 1
                             barColor: Qt.rgba(1, 1, 1, 0.22)
                             active: seek.p ? seek.p.isPlaying : false
                         }
@@ -1564,6 +1565,7 @@ Item {
                                 height: seek.height
                                 barCount: 46
                                 gap: 3
+                                style: "led"; cellHeight: 3; cellGap: 1
                                 barColor: view.sys.colOn
                                 active: seek.p ? seek.p.isPlaying : false
                             }

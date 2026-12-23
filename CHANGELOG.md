@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 4.32
+
+> ⬛ Silence is golden, and blank.
+
+- The island's waveforms now use the same LED columns as the widget: the seek strip in the expanded media card and the tiny wave in the collapsed pill both draw stacked 4×3 blocks with a bright top cell.
+- No music means no dots. LED columns can now light zero cells, so when playback stops or sits in silence the visualizer fades to completely blank instead of leaving a row of stray pixels behind. The flamingos salute the empty space.
+
 ## 4.31
 
 > 💡 Thirty-two tiny equalizers walk into a bar. None of them are bars anymore.
