@@ -175,7 +175,7 @@ Rectangle {
         id: progressTrack
         x: 110; y: 91; width: card.width - 126; height: 3; radius: 1.5
         color: "#3a3a3e"
-        Rectangle { width: parent.width * card.progress; height: parent.height; radius: 1.5; color: "#e84343" }
+        Rectangle { width: parent.width * card.progress; height: parent.height; radius: 1.5; color: "#ffffff" }
     }
     Text {
         x: 110; y: 101; text: card.time(card.position); color: "#99999e"

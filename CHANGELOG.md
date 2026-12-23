@@ -2,8 +2,12 @@
 
 ## Unreleased
 
+## 4.27
 
-- Every package moved: home-manager from 2026-12-16 to 2026-12-23. Updates after a pin change download and rebuild far more than usual, so give this one longer than the last few.
+> ⚪ White is a colour too.
+
+- Home-manager moved from 2026-12-16 to 2026-12-23, refreshing the user-level modules and config plumbing. Nixpkgs, the kernel and system packages did not move, so this update is small and quick.
+- The music widget's progress bar traded its harsh alarm red for a clean white fill, which fits the card much better than the old siren.
 
 ## 4.26
 
