@@ -55,9 +55,6 @@ This file is the manual. The reasoning is in
 [docs/Design.md](docs/Design.md); the long version of the story is in the
 [article on X](https://x.com/CyphrRiot/status/2123604405975134647).
 
-<details>
-<summary>Contents</summary>
-
 - [Release Overview](#release-overview) · [Theme song](#theme-song) · [Philosophy of NixRiot](#philosophy-of-nixriot)
 - [The usual free software warning](#the-usual-free-software-warning) · [What you get](#what-you-get)
 - **Install:** [Download](#download) · [Install](#install) · [Requirements](#requirements) · [Supported hardware](#supported-hardware) · [First boot](#first-boot)
@@ -65,8 +62,6 @@ This file is the manual. The reasoning is in
 - **Apps & tools:** [Password vault](#password-vault) · [Weather](#weather) · [Blockchain](#blockchain) · [VPN](#vpn) · [Browser and moving from OpenRiot](#browser-and-moving-from-openriot) · [Games](#games)
 - **Maintenance:** [Updating](#updating) · [Backup and restore](#backup-and-restore) · [Personal image](#personal-image) · [Advanced: build your own image](#advanced-build-your-own-image) · [Troubleshooting](#troubleshooting)
 - [Final Words](#final-words) · [Donations](#donations) · [Licence and credits](#licence-and-credits)
-
-</details>
 
 ---
 
