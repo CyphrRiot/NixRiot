@@ -1435,7 +1435,7 @@ PanelWindow {
 
     Timer {
         id: alarmRepeat
-        interval: 4600
+        interval: 16050
         repeat: true
         running: root.alarmOpen
         onTriggered: { alarmSound.running = false; alarmSound.running = true; }

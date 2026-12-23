@@ -181,31 +181,30 @@ Item {
                 Num {
                     anchors.centerIn: parent
                     value: view.sys ? view.sys.dayNum : ""
-                    size: 38
+                    size: 34
                     gapRatio: 0.14
                     color: view.sys ? view.sys.colFg : "#ffffff"
                 }
 
                 Text {
-                    anchors.right: parent.right
+                    anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.top
-                    anchors.rightMargin: 16
                     anchors.topMargin: 13
                     text: view.sys ? view.sys.dayText : ""
                     color: (view.sys && view.sys.weekend) ? view.sys.colCrit : (view.sys ? view.sys.colMuted : "#888888")
                     font {
                         family: view.sys ? view.sys.fontFam : "sans-serif"
-                        pixelSize: 11
+                        pixelSize: 13
                         bold: true
                     }
                 }
 
                 Caption {
-                    anchors.left: parent.left
+                    anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
-                    anchors.leftMargin: 16
                     anchors.bottomMargin: 13
                     width: parent.width - 32
+                    horizontalAlignment: Text.AlignHCenter
                     color: view.sys ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.85) : "#dddddd"
                     text: view.sys ? view.sys.monthText : ""
                 }
@@ -349,9 +348,8 @@ Item {
                 }
 
                 Caption {
-                    anchors.right: parent.right
+                    anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.top
-                    anchors.rightMargin: 16
                     anchors.topMargin: 13
                     visible: view.clockMode !== "analog"
                     text: "NIXRIOT"
@@ -370,17 +368,17 @@ Item {
                         }
                         return view.sys.timeText;
                     }
-                    size: 38
+                    size: 34
                     gapRatio: 0.14
                     color: view.sys ? view.sys.colFg : "#ffffff"
                 }
 
                 Caption {
-                    anchors.left: parent.left
+                    anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
-                    anchors.leftMargin: 16
                     anchors.bottomMargin: 13
                     width: parent.width - 32
+                    horizontalAlignment: Text.AlignHCenter
                     visible: view.clockMode !== "analog"
                     text: {
                         if (view.is12)
@@ -389,6 +387,7 @@ Item {
                         return view.sys && view.sys.clockSeconds ? view.sys.timeSecond : "LOCAL";
                     }
                     color: view.sys ? view.sys.colMuted : "#888888"
+                    font.pixelSize: 11
                 }
 
                 MouseArea {
@@ -423,102 +422,124 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 12
+                    spacing: 0
 
-                    RowLayout {
-                        Layout.alignment: Qt.AlignVCenter
-                        spacing: 1
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 40
 
-                        Num {
-                            value: (view.sys && view.sys.weatherReady) ? view.sys.weatherTemp : "--"
-                            size: 34
-                            gapRatio: 0.14
-                            color: view.sys ? view.sys.colFg : "#ffffff"
-                        }
+                        RowLayout {
+                            anchors.centerIn: parent
+                            anchors.verticalCenterOffset: 3
+                            spacing: 1
 
-                        Text {
-                            Layout.alignment: Qt.AlignTop
-                            Layout.topMargin: 1
-                            text: "°"
-                            color: view.sys ? view.sys.colFg : "#ffffff"
-                            font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 28 }
+                            Num {
+                                value: (view.sys && view.sys.weatherReady) ? view.sys.weatherTemp : "--"
+                                size: 34
+                                gapRatio: 0.14
+                                color: view.sys ? view.sys.colFg : "#ffffff"
+                            }
+
+                            Text {
+                                Layout.alignment: Qt.AlignTop
+                                Layout.topMargin: 1
+                                text: "°"
+                                color: view.sys ? view.sys.colFg : "#ffffff"
+                                font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 28 }
+                            }
                         }
                     }
 
-                    Item { Layout.fillWidth: true }
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 40
 
-                    WIcon {
-                        Layout.alignment: Qt.AlignVCenter
-                        size: 36
-                        color: view.sys ? view.sys.colFg : "#ffffff"
-                    }
+                        RowLayout {
+                            anchors.centerIn: parent
+                            spacing: 6
 
-                    Text {
-                        Layout.maximumWidth: view.fullW - 140
-                        text: (view.sys && view.sys.weatherReady) ? view.sys.weatherDesc : "—"
-                        color: view.sys ? view.sys.colFg : "#ffffff"
-                        elide: Text.ElideRight
-                        horizontalAlignment: Text.AlignRight
-                        font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 12 }
+                            WIcon {
+                                size: 36
+                                color: view.sys ? view.sys.colFg : "#ffffff"
+                            }
+
+                            Text {
+                                Layout.maximumWidth: 94
+                                text: (view.sys && view.sys.weatherReady) ? view.sys.weatherDesc : "—"
+                                color: view.sys ? view.sys.colFg : "#ffffff"
+                                elide: Text.ElideRight
+                                font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 12 }
+                            }
+                        }
                     }
                 }
 
                 Item { Layout.fillHeight: true }
 
-                RowLayout {
+                Item {
                     Layout.fillWidth: true
-                    spacing: 14
+                    Layout.preferredHeight: 28
 
                     Caption {
-                        Layout.fillWidth: true
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.horizontalCenterOffset: -parent.width / 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width / 2 - 12
+                        horizontalAlignment: Text.AlignHCenter
                         text: (view.sys && view.sys.weatherReady)
                               ? view.sys.weatherPlace : (view.sys ? view.sys.tr("No data") : "--")
                         elide: Text.ElideRight
                         font.pixelSize: 10
                     }
 
-                    ColumnLayout {
-                        spacing: 0
-                        Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: (view.sys && view.sys.weatherReady) ? (view.sys.weatherHumidity + "%") : "--"
-                            color: view.sys ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.75) : "#ffffff"
-                            font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 11 }
-                        }
-                        Caption {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: view.sys ? view.sys.tr("Humidity") : "HUMIDITY"
-                            font.pixelSize: 7
-                        }
-                    }
+                    RowLayout {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 14
 
-                    ColumnLayout {
-                        spacing: 0
-                        Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: (view.sys && view.sys.weatherReady) ? String(view.sys.weatherWind) : "--"
-                            color: view.sys ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.75) : "#ffffff"
-                            font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 11 }
+                        ColumnLayout {
+                            spacing: 0
+                            Text {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: (view.sys && view.sys.weatherReady) ? (view.sys.weatherHumidity + "%") : "--"
+                                color: view.sys ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.75) : "#ffffff"
+                                font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 11 }
+                            }
+                            Caption {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: view.sys ? view.sys.tr("Humidity") : "HUMIDITY"
+                                font.pixelSize: 7
+                            }
                         }
-                        Caption {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: (view.sys ? view.sys.tr("Wind") : "WIND") + " " + (view.sys ? view.sys.weatherWindUnit : "")
-                            font.pixelSize: 7
-                        }
-                    }
 
-                    ColumnLayout {
-                        spacing: 0
-                        Text {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: view.rainChance
-                            color: view.sys ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.75) : "#ffffff"
-                            font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 11 }
+                        ColumnLayout {
+                            spacing: 0
+                            Text {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: (view.sys && view.sys.weatherReady) ? String(view.sys.weatherWind) : "--"
+                                color: view.sys ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.75) : "#ffffff"
+                                font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 11 }
+                            }
+                            Caption {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: (view.sys ? view.sys.tr("Wind") : "WIND") + " " + (view.sys ? view.sys.weatherWindUnit : "")
+                                font.pixelSize: 7
+                            }
                         }
-                        Caption {
-                            Layout.alignment: Qt.AlignHCenter
-                            text: view.sys ? view.sys.tr("Rain") : "RAIN"
-                            font.pixelSize: 7
+
+                        ColumnLayout {
+                            spacing: 0
+                            Text {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: view.rainChance
+                                color: view.sys ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.75) : "#ffffff"
+                                font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 11 }
+                            }
+                            Caption {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: view.sys ? view.sys.tr("Rain") : "RAIN"
+                                font.pixelSize: 7
+                            }
                         }
                     }
                 }

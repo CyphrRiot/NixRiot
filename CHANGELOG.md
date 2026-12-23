@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 4.26
+
+> 📐 Alignment is a lifestyle choice.
+
+- The weather widget finally lines up: temperature and degree centred in the left half, icon and condition centred in the right half, location centred below the temperature, and humidity, wind and rain chance sitting on the right of the bottom row. The temperature sits a little lower so it looks vertically centred instead of perching.
+- Date and clock cards got a typography pass: the weekday above the date, the month below it, NIXRIOT above the time and AM/PM below it are all centred now. The dot figures are a touch smaller so 10:04 has breathing room instead of touching both edges, while the weekday and AM/PM are slightly larger.
+- The alarm got a new 16-second digital alarm clock ring instead of the short bell, and the repeat loop now matches its length so it plays through before starting again rather than cutting itself off.
+
 ## 4.25
 
 > 📺 The TV went to bed. The pill woke up on its own this time.
