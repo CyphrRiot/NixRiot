@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.28
+
+> 🎚️ Now you can watch the music too.
+
+- The music widget grew a visualizer along its bottom edge, the same cava-driven wave bars the island uses, 28 white bars dancing across the card while a track plays and settling when paused. The card is a little taller to give it room. The flamingos have been staring at it for an hour.
+
 ## 4.27
 
 > ⚪ White is a colour too.

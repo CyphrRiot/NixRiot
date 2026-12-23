@@ -19,7 +19,7 @@ Rectangle {
     readonly property int  platter: 82
     readonly property int  recordSize: Math.round(platter * (isAlbum ? 0.95 : 0.6) / 2) * 2
     implicitWidth: 300
-    implicitHeight: 136
+    implicitHeight: 158
     radius: 22
     readonly property color fill: card.sys ? card.sys.colBg : "#000000"
     color: card.fill
@@ -185,5 +185,12 @@ Rectangle {
         anchors.right: parent.right; anchors.rightMargin: 16; y: 101
         text: card.time(card.duration); color: "#99999e"
         font { family: card.sys ? card.sys.fontFam : "sans-serif"; pixelSize: 9 }
+    }
+    WaveBars {
+        x: 14; y: 119; width: card.width - 28; height: 20
+        barCount: 28; gap: 2
+        barColor: "#ffffff"
+        active: card.playing
+        visible: card.hasTrack
     }
 }
