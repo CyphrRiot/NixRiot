@@ -129,7 +129,7 @@ Item {
         readonly property string glyph: {
             var k = String(view.sys ? view.sys.weatherIcon : "").slice(0, 2);
             return String.fromCodePoint(
-                  k === "01" ? 0xF0599
+                  k === "01" ? 0xF05A8
                 : k === "02" ? 0xF0595
                 : (k === "03" || k === "04") ? 0xF0590
                 : (k === "09" || k === "10") ? 0xF0597
@@ -410,7 +410,7 @@ Item {
             id: weatherCard
             visible: view.hasWeather
             Layout.preferredWidth: view.fullW
-            Layout.preferredHeight: 104
+            Layout.preferredHeight: 116
             hover: weatherMa.containsMouse
             Behavior on color { ColorAnimation { duration: 120 } }
             Behavior on border.color { ColorAnimation { duration: 120 } }
@@ -418,6 +418,7 @@ Item {
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 14
+                anchors.bottomMargin: 18
                 spacing: 8
 
                 RowLayout {

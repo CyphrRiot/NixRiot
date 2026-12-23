@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 4.23
+
+> ☀️ A rounder sun and better-mannered capitals.
+
+- Weather descriptions are title-cased now: Clear Sky, Partly Cloudy, Rain Showers, instead of the API's sleepy lowercase. The widget and Weather Details both say it nicely.
+- The weather widget uses the crisp font icons instead of dot-matrix bitmaps, so every condition matches Weather Details, and Clear Sky got a round bright sun with dotted rays rather than a spiky star. The pill follows the same mapping.
+- The temperature degree sign is a proper round glyph again, a bit larger and sitting higher next to the dot digits, and the weather card got extra bottom padding plus a little more height so RAIN no longer rests on the border.
+
 ## 4.22
 
 > 🌤️ One widget to weather them all. 🎵

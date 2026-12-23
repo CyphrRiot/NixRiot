@@ -29,7 +29,7 @@ Item {
     function iconGlyph(code) {
         var k = String(code).slice(0, 2);
         return String.fromCodePoint(
-              k === "01" ? 0xF0599
+              k === "01" ? 0xF05A8
             : k === "02" ? 0xF0595
             : (k === "03" || k === "04") ? 0xF0590
             : (k === "09" || k === "10") ? 0xF0597
