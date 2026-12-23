@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+
+- Every package moved: home-manager from 2026-12-16 to 2026-12-23. Updates after a pin change download and rebuild far more than usual, so give this one longer than the last few.
+
 ## 4.26
 
 > 📐 Alignment is a lifestyle choice.
