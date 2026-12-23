@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.25
+
+> 📺 The TV went to bed. The pill woke up on its own this time.
+
+- When every monitor disappears and comes back, the shell now checks Hyprland's live monitor list and restarts itself once if it was left stranded on Qt's placeholder screen. The mini PC behind the TV survives another night of the screen going to sleep; the flamingos can stop standing in front of the HDMI cable.
+
 ## 4.24
 
 > 🫆 Your finger is now a password. The password is still a password, because we are not monsters.

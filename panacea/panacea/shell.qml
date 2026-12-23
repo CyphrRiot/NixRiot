@@ -1917,6 +1917,31 @@ PanelWindow {
         interval: 200
         onTriggered: root.screenEpoch++
     }
+    property bool screensSeen: false
+    property bool screensLost: false
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: {
+            var n = (Hyprland.monitors && Hyprland.monitors.values)
+                    ? Hyprland.monitors.values.length
+                    : (Quickshell.screens ? Quickshell.screens.length : 0);
+            if (n > 0) {
+                root.screensSeen = true;
+                if (root.screensLost) {
+                    root.screensLost = false;
+                    pRestartShell.running = true;
+                }
+            } else if (root.screensSeen) {
+                root.screensLost = true;
+            }
+        }
+    }
+    Process {
+        id: pRestartShell
+        command: ["/run/current-system/sw/bin/systemctl", "--user", "restart", "--no-block", "panacea-shell.service"]
+    }
     Timer {
         id: monReplayTimer
         interval: 400
