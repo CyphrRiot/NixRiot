@@ -2339,12 +2339,17 @@ PanelWindow {
     function endThemeFade() { root.themeFading = false; }
 
     readonly property var stickyBox: ({ p: null })
+    function isBrowserPlayer(p) {
+        var s = (String(p.identity || "") + " " + String(p.desktopEntry || "")).toLowerCase();
+        return /firefox|chrom|brave|vivaldi|opera|edge/.test(s);
+    }
     readonly property var player: {
         var list = Mpris.players ? Mpris.players.values : [];
         var playing = null, any = null, stickyAlive = null;
         for (var i = 0; i < list.length; i++) {
             var p = list[i];
             if (!p) continue;
+            if (root.isBrowserPlayer(p) && !p.isPlaying) continue;
             if (!any) any = p;
             if (p === root.stickyBox.p) stickyAlive = p;
             if (p.isPlaying && !playing) playing = p;

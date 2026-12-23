@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 4.33
+
+> 🌫️ If a track plays in a browser tab and nobody hears it, does it show up in the pill?
+
+- Paused browser tabs no longer pretend to be music. Firefox was publishing an MPRIS entry for a paused X post, and the shell's fallback picked it up as "now playing"; browser players are now ignored while paused, so the X thread stays in the browser where it belongs. An actually playing browser video still shows.
+- The music widget disappears entirely when there is no track instead of hanging around saying "No media" and "Start player". It returns the moment a player has a title, playing or paused, and folds away when the metadata goes. The flamingos prefer an empty deck to a card full of apologies.
+
 ## 4.32
 
 > ⬛ Silence is golden, and blank.

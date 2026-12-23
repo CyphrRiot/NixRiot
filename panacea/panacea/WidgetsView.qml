@@ -667,6 +667,7 @@ Item {
             Layout.preferredWidth: view.fullW
             Layout.preferredHeight: implicitHeight
             visible: view.sys && view.sys.cfg && view.sys.cfg.widgetMusic !== false
+                     && view.sys.mediaActive
             sys: view.sys
         }
 
