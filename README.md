@@ -19,6 +19,30 @@
 
 ![The NixRiot desktop: the pill, its settings pages, and a terminal](docs/img/desktop-demo.gif)
 
+> _"Why do I keep rebuilding the same desktop?"_
+> _"Because you haven't taken the Nix pill yet."_
+> Neo and Morpheus, probably, after their third reinstall
+
+---
+
+## Release Overview
+
+NixRiot is a complete NixOS desktop that arrives with the good decisions
+already made. Hyprland does the tiling, Quickshell and the Panacea pill do the
+desktop, fish and Helix do the terminal, and Nix owns installs, updates and
+rollbacks. The ISO and the machine it installs are built from the same pinned
+flake, so you are not handed a mystery image that disagrees with itself.
+
+The current generation runs kernel 7.x by default, with LTS 6.18 a switch away.
+The shell updates itself in place without logging you out. Widgets stack in a
+sane order, the weather hides until you give it a city, alarms repeat weekly
+and monthly, and Media Player has a hover timeline. Around two thousand
+machines run this, most of them hardware we have never seen in person. Neither
+have the sentinels, though they keep asking about the passphrase policy. The
+flamingos are watching from the salt flats and approve for now.
+
+---
+
 ## Theme song
 
 <audio controls preload="none" src="docs/theme.mp3"></audio>
@@ -32,6 +56,7 @@ This file is the manual. The reasoning is in
 [article on X](https://x.com/CyphrRiot/status/2123604405975134647).
 
 - [Theme song](#theme-song)
+- [Release Overview](#release-overview)
 - [Philosophy of NixRiot](#philosophy-of-nixriot)
 - [The usual free software warning](#the-usual-free-software-warning)
 - [What you get](#what-you-get)
@@ -60,6 +85,7 @@ This file is the manual. The reasoning is in
 - [Personal image](#personal-image)
 - [Advanced: build your own image](#advanced-build-your-own-image)
 - [Troubleshooting](#troubleshooting)
+- [Final Words](#final-words)
 - [Donations](#donations)
 - [Licence and credits](#licence-and-credits)
 
@@ -67,7 +93,9 @@ This file is the manual. The reasoning is in
 
 ## Philosophy of NixRiot
 
-We have built this desktop four times.
+We have built this desktop four times. The Machines would call that inefficient.
+The Turing police would call it a violation of the fourth law of desktop
+reconstruction. We call it Tuesday.
 
 [ArchRiot](https://github.com/CyphrRiot/ArchRiot) came first: [Arch](https://archlinux.org), an
 installer, and dotfiles maintained by hand. It got the feel right.
@@ -89,70 +117,83 @@ else.
 packaged and tested, [Panacea](https://github.com/EnsixD/Panacea) already targets
 them, and one pinned flake builds both the installer image and the system it
 installs. The ISO and the machine come from the same inputs, so the image you
-download is the system you end up running.
+download is the system you end up running. No red pill, no rebuild-from-source
+surprise, no machine-derived Agent asking why you changed your wallpaper.
 
 NixRiot is that combination: the shell built on Panacea, by EnsixD, OpenRiot's
 defaults where they still make sense on Linux, and Nix owning installation and
 updates. It now runs on about two thousand machines, much of it hardware we have
-never touched.
+never touched. The sentinels keep an eye on the lot; the flamingos keep an eye on
+the sentinels.
 
 ---
 
 ## The usual free software warning
 
 This installer **erases the disk you point it at**. It partitions, encrypts, and
-formats without asking twice. Back up anything you care about first.
+formats without asking twice. Back up anything you care about first. The
+Architects would have you believe the Matrix deletes nothing; the Matrix also
+has no undo button for your holiday photos.
 
-NixRiot ships no wallet files and no secrets. You own those.
+NixRiot ships no wallet files and no secrets. You own those. The Turing police
+asked us to set a minimum passphrase length; we told them the operator sets the
+threshold now, and they went back to interrogating a toaster.
 
 ---
 
 ## What you get
 
-- **Hyprland** with the Panacea pill (Quickshell): launcher, launchpad,
-  overview, clipboard, notifications, settings, power menu, lock screen.
-- **fish** with a prompt of its own (hostname, directory, git branch, exit
+Curated to be correct. No config drama, no package fights, no Linux copium.
+
+- **🪟 Hyprland + the Panacea pill** (Quickshell): launcher, launchpad,
+  overview, clipboard, notifications, settings, power menu and a lock screen
+  that does not leak your secrets. It even notices when the TV comes back.
+- **🐟 fish** with a prompt of its own (hostname, directory, git branch, exit
   status), plus the OpenRiot aliases and functions.
-- **Helix** (the default editor), Crush, and a plain text editor.
-- **Firefox**, which also opens PDFs. Firefox opens with the Matte Black theme,
-  installed for every profile. LibreOffice is optional: install it from
-  **Settings → Installs**, or set `nixriot.office = true;` in
-  `/etc/nixriot/hosts/installed/local.nix` and run `rebuild`. LibreOffice opens
-  with the dark theme on its first launch.
-- **Media**: Media Player (mpv with uosc: hover timeline, right-click menu) and
+- **📝 Helix** (the default editor), Crush, and a plain text editor.
+- **🦊 Firefox** opens PDFs too, with the Matte Black theme installed for every
+  profile. LibreOffice is optional: **Settings → Installs**, or
+  `nixriot.office = true;` in `/etc/nixriot/hosts/installed/local.nix` and
+  `rebuild`. It opens dark on first launch.
+- **🎵 Media Player** (mpv with uosc: hover timeline, right-click menu) and
   Gapless. Transmission is opt-in from Installs.
-- **Alarms**: Once, Daily, Weekly and Monthly repeats, each with its own badge,
-  and a proper alarm-clock ring that keeps going until you dismiss it.
-- **Kernel**: latest 7.x by default, with LTS 6.18 one switch away in
+- **⏰ Alarms** with Once, Daily, Weekly and Monthly repeats, each with its own
+  badge, and an alarm-clock ring that keeps going until you dismiss it. It is
+  stored in `~/.config/alarms.json`, not crammed into settings.
+- **🐧 Kernel**: latest 7.x by default, LTS 6.18 one switch away in
   **Settings → System → Kernel**. Switching rebuilds and waits for your next
-  reboot.
-- **Signal** Desktop is opt-in from Installs.
-- **Crypto** (opt-in): Monero GUI, Bitcoin Core. GlyphRiot is installed by
+  reboot; the old kernel stays in the boot menu.
+- **📡 Signal Desktop** is opt-in from Installs.
+- **💳 Crypto** (opt-in): Monero GUI, Bitcoin Core. GlyphRiot is installed by
   default.
-- **Mullvad VPN** is opt-in from Installs: the daemon and the desktop app, with
-  the GUI in the app launcher and the `mullvad` command line.
-- **Security**: firewall, sysctl hardening, MAC randomization. The SSH server is
-  off by default and is switched on in
-  **Settings → Security → Remote Access**, which rebuilds the system with
-  password and root logins refused.
-- The **NixRiot wallpaper set**: 17 dark mountain views, `01.webp` through
-  `17.webp`, about 3.1 MB, default `02.webp`.
-- A **night light** for the screen, off until you switch it on (`SUPER + N`).
-- A **password vault** (`SUPER + SHIFT + P`), encrypted with your login password.
-  It can be turned off in **Settings → Controls → Launcher**.
-- Full-disk encryption (LUKS2) on the root volume, chosen during install.
+- **🛡️ Mullvad VPN** is opt-in from Installs: daemon and desktop app, GUI in
+  the launcher and `mullvad` on the command line.
+- **🔒 Security**: firewall, sysctl hardening, MAC randomization. SSH is off by
+  default and switched on in **Settings → Security → Remote Access**, which
+  rebuilds with password and root logins refused.
+- **🖼️ The NixRiot wallpaper set**: 17 dark mountain views, `01.webp` through
+  `17.webp`, about 3.1 MB, default `02.webp`. The flamingos have a favourite.
+- **🌙 A night light** for the screen, off until you switch it on (`SUPER + N`).
+- **🗝️ A password vault** (`SUPER + SHIFT + P`), encrypted with your login
+  password. Turn it off in **Settings → Controls → Launcher**.
+- **💾 Full-disk encryption** (LUKS2) on the root volume, chosen during install,
+  with the header backup the installer reminds you to copy somewhere safe.
+
+The Matrix has rules. We have defaults. Ours are friendlier.
 
 ---
 
 ## Download
 
-Grab the latest image and write it to a USB stick. No build tools required.
+Grab the latest image and write it to a USB stick. No build tools required. No
+sacrifice to the package manager required either, which is the whole point.
 
 - **Download page:** [github.com/CyphrRiot/NixRiot/releases/latest](https://github.com/CyphrRiot/NixRiot/releases/latest)
 - **Image:** `NixRiot.iso` (about 1.92 GiB, under GitHub's 2 GiB asset limit)
 
 Images from 2.34 through 2.55 were withdrawn: their installer could not mount
-the live store. Use 2.56 or newer.
+the live store. Use 2.56 or newer. The Matrix would have logged that as a
+"glitch in the simulation"; we logged it as a bug and fixed it.
 
 ```sh
 sudo dd if=NixRiot.iso of=/dev/sdX bs=4M status=progress oflag=sync
@@ -615,7 +656,9 @@ The wallpaper carries a stack of cards, in this order:
 6. **Scratchpad.** Notes saved to `~/.local/share/panacea/scratchpad.txt`.
 
 Widgets are toggled in **Settings → Appearance → Widgets**. The weather card
-refuses to show up without a location, like a cat with standards.
+refuses to show up without a location, like a cat with standards. The System
+load widget took the blue pill and retired; the calendar still answers to the
+operator.
 
 ![The desktop widgets, including the pomodoro timer and the music player](docs/img/widgets.webp)
 
@@ -692,7 +735,8 @@ and the forecast opens when you click the weather card.
 
 Everything lives in `~/.config/panacea/settings.json`, so it survives updates
 and is never shipped in the image. Without a city the weather widgets do not
-show up at all, by design.
+show up at all, by design. The Matrix could simulate a sunny afternoon; we
+email an API for it and title-case the answer.
 
 ---
 
@@ -858,6 +902,11 @@ To rebuild without fetching anything, run the same `rebuild` alias:
 ```sh
 rebuild
 ```
+
+Updates are signed, the shell restarts itself, and the previous generation is
+always waiting in the boot menu. The Turing police checked the signature; the
+Matrix tried to charge us a subscription; the flamingos kept watch. Everything
+is where it should be.
 
 ---
 
@@ -1027,7 +1076,24 @@ attach the log.
 
 ---
 
-<a id="donations"></a>
+<a id="final-words"></a>
+
+## Final Words
+
+> _"The blue pill builds a normal Linux desktop. The red pill builds NixRiot.
+> The flamingos take neither; they stand on one leg in the salt flats and judge
+> both options. The Turing police arrived to inspect the passphrase policy and
+> left arguing about whether a four-word phrase is a person. The Matrix wanted a
+> subscription and a cloud account. We gave it a pinned flake, a signed tag, and
+> a shell that restarts itself without asking permission."_
+> The NixRiot Crew
+
+NixRiot is still small, still hand-built, and still runs on a couple of thousand
+machines we have mostly never met. If something breaks, the previous generation
+is in the boot menu and the updater will not install an unsigned tree. Take the
+pill. Keep a backup. Trust the flamingos.
+
+---
 
 ## Donations
 
