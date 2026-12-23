@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 4.22
+
+> 🌤️ One widget to weather them all. 🎵
+
+- The date and clock cards finally match: same dot size, NIXRIOT tucked into the top corner like the weekday and AM/PM sitting at the bottom left like the month. No more lopsided centre row.
+- Weather is now one full-width widget instead of two half-cards and a system-rings panel nobody asked for. Temperature uses the big dot digits with a proper round degree sign, the cloud icon is larger, and Humidity, Wind and Rain chance sit along the bottom with the location. Rain chance comes from the forecast.
+- No city or ZIP means no weather widgets at all, instead of two cards of polite dashes and a system monitor in disguise.
+- The music widget's record is clickable to pause and unpause, the playing dot is now green instead of alarm-red, the fallback music glyph is bigger and no longer skewered by the spindle hole, and the 45 RPM label is 20% larger and perfectly centred on an even pixel size. The flamingos have strong opinions about turntable alignment.
+
 ## 4.21
 
 > 🔑 Your disk, your passphrase.

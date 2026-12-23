@@ -2457,11 +2457,15 @@ PanelWindow {
                 root.weatherWind     = got["wind"]     || "";
                 root.weatherClouds   = got["clouds"]   || "";
                 root.weatherCond     = got["cond"]     || "";
-                root.weatherDesc     = got["desc"]     || "";
+                root.weatherDesc     = root.titleCase(got["desc"] || "");
                 root.weatherIcon     = got["icon"]     || "";
                 root.weatherPlace    = got["city"]     || "";
             }
         }
+    }
+
+    function titleCase(s) {
+        return String(s || "").replace(/(^|\s)(\S)/g, function (m, a, b) { return a + b.toUpperCase(); });
     }
 
     function refreshWeather() {
@@ -2498,6 +2502,9 @@ PanelWindow {
                 try {
                     var parsed = JSON.parse(text);
                     if (parsed && !parsed.err) {
+                        if (parsed.current) parsed.current.desc = root.titleCase(parsed.current.desc);
+                        if (parsed.daily) parsed.daily.forEach(function (d) { d.desc = root.titleCase(d.desc); });
+                        if (parsed.hourly) parsed.hourly.forEach(function (h) { h.desc = root.titleCase(h.desc); });
                         root.weatherForecastData = parsed;
                     }
                 } catch (e) {}

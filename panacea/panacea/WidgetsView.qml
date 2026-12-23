@@ -27,6 +27,12 @@ Item {
     readonly property string clockMode: (view.sys && view.sys.cfg && view.sys.cfg.widgetClockMode) || "digital"
     readonly property string rightMode: (view.sys && view.sys.cfg && view.sys.cfg.widgetRightMode) || "weather"
     readonly property string progressMode: (view.sys && view.sys.cfg && view.sys.cfg.widgetProgressMode) || "day"
+    readonly property bool hasWeather: Boolean(view.sys && view.sys.cfg && String(view.sys.cfg.weatherCity || "").trim().length > 0)
+    readonly property string rainChance: {
+        var f = view.sys ? view.sys.weatherForecastData : null;
+        var d = f && f.daily && f.daily.length ? f.daily[0] : null;
+        return d && d.pop !== undefined ? String(d.pop) + "%" : "--%";
+    }
 
     readonly property bool is12: view.sys && view.sys.cfg ? Boolean(view.sys.cfg.clock12) : false
 
@@ -120,15 +126,27 @@ Item {
         id: wico
         property real size: 20
         property color color: view.sys ? view.sys.colFg : "#ffffff"
+        readonly property string glyph: {
+            var k = String(view.sys ? view.sys.weatherIcon : "").slice(0, 2);
+            return String.fromCodePoint(
+                  k === "01" ? 0xF0599
+                : k === "02" ? 0xF0595
+                : (k === "03" || k === "04") ? 0xF0590
+                : (k === "09" || k === "10") ? 0xF0597
+                : k === "11" ? 0xF0593
+                : k === "13" ? 0xF0598
+                : k === "50" ? 0xF0591
+                             : 0xF0590);
+        }
 
-        implicitWidth:  wdots.implicitWidth
-        implicitHeight: wdots.implicitHeight
+        implicitWidth: wText.implicitWidth
+        implicitHeight: wText.implicitHeight
 
-        DotIcon {
-            id: wdots
-            code: view.sys ? view.sys.weatherIcon : 0
-            size: wico.size
+        Text {
+            id: wText
+            text: wico.glyph
             color: wico.color
+            font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: wico.size }
         }
     }
 
@@ -163,7 +181,7 @@ Item {
                 Num {
                     anchors.centerIn: parent
                     value: view.sys ? view.sys.dayNum : ""
-                    size: 50
+                    size: 38
                     gapRatio: 0.14
                     color: view.sys ? view.sys.colFg : "#ffffff"
                 }
@@ -330,43 +348,47 @@ Item {
                     }
                 }
 
-                ColumnLayout {
+                Caption {
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.rightMargin: 16
+                    anchors.topMargin: 13
+                    visible: view.clockMode !== "analog"
+                    text: "NIXRIOT"
+                    color: view.sys ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.4) : "#666666"
+                }
+
+                Num {
                     anchors.centerIn: parent
                     visible: view.clockMode !== "analog"
-                    spacing: 6
-
-                    Caption {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: "NIXRIOT"
-                        color: view.sys ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.4) : "#666666"
-                    }
-
-                    Num {
-                        Layout.alignment: Qt.AlignHCenter
-                        value: {
-                            if (!view.sys) return "";
-                            if (view.is12) {
-                                var h = view.sys.timeHour % 12;
-                                if (h === 0) h = 12;
-                                return h + ":" + ("0" + view.sys.timeMinute).slice(-2);
-                            }
-                            return view.sys.timeText;
+                    value: {
+                        if (!view.sys) return "";
+                        if (view.is12) {
+                            var h = view.sys.timeHour % 12;
+                            if (h === 0) h = 12;
+                            return h + ":" + ("0" + view.sys.timeMinute).slice(-2);
                         }
-                        size: 32
-                        gapRatio: 0.14
-                        color: view.sys ? view.sys.colFg : "#ffffff"
+                        return view.sys.timeText;
                     }
+                    size: 38
+                    gapRatio: 0.14
+                    color: view.sys ? view.sys.colFg : "#ffffff"
+                }
 
-                    Caption {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: {
-                            if (view.is12)
-                                return (view.sys.timeHour >= 12 ? "PM" : "AM")
-                                    + (view.sys && view.sys.clockSeconds ? " · " + view.sys.timeSecond : "");
-                            return view.sys && view.sys.clockSeconds ? view.sys.timeSecond : "LOCAL";
-                        }
-                        color: view.sys ? view.sys.colMuted : "#888888"
+                Caption {
+                    anchors.left: parent.left
+                    anchors.bottom: parent.bottom
+                    anchors.leftMargin: 16
+                    anchors.bottomMargin: 13
+                    width: parent.width - 32
+                    visible: view.clockMode !== "analog"
+                    text: {
+                        if (view.is12)
+                            return (view.sys.timeHour >= 12 ? "PM" : "AM")
+                                + (view.sys && view.sys.clockSeconds ? " · " + view.sys.timeSecond : "");
+                        return view.sys && view.sys.clockSeconds ? view.sys.timeSecond : "LOCAL";
                     }
+                    color: view.sys ? view.sys.colMuted : "#888888"
                 }
 
                 MouseArea {
@@ -384,315 +406,129 @@ Item {
             }
         }
 
-        RowLayout {
+        Card {
+            id: weatherCard
+            visible: view.hasWeather
             Layout.preferredWidth: view.fullW
-            spacing: view.gap
+            Layout.preferredHeight: 104
+            hover: weatherMa.containsMouse
+            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on border.color { ColorAnimation { duration: 120 } }
 
-            Card {
-                id: mainWeatherCard
-                Layout.preferredWidth: view.col
-                Layout.preferredHeight: 140
-                Layout.alignment: Qt.AlignTop
-                hover: wCardMa.containsMouse
-                Behavior on color { ColorAnimation { duration: 120 } }
-                Behavior on border.color { ColorAnimation { duration: 120 } }
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 14
+                spacing: 8
 
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: 8
-
-                    Text {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: (view.sys && view.sys.weatherReady) ? view.sys.weatherTemp + "°" : "--°"
-                        color: view.sys ? view.sys.colFg : "#ffffff"
-                        font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 26 }
-                    }
-
-                    WIcon {
-                        Layout.alignment: Qt.AlignHCenter
-                        size: 28
-                        color: view.sys ? view.sys.colFg : "#ffffff"
-                    }
-
-                    Text {
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.maximumWidth: view.col - 20
-                        text: (view.sys && view.sys.weatherReady)
-                              ? view.sys.weatherPlace : (view.sys ? view.sys.tr("No data") : "--")
-                        color: view.sys ? view.sys.colMuted : "#888888"
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
-                        font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 11 }
-                    }
-                }
-
-                MouseArea {
-                    id: wCardMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: { if (view.sys) view.sys.openWeatherDetails(); }
-                }
-            }
-
-            Card {
-                id: rightToggleCard
-                Layout.preferredWidth: view.col
-                Layout.preferredHeight: 140
-                Layout.alignment: Qt.AlignTop
-                hover: rightCardMa.containsMouse
-                Behavior on color { ColorAnimation { duration: 120 } }
-                Behavior on border.color { ColorAnimation { duration: 120 } }
-
-                Item {
-                    anchors.fill: parent
-                    visible: view.rightMode === "weather"
-
-                    ColumnLayout {
-                        anchors.fill: parent
-                        anchors.margins: 10
-                        spacing: 8
-
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 52
-                            radius: 14
-                            color: Qt.rgba(1, 1, 1, 0.035)
-                            border.color: Qt.rgba(1, 1, 1, 0.06)
-                            border.width: 1
-
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.margins: 10
-                                spacing: 8
-
-                                WIcon {
-                                    Layout.alignment: Qt.AlignVCenter
-                                    size: 18
-                                    color: view.sys ? view.sys.colFg : "#ffffff"
-                                }
-
-                                Text {
-                                    Layout.fillWidth: true
-                                    Layout.alignment: Qt.AlignVCenter
-                                    text: (view.sys && view.sys.weatherReady) ? view.sys.weatherDesc : "—"
-                                    color: view.sys ? view.sys.colFg : "#ffffff"
-                                    wrapMode: Text.WordWrap
-                                    maximumLineCount: 2
-                                    elide: Text.ElideRight
-                                    lineHeight: 0.95
-                                    font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 11 }
-                                }
-
-                                Text {
-                                    text: "󰍛"
-                                    color: view.sys ? view.sys.colMuted : "#888888"
-                                    font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 13 }
-                                }
-                            }
-                        }
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
-
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 60
-                                radius: 16
-                                color: Qt.rgba(1, 1, 1, 0.035)
-                                border.color: Qt.rgba(1, 1, 1, 0.06)
-                                border.width: 1
-
-                                ColumnLayout {
-                                    anchors.centerIn: parent
-                                    spacing: 2
-
-                                    Text {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        text: (view.sys && view.sys.weatherReady) ? (view.sys.weatherHumidity + "%") : "--"
-                                        color: view.sys ? view.sys.colFg : "#ffffff"
-                                        font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 15; bold: true }
-                                    }
-
-                                    Caption {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        text: view.sys ? view.sys.tr("Humidity") : "HUMIDITY"
-                                        font.pixelSize: 7
-                                        font.letterSpacing: 0.2
-                                    }
-                                }
-                            }
-
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 60
-                                radius: 16
-                                color: Qt.rgba(1, 1, 1, 0.035)
-                                border.color: Qt.rgba(1, 1, 1, 0.06)
-                                border.width: 1
-
-                                ColumnLayout {
-                                    anchors.centerIn: parent
-                                    spacing: 2
-
-                                    Text {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        text: (view.sys && view.sys.weatherReady) ? String(view.sys.weatherWind) : "--"
-                                        color: view.sys ? view.sys.colFg : "#ffffff"
-                                        font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 15; bold: true }
-                                    }
-
-                                    Caption {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        text: (view.sys ? view.sys.tr("Wind") : "WIND") + " " + (view.sys ? view.sys.weatherWindUnit : "")
-                                        font.pixelSize: 7
-                                        font.letterSpacing: 0.2
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Item {
-                    anchors.fill: parent
-                    visible: view.rightMode === "system"
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 12
 
                     RowLayout {
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.margins: 12
-                        anchors.topMargin: 10
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: 1
 
-                        Caption {
-                            Layout.fillWidth: true
-                            text: view.sys ? view.sys.tr("SYSTEM") : "SYSTEM"
-                            color: view.sys ? view.sys.colMuted : "#888888"
+                        Num {
+                            value: (view.sys && view.sys.weatherReady) ? view.sys.weatherTemp : "--"
+                            size: 34
+                            gapRatio: 0.14
+                            color: view.sys ? view.sys.colFg : "#ffffff"
                         }
 
                         Text {
-                            text: "󰖐"
-                            font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 12 }
-                            color: view.sys ? view.sys.colMuted : "#888888"
-                        }
-                    }
-
-                    Item {
-                        anchors.centerIn: parent
-                        anchors.verticalCenterOffset: -2
-                        width: 76
-                        height: 76
-
-                        Canvas {
-                            id: ringsCanvas
-                            anchors.fill: parent
-
-                            Connections {
-                                target: view.sys
-                                function onLoadMemChanged() { ringsCanvas.requestPaint(); }
-                                function onLoadDiskChanged() { ringsCanvas.requestPaint(); }
-                            }
-
-                            onPaint: {
-                                var ctx = getContext("2d");
-                                ctx.reset();
-                                var cx = width / 2;
-                                var cy = height / 2;
-
-                                var ram = (view.sys && view.sys.loadMem >= 0) ? view.sys.loadMem : 0;
-                                var disk = (view.sys && view.sys.loadDisk >= 0) ? view.sys.loadDisk : 0;
-
-                                var r1 = 31;
-                                ctx.lineWidth = 4;
-                                ctx.lineCap = "round";
-
-                                ctx.beginPath();
-                                ctx.arc(cx, cy, r1, 0, Math.PI * 2);
-                                ctx.strokeStyle = "rgba(255, 255, 255, 0.10)";
-                                ctx.stroke();
-
-                                if (ram > 0) {
-                                    ctx.beginPath();
-                                    var aStart = -Math.PI / 2;
-                                    var aEnd = aStart + (Math.min(100, ram) / 100) * Math.PI * 2;
-                                    ctx.arc(cx, cy, r1, aStart, aEnd);
-                                    ctx.strokeStyle = ram > 85 ? (view.sys ? String(view.sys.colCrit) : "#d71921") : "rgba(255, 255, 255, 0.95)";
-                                    ctx.stroke();
-                                }
-
-                                var r2 = 21;
-                                ctx.beginPath();
-                                ctx.arc(cx, cy, r2, 0, Math.PI * 2);
-                                ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
-                                ctx.stroke();
-
-                                if (disk > 0) {
-                                    ctx.beginPath();
-                                    var aStart = -Math.PI / 2;
-                                    var aEnd = aStart + (Math.min(100, disk) / 100) * Math.PI * 2;
-                                    ctx.arc(cx, cy, r2, aStart, aEnd);
-                                    ctx.strokeStyle = view.sys ? String(view.sys.colCrit) : "#d71921";
-                                    ctx.stroke();
-                                }
-                            }
-                        }
-
-                        Num {
-                            anchors.centerIn: parent
-                            value: (view.sys && view.sys.loadMem >= 0) ? String(view.sys.loadMem) : "--"
-                            size: 11
-                            gapRatio: 0.18
+                            Layout.alignment: Qt.AlignTop
+                            Layout.topMargin: 1
+                            text: "°"
                             color: view.sys ? view.sys.colFg : "#ffffff"
+                            font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 28 }
                         }
                     }
 
-                    RowLayout {
-                        anchors.bottom: parent.bottom
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.margins: 14
-                        anchors.bottomMargin: 8
+                    Item { Layout.fillWidth: true }
 
-                        ColumnLayout {
-                            spacing: 1
-                            Text {
-                                text: (view.sys && view.sys.loadMem >= 0) ? (view.sys.loadMem + "%") : "--%"
-                                color: view.sys ? view.sys.colFg : "#ffffff"
-                                font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 11; bold: true }
-                            }
-                            Caption { text: "RAM"; font.pixelSize: 8 }
-                        }
+                    WIcon {
+                        Layout.alignment: Qt.AlignVCenter
+                        size: 36
+                        color: view.sys ? view.sys.colFg : "#ffffff"
+                    }
 
-                        Item { Layout.fillWidth: true }
-
-                        ColumnLayout {
-                            spacing: 1
-                            Layout.alignment: Qt.AlignRight
-                            Text {
-                                Layout.alignment: Qt.AlignRight
-                                text: (view.sys && view.sys.loadDisk >= 0) ? (view.sys.loadDisk + "%") : "--%"
-                                color: view.sys ? view.sys.colCrit : "#d71921"
-                                font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 11; bold: true }
-                            }
-                            Caption { Layout.alignment: Qt.AlignRight; text: "SSD"; font.pixelSize: 8 }
-                        }
+                    Text {
+                        Layout.maximumWidth: view.fullW - 140
+                        text: (view.sys && view.sys.weatherReady) ? view.sys.weatherDesc : "—"
+                        color: view.sys ? view.sys.colFg : "#ffffff"
+                        elide: Text.ElideRight
+                        horizontalAlignment: Text.AlignRight
+                        font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 12 }
                     }
                 }
 
-                MouseArea {
-                    id: rightCardMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (view.sys && view.sys.cfg) {
-                            view.sys.cfg.widgetRightMode = (view.rightMode === "weather" ? "system" : "weather");
-                            view.sys.saveCfg();
+                Item { Layout.fillHeight: true }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 14
+
+                    Caption {
+                        Layout.fillWidth: true
+                        text: (view.sys && view.sys.weatherReady)
+                              ? view.sys.weatherPlace : (view.sys ? view.sys.tr("No data") : "--")
+                        elide: Text.ElideRight
+                        font.pixelSize: 10
+                    }
+
+                    ColumnLayout {
+                        spacing: 0
+                        Text {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: (view.sys && view.sys.weatherReady) ? (view.sys.weatherHumidity + "%") : "--"
+                            color: view.sys ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.75) : "#ffffff"
+                            font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 11 }
+                        }
+                        Caption {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: view.sys ? view.sys.tr("Humidity") : "HUMIDITY"
+                            font.pixelSize: 7
+                        }
+                    }
+
+                    ColumnLayout {
+                        spacing: 0
+                        Text {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: (view.sys && view.sys.weatherReady) ? String(view.sys.weatherWind) : "--"
+                            color: view.sys ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.75) : "#ffffff"
+                            font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 11 }
+                        }
+                        Caption {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: (view.sys ? view.sys.tr("Wind") : "WIND") + " " + (view.sys ? view.sys.weatherWindUnit : "")
+                            font.pixelSize: 7
+                        }
+                    }
+
+                    ColumnLayout {
+                        spacing: 0
+                        Text {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: view.rainChance
+                            color: view.sys ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.75) : "#ffffff"
+                            font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 11 }
+                        }
+                        Caption {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: view.sys ? view.sys.tr("Rain") : "RAIN"
+                            font.pixelSize: 7
                         }
                     }
                 }
+            }
+
+            MouseArea {
+                id: weatherMa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: { if (view.sys) view.sys.openWeatherDetails(); }
             }
         }
 

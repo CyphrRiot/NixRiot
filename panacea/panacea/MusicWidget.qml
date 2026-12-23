@@ -17,7 +17,7 @@ Rectangle {
     readonly property bool isAlbum: album.length > 0
         && album.toLowerCase() !== String(player.trackTitle || "").trim().toLowerCase()
     readonly property int  platter: 82
-    readonly property int  recordSize: Math.round(platter * (isAlbum ? 0.95 : 0.5))
+    readonly property int  recordSize: Math.round(platter * (isAlbum ? 0.95 : 0.6) / 2) * 2
     implicitWidth: 300
     implicitHeight: 136
     radius: 22
@@ -127,10 +127,11 @@ Rectangle {
                     anchors.centerIn: parent
                     visible: art.status !== Image.Ready
                     text: "󰝚"; color: "#b0b0b4"
-                    font { family: card.sys ? card.sys.fontFam : "sans-serif"; pixelSize: 22 }
+                    font { family: card.sys ? card.sys.fontFam : "sans-serif"; pixelSize: 28 }
                 }
                 Rectangle {
                     anchors.centerIn: parent
+                    visible: art.status === Image.Ready
                     width: 5; height: 5; radius: 2.5
                     color: "#171719"; border.color: "#dedede"; border.width: 1
                 }
@@ -144,7 +145,7 @@ Rectangle {
         }
     }
 
-    Rectangle { x: 16; y: 17; width: 5; height: 5; radius: 3; color: card.playing ? "#e84343" : "#77777b" }
+    Rectangle { x: 16; y: 17; width: 5; height: 5; radius: 3; color: card.playing ? (card.sys ? card.sys.colOk : "#3fb950") : "#77777b" }
     Text {
         x: 28; y: 12; width: 164; height: 14
         text: card.playing ? "NOW PLAYING" : (card.hasTrack ? "PAUSED" : "MUSIC")
