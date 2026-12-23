@@ -81,4 +81,6 @@
       af = "equalizer=f=100:t=q:w=0.7:g=2,equalizer=f=8000:t=q:w=0.7:g=1.5";
     };
   };
+
+  xdg.configFile."mpv/mpv.conf".force = true;
 }

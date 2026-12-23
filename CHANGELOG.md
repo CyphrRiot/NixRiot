@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.30
+
+> 🩹 A hand-written mpv.conf walked into a managed one.
+
+- The new mpv tone curve now force-manages ~/.config/mpv/mpv.conf, so updating a machine that had its own hand-written mpv.conf (like mini after testing the equalizer) no longer fails the home-manager activation and aborts the switch. The managed file wins and brings the same +2 dB low shelf and +1.5 dB high shelf, plus the a toggle in mpv-music. The flamingos call that a migration with extra bass.
+
 ## 4.29
 
 > 🎧 The title scrolls, the lines sing, the bass is polite.
