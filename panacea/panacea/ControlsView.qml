@@ -1360,6 +1360,8 @@ Item {
                 Layout.column: 0
                 id: mediaCard
                 readonly property var p: view.sys.player
+                readonly property string title: p ? String(p.trackTitle || "").replace(/\s+/g, " ").trim() : ""
+                readonly property string artist: p ? String(p.trackArtist || "").replace(/\s+/g, " ").trim() : ""
 
                 visible: view.sys.mediaActive && view.sys.cfg.featPlayer
                 Layout.fillWidth: true
@@ -1429,17 +1431,47 @@ Item {
                             Layout.fillWidth: true
                             spacing: 2
 
-                            Text {
+                            Item {
+                                id: titleClip
                                 Layout.fillWidth: true
-                                text: mediaCard.p ? mediaCard.p.trackTitle : ""
-                                color: view.sys.colFg
-                                elide: Text.ElideRight
-                                font { family: view.sys.fontFam; pixelSize: 13; bold: true }
+                                Layout.preferredHeight: 17
+                                clip: true
+                                readonly property real overflow: Math.max(0, titleText.implicitWidth - width)
+
+                                Text {
+                                    id: titleText
+                                    y: 0
+                                    text: mediaCard.title
+                                    color: view.sys.colFg
+                                    wrapMode: Text.NoWrap
+                                    maximumLineCount: 1
+                                    font { family: view.sys.fontFam; pixelSize: 13; bold: true }
+                                }
+
+                                SequentialAnimation {
+                                    id: titleScroll
+                                    running: titleClip.overflow > 0 && mediaCard.visible
+                                    loops: Animation.Infinite
+                                    onRunningChanged: if (!running) titleText.x = 0
+                                    NumberAnimation {
+                                        target: titleText
+                                        property: "x"
+                                        from: 0
+                                        to: -titleClip.overflow
+                                        duration: Math.max(3000, titleClip.overflow * 35)
+                                        easing.type: Easing.InOutSine
+                                    }
+                                    PauseAnimation { duration: 1200 }
+                                    NumberAnimation { target: titleText; property: "x"; to: 0; duration: 400 }
+                                    PauseAnimation { duration: 1000 }
+                                }
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: mediaCard.p ? mediaCard.p.trackArtist : ""
+                                text: mediaCard.artist
                                 color: view.sys.colMuted
+                                wrapMode: Text.NoWrap
+                                maximumLineCount: 1
                                 elide: Text.ElideRight
                                 font { family: view.sys.fontFam; pixelSize: 11 }
                             }

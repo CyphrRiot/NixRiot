@@ -76,15 +76,20 @@ Item {
         }
     }
 
+    readonly property real barWidth: Math.max(1, Math.floor((wave.width - wave.gap * (wave.barCount - 1)) / wave.barCount))
+
     Row {
-        anchors.fill: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        width: wave.barCount * wave.barWidth + wave.gap * (wave.barCount - 1)
+        height: wave.height
         spacing: wave.gap
 
         Repeater {
             model: wave.barCount
             Rectangle {
                 required property int index
-                width: (wave.width - wave.gap * (wave.barCount - 1)) / wave.barCount
+                width: wave.barWidth
                 radius: width / 2
                 color: wave.barColor
                 opacity: 0.55 + 0.45 * height / Math.max(1, wave.height)

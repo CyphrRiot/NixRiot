@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 4.29
+
+> 🎧 The title scrolls, the lines sing, the bass is polite.
+
+- Long track titles in the island's media card no longer wrap into three lines and shove the controls around. Newlines from stream metadata become spaces, the title stays one line and gently scrolls like a music player when it is too long, and the artist stays a single elided line.
+- The widget visualizer became thin white lines: 32 two-pixel bars with wide gaps, centred with integer widths so nothing clips off the right edge, in the island's full foreground colour instead of the dim grey, sitting clear of the platter and bottom edge.
+- Audio has a mild tone curve for everything mpv plays: +2 dB at 100 Hz and +1.5 dB at 8 kHz, written to mpv.conf for Media Player, mpv-music and play-music. Press a in mpv-music to toggle the chain on and off. The flamingos describe the result as warm, not muddy.
+
 ## 4.28
 
 > 🎚️ Now you can watch the music too.
