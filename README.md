@@ -119,7 +119,13 @@ NixRiot ships no wallet files and no secrets. You own those.
   **Settings → Installs**, or set `nixriot.office = true;` in
   `/etc/nixriot/hosts/installed/local.nix` and run `rebuild`. LibreOffice opens
   with the dark theme on its first launch.
-- **Media**: mpv and Gapless. Transmission is opt-in from Installs.
+- **Media**: Media Player (mpv with uosc: hover timeline, right-click menu) and
+  Gapless. Transmission is opt-in from Installs.
+- **Alarms**: Once, Daily, Weekly and Monthly repeats, each with its own badge,
+  and a proper alarm-clock ring that keeps going until you dismiss it.
+- **Kernel**: latest 7.x by default, with LTS 6.18 one switch away in
+  **Settings → System → Kernel**. Switching rebuilds and waits for your next
+  reboot.
 - **Signal** Desktop is opt-in from Installs.
 - **Crypto** (opt-in): Monero GUI, Bitcoin Core. GlyphRiot is installed by
   default.
@@ -129,7 +135,8 @@ NixRiot ships no wallet files and no secrets. You own those.
   off by default and is switched on in
   **Settings → Security → Remote Access**, which rebuilds the system with
   password and root logins refused.
-- The **NixRiot wallpaper set** (37 WebP images, `01.webp` through `37.webp`).
+- The **NixRiot wallpaper set**: 17 dark mountain views, `01.webp` through
+  `17.webp`, about 3.1 MB, default `02.webp`.
 - A **night light** for the screen, off until you switch it on (`SUPER + N`).
 - A **password vault** (`SUPER + SHIFT + P`), encrypted with your login password.
   It can be turned off in **Settings → Controls → Launcher**.
@@ -540,7 +547,7 @@ searches them by name and by what they contain. There are eight groups:
 | **Network** | Networking, VPN |
 | **Security** | Lock Screen, Remote Access |
 | **Maintenance** | Update, Installs, Backup, Image |
-| **System** | About |
+| **System** | About, Kernel |
 
 ![The Settings window, walking through the Windows, Networking, Bluetooth and Power pages](docs/img/settings-demo.gif)
 
@@ -577,17 +584,38 @@ turns lid suspend off entirely. Applying a charge threshold needs administrator
 access, so it is one button rather than a live slider. Hibernation is not offered
 because this image has no swap device to hibernate to.
 
+### Kernel
+
+Latest (7.x) is the default: newer filesystems, GPU drivers and laptop hardware
+support arrive sooner. LTS (6.18) is the calm branch with years of backported
+fixes. Switching rebuilds the kernel, keeps the old one in the boot menu, and
+takes effect on the next reboot; the running kernel is shown on the same page.
+For builds, `nixriot.kernel = "lts";` in `local.nix` does the same.
+
 ---
 
 ## Desktop widgets
 
-The wallpaper carries a set of cards: date, clock, weather, system load, a
-pomodoro timer, the music player, and a scratchpad. Every one is optional and
-switched in **Settings → Appearance → Widgets**. Clicking a card changes its
-mode or starts it; right-clicking usually does the other thing.
+The wallpaper carries a stack of cards, in this order:
 
-The pomodoro is 25 minutes of focus and 5 of break: click the tomato to start or
-pause, double click to reset, or press `SUPER + ,` from anywhere.
+1. **Date and clock.** Matching dot sizes; `NIXRIOT` sits in the clock's top
+   corner, AM/PM or seconds bottom-left like the month on the date card. Click
+   the clock to flip between dot digits and the analog face.
+2. **Weather.** One full-width card: dot-digit temperature with a round degree
+   sign, condition icon and description, location, humidity, wind and chance of
+   rain. It stays hidden until **Settings → Appearance → Weather** has a city or
+   ZIP; click it for the forecast and details.
+3. **Alarms.** Once, Daily, Weekly or Monthly, each with its own badge in the
+   list, stored in `~/.config/alarms.json`. The bell rings until dismissed.
+4. **Pomodoro.** 25 minutes of focus and 5 of break: click the tomato to start or
+   pause, double click to reset, or press `SUPER + ,` from anywhere.
+5. **Music.** Cover art or a note on a spinning record; click the record to pause
+   or resume, and the status dot turns green while playing. The card already
+   knows what is playing, so there are no transport buttons.
+6. **Scratchpad.** Notes saved to `~/.local/share/panacea/scratchpad.txt`.
+
+Widgets are toggled in **Settings → Appearance → Widgets**. The weather card
+refuses to show up without a location, like a cat with standards.
 
 ![The desktop widgets, including the pomodoro timer and the music player](docs/img/widgets.webp)
 
@@ -595,11 +623,11 @@ pause, double click to reset, or press `SUPER + ,` from anywhere.
 
 ## Wallpapers
 
-The NixRiot set (37 WebP images, `01.webp` through `37.webp`) ships in
-`panacea/hypr/wallpaper/`, default `02.webp`. Change the wallpaper from
-**Settings → Appearance → Wallpapers**, or with `SUPER + SHIFT + T` or
-`SUPER + SHIFT + D`. The manifest is
-`panacea/hypr/wallpaper/WALLPAPERS.md`.
+The NixRiot set (17 dark mountain views, `01.webp` through `17.webp`, about
+3.1 MB) ships in `panacea/hypr/wallpaper/`, default `02.webp`. Change the
+wallpaper from **Settings → Appearance → Wallpapers**, or with
+`SUPER + SHIFT + T` or `SUPER + SHIFT + D`. The manifest is
+`panacea/hypr/wallpaper/WALLPAPERS.md`. The flamingos have a favourite.
 
 Adding an image means adding a licence entry to that manifest. Live video
 wallpapers are not shipped.
@@ -655,15 +683,16 @@ read the password on stdin.
 
 ## Weather
 
-The weather card and the island's optional weather row read OpenWeatherMap.
-Create a free API key at [openweathermap.org](https://openweathermap.org/api),
-then open **Settings (`SUPER + I`) → Appearance → Weather** and fill in the key
-and a city (a name like `Portland`, or a numeric ZIP). Choose metric or imperial
-there.
+Open **Settings (`SUPER + I`) → Appearance → Weather** and fill in a city (a
+name like `Portland`, or a numeric ZIP). That is enough: the widget and the
+island's optional weather row use Open-Meteo by default, and an OpenWeatherMap
+API key is optional if you already have one. Choose metric or imperial on the
+same page. Descriptions are title-cased, rain chance comes from the forecast,
+and the forecast opens when you click the weather card.
 
-The key lives in `~/.config/panacea/settings.json`, so it survives updates and
-is never shipped in the image. Without a key and a city the card stays empty by
-design.
+Everything lives in `~/.config/panacea/settings.json`, so it survives updates
+and is never shipped in the image. Without a city the weather widgets do not
+show up at all, by design.
 
 ---
 
@@ -765,9 +794,12 @@ sudo nixriot-update apply
 ```
 
 That clones the project from GitHub, replaces `/etc/nixriot` with it, and
-applies the update live. The desktop reloads in place, so new configuration
-lands without a reboot and without closing what you have open. A new kernel or
-initrd loads on the next normal reboot.
+applies the update live. The desktop reloads in place: the shell restarts
+itself on activation, so new shell code lands without a reboot, logout, or
+closing what you have open. A new kernel or initrd loads on the next normal
+reboot; the Kernel page shows which one is running and which one is waiting.
+`SUPER + U` opens Update; Enter or Space checks, and Enter on the Update button
+takes the update.
 A timer runs `nixriot-update check` every four hours; when it finds a newer
 version, the pill shows an **Update** button beside the VPN indicator. The
 System page shows the same state, with a Check button that asks GitHub directly.
