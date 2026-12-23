@@ -149,6 +149,9 @@ Item {
         { id: "power",   title: view.sys.tr("Power"),          g: 0xF0425, page: "SetPower.qml",
           sub: view.sys.tr("Power profile, battery, charging limits and lid behaviour."),
           keys: "power battery charge threshold lid suspend hibernate profile saver performance balanced" },
+        { id: "fingerprint", title: view.sys.tr("Fingerprint"), g: 0xF033E, page: "SetFingerprint.qml",
+          sub: view.sys.tr("Enroll a finger and use it for login, sudo and admin prompts."),
+          keys: "fingerprint fprintd biometric touch reader enroll unlock login sudo" },
         { id: "windows", title: view.sys.tr("Windows"),        g: 0xF0614, page: "SetWindows.qml",
           sub: view.sys.tr("Gaps, borders, corners, opacity, blur and shadows."),
           keys: "windows gaps border size rounding corners opacity blur shadow tearing layout focus resize cursor" },
@@ -176,11 +179,14 @@ Item {
         { id: "controls", title: view.sys.tr("Controls"), g: 0xF062E, pages: ["cc", "launch", "notif"] },
         { id: "devices", title: view.sys.tr("Devices"), g: 0xF0379, pages: ["display", "input", "bt", "power"] },
         { id: "network", title: view.sys.tr("Network"), g: 0xF05A9, pages: ["net", "vpn"] },
-        { id: "security", title: view.sys.tr("Security"), g: 0xF033E, pages: ["lock", "ssh"] },
+        { id: "security", title: view.sys.tr("Security"), g: 0xF033E, pages: ["lock", "ssh", "fingerprint"] },
         { id: "maintenance", title: view.sys.tr("Maintenance"), g: 0xF0450, pages: ["update", "installs", "backup", "iso"] },
         { id: "system", title: view.sys.tr("System"), g: 0xF0493, pages: ["system", "kernel"] }
     ]
 
+    function sectionAvailable(s) {
+        return s.id !== "fingerprint" || Boolean(view.sys && view.sys.hasFingerprint);
+    }
     function groupForPage(pageId) {
         for (var i = 0; i < groups.length; i++)
             if (groups[i].pages.indexOf(pageId) >= 0) return groups[i];
@@ -190,7 +196,8 @@ Item {
         var result = [];
         for (var i = 0; i < group.pages.length; i++)
             for (var j = 0; j < sections.length; j++)
-                if (sections[j].id === group.pages[i]) result.push({ index: j, title: sections[j].title });
+                if (sections[j].id === group.pages[i] && sectionAvailable(sections[j]))
+                    result.push({ index: j, title: sections[j].title });
         return result;
     }
     function groupMatches(group) {
@@ -215,7 +222,7 @@ Item {
     function goToSection(id) {
         if (!id) return;
         for (var i = 0; i < view.sections.length; i++) {
-            if (view.sections[i].id === id) { view.go(i); break; }
+            if (view.sections[i].id === id && view.sectionAvailable(view.sections[i])) { view.go(i); break; }
         }
         view.sys.settingsSection = "";
     }
@@ -237,9 +244,10 @@ Item {
         view.hist = h;
         view.histAt = h.length - 1;
         view.tab = i;
+        if (view.sys) view.sys.settingsTab = i;
     }
-    function back()    { if (canBack)    { view.histAt--; view.tab = view.hist[view.histAt]; } }
-    function forward() { if (canForward) { view.histAt++; view.tab = view.hist[view.histAt]; } }
+    function back()    { if (canBack)    { view.histAt--; view.tab = view.hist[view.histAt]; if (view.sys) view.sys.settingsTab = view.tab; } }
+    function forward() { if (canForward) { view.histAt++; view.tab = view.hist[view.histAt]; if (view.sys) view.sys.settingsTab = view.tab; } }
     readonly property bool canBack:    histAt > 0
     readonly property bool canForward: histAt < hist.length - 1
 
@@ -307,7 +315,7 @@ Item {
                     onTextChanged: view.query = text
                     onAccepted: {
                         for (var i = 0; i < view.sections.length; i++)
-                            if (view.matches(view.sections[i])) { view.go(i); break; }
+                            if (view.sectionAvailable(view.sections[i]) && view.matches(view.sections[i])) { view.go(i); break; }
                     }
                     Keys.onEscapePressed: { text = ""; focus = false; }
 

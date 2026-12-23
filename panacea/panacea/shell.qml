@@ -449,6 +449,40 @@ PanelWindow {
     })
 
     // ------------------------------------------------------------------ sounds
+    property bool hasFingerprint: false
+    property bool hasFprintDevice: false
+    Process {
+        id: pFpDetect
+        command: ["sh", "-c",
+            "out=$(timeout 3 fprintd-list \"$USER\" 2>&1 || true); " +
+            "if printf '%s' \"$out\" | grep -qE 'Device at|found [1-9] devices'; then " +
+            "echo driver; echo reader; exit 0; fi; " +
+            "for d in /sys/bus/usb/devices/*; do " +
+            "[ -f \"$d/idVendor\" ] || continue; " +
+            "v=$(cat \"$d/idVendor\"); p=$(cat \"$d/product\" 2>/dev/null); " +
+            "case \"$v\" in 27c6|138a|06cb|08ff|1c7a|147e) hit=1;; *) hit=0;; esac; " +
+            "case \"$p\" in *[Ff]ingerprint*|*[Bb]iometric*|elan:arm-m4|fpc\\ *) hit=1;; esac; " +
+            "[ \"$hit\" = 1 ] || continue; " +
+            "bound=0; for i in \"$d\"/*:*; do [ -e \"$i/driver\" ] || continue; " +
+            "drv=$(basename \"$(readlink -f \"$i/driver\")\"); [ \"$drv\" = usbfs ] || bound=1; done; " +
+            "[ \"$bound\" = 0 ] && { echo sysfs; echo reader; exit 0; }; " +
+            "done; echo none"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var t = String(text);
+                root.hasFingerprint = t.indexOf("reader") >= 0;
+                root.hasFprintDevice = t.indexOf("driver") >= 0;
+            }
+        }
+    }
+    Timer {
+        interval: 10000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: { pFpDetect.running = false; pFpDetect.running = true; }
+    }
+
     Process { id: pSound }
     function playSound(name) {
         if (root.cfg.uiSounds === false) return;
@@ -2702,6 +2736,7 @@ PanelWindow {
 
     // ---------------------------------------------------------------- polkit
     property var authFlow: null
+    property bool authOverlay: false
     readonly property bool authActive: authFlow !== null && !authFlow.isCompleted
 
     Loader {
@@ -2712,9 +2747,13 @@ PanelWindow {
                 root.authReturnPage = root.page;
                 root.authReturnExpanded = root.expanded;
                 pageResetTimer.stop();
-                root.page = "auth";
-                root.expanded = true;
-                root.holdOpen = true;
+                if (root.page === "settings") {
+                    root.authOverlay = true;
+                } else {
+                    root.page = "auth";
+                    root.expanded = true;
+                    root.holdOpen = true;
+                }
             }
         }
     }
@@ -2725,7 +2764,9 @@ PanelWindow {
         function onIsCompletedChanged() {
             if (root.authFlow && root.authFlow.isCompleted) {
                 root.authFlow = null;
-                if (root.authReturnExpanded && root.authReturnPage.length > 0) {
+                if (root.authOverlay) {
+                    root.authOverlay = false;
+                } else if (root.authReturnExpanded && root.authReturnPage.length > 0) {
                     root.page = root.authReturnPage;
                     root.expanded = true;
                     root.holdOpen = true;
@@ -7369,6 +7410,38 @@ PanelWindow {
             anchors.fill: parent
             anchors.margins: 12
             sys: root
+        }
+    }
+}
+
+PanelWindow {
+    visible: root.authOverlay && root.authActive
+    anchors { top: true; bottom: true; left: true; right: true }
+    screen: root.screen
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "panacea-auth"
+    WlrLayershell.keyboardFocus: root.authOverlay && root.authActive ? WlrKeyboardFocus.Exclusive
+                                                                   : WlrKeyboardFocus.None
+
+    MouseArea { anchors.fill: parent }
+
+    Rectangle {
+        anchors.centerIn: parent
+        width: 480
+        height: authView.implicitHeight + 40
+        radius: 22
+        color: root.colBg
+        border.width: 1
+        border.color: root.colPillBorder
+
+        AuthView {
+            id: authView
+            anchors.fill: parent
+            anchors.margins: 20
+            sys: root
+            overlay: true
         }
     }
 }

@@ -45,8 +45,21 @@ case "${1:-}" in
     boot)
         exec "$LIB/bootos.sh" boot "${2:?}"
         ;;
+    fingerprint)
+        case "${2:-}" in
+            on)
+                mkdir -p /var/lib/nixriot
+                touch /var/lib/nixriot/fingerprint-auth
+                chmod 644 /var/lib/nixriot/fingerprint-auth
+                ;;
+            off)
+                rm -f /var/lib/nixriot/fingerprint-auth
+                ;;
+            *) exit 1 ;;
+        esac
+        ;;
     *)
-        echo "usage: panacea-root charge-threshold|timezone|ntp|settime|locale|boot ..." >&2
+        echo "usage: panacea-root charge-threshold|timezone|ntp|settime|locale|boot|fingerprint ..." >&2
         exit 1
         ;;
 esac

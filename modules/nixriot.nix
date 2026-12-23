@@ -1,6 +1,20 @@
 { lib, config, pkgs, self, ... }:
 let
   cfg = config.nixriot;
+  fingerprintGate = pkgs.writeShellScript "nixriot-fingerprint-gate" ''
+    #!${pkgs.runtimeShell}
+    [ -e /var/lib/nixriot/fingerprint-auth ] || exit 0
+    for f in /proc/acpi/button/lid/*/state; do
+      [ -r "$f" ] || continue
+      state=""
+      IFS= read -r state < "$f" || true
+      case "$state" in
+        *open*) ;;
+        *) exit 0 ;;
+      esac
+    done
+    exit 1
+  '';
 in
 {
   imports = [
@@ -340,13 +354,22 @@ in
 
     environment.etc."nixriot-image-revision".text = self.rev or self.dirtyRev or "unknown";
 
-    services.fprintd.enable = lib.mkIf cfg.fingerprint.enable true;
-    services.fprintd.enablePam = lib.mkIf cfg.fingerprint.enable cfg.fingerprint.pam;
+    services.fprintd.enable = lib.mkIf (cfg.desktop.enable || cfg.fingerprint.enable) true;
     services.fprintd.tod.enable =
       lib.mkIf (cfg.fingerprint.enable && cfg.fingerprint.tod.enable) true;
     services.fprintd.tod.driver =
       lib.mkIf (cfg.fingerprint.enable && cfg.fingerprint.tod.enable)
         cfg.fingerprint.tod.driver;
+
+    security.pam.services = lib.genAttrs [ "login" "sudo" "polkit-1" "sddm" "swaylock" ] (name: {
+      fprintAuth = true;
+      rules.auth.fprintGate = {
+        order = 11350;
+        control = "[success=1 default=ignore]";
+        modulePath = "${pkgs.pam}/lib/security/pam_exec.so";
+        args = [ "quiet" "${fingerprintGate}" ];
+      };
+    });
 
     environment.systemPackages = (with pkgs; [
       git
@@ -356,6 +379,7 @@ in
       unzip
       zip
       xz
+      fprintd
     ]) ++ (map (name: lib.getAttrFromPath (lib.splitString "." name) pkgs) cfg.packages);
 
     assertions = [

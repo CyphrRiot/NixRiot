@@ -5,6 +5,7 @@ import QtQuick.Controls
 Item {
     id: view
     property var sys
+    property bool overlay: false
 
     readonly property var flow: sys.authFlow
 
@@ -32,7 +33,7 @@ Item {
     }
     function cancel() {
         if (view.flow) view.flow.cancelAuthenticationRequest();
-        view.sys.collapse();
+        if (!view.overlay) view.sys.collapse();
     }
 
     ColumnLayout {

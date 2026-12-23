@@ -3,7 +3,7 @@
 ![NixRiot](docs/img/banner.webp)
 
 ![Status](https://img.shields.io/badge/status-release-9a2eef?labelColor=1b2b34)
-![Version](https://img.shields.io/badge/version-4.23-9a2eef?labelColor=1b2b34)
+![Version](https://img.shields.io/badge/version-4.24-9a2eef?labelColor=1b2b34)
 ![Platform](https://img.shields.io/badge/platform-NixOS-9a2eef?logo=nixos&logoColor=white&labelColor=1b2b34)
 ![Shell](https://img.shields.io/badge/shell-Hyprland-9a2eef?logo=hyprland&logoColor=9a2eef&labelColor=1b2b34)
 ![UI](https://img.shields.io/badge/UI-Quickshell-9a2eef?labelColor=1b2b34)
@@ -142,9 +142,13 @@ Curated to be correct. No config drama, no package fights, no Linux copium.
   default.
 - **🛡️ Mullvad VPN** is opt-in from Installs: daemon and desktop app, GUI in
   the launcher and `mullvad` on the command line.
-- **🔒 Security**: firewall, sysctl hardening, MAC randomization. SSH is off by
-  default and switched on in **Settings → Security → Remote Access**, which
-  rebuilds with password and root logins refused.
+- **🔒 Security**: firewall, sysctl hardening, MAC randomization, and optional
+  fingerprint unlock. Fingerprint readers are detected automatically and
+  **Settings → Security → Fingerprint** only appears when one is present: enroll
+  a finger, flip one switch, and login, sudo, polkit and the lock screen accept
+  it. With the lid shut, PAM skips the reader and asks for the password instead.
+  SSH is off by default and switched on in **Settings → Security → Remote
+  Access**, which rebuilds with password and root logins refused.
 - **🖼️ The NixRiot wallpaper set**: 17 dark mountain views, `01.webp` through
   `17.webp`, about 3.1 MB, default `02.webp`. The flamingos have a favourite.
 - **🌙 A night light** for the screen, off until you switch it on (`SUPER + N`).
@@ -271,38 +275,31 @@ Intel and AMD drivers use.
   kept, including NVIDIA, while datacentre NICs and the Qualcomm `qcom` blobs
   are dropped to save space. An unusual network card may need it added back.
 - **Boot:** UEFI only, via systemd-boot. Secure Boot must be off.
-- **Out of scope:** NVIDIA, ARM, and Secure Boot. Fingerprint readers are off by
-  default but supported through `fprintd`; see the note below.
+- **Out of scope:** NVIDIA, ARM, and Secure Boot.
+- **Fingerprints:** supported through `fprintd` with no rebuild required; see
+  the note below.
 - **Installed systems:** the installer generates the hardware configuration for
   the machine it is run on, so the disk and firmware modules are correct.
 
 ### Fingerprint reader
 
-Off by default. To try it, enable the daemon **without** touching PAM first, in
-`/etc/nixriot/hosts/installed/local.nix`, beside `nixriotUser` and
-`nixriot.hostName`:
+First-class and runtime: no Nix edits and no rebuild. The daemon runs on the
+desktop; readers are detected from sysfs and from fprintd itself, and
+**Settings → Security → Fingerprint** appears only when a reader is found.
 
-```nix
-nixriot.fingerprint.enable = true;
-```
+Enroll a finger there (fixed GNOME-style finger names, about ten touches), then
+turn on **Use fingerprint for login and sudo**. That covers login, sudo, polkit
+prompts, SDDM and the lock screen. Password remains the fallback, and the PAM
+gate skips the reader while the lid is closed, so a shut laptop goes straight to
+the password instead of waiting for a finger that cannot reach it. Deleting the
+last fingerprint turns the switch off.
 
-Rebuild, then run `fprintd-enroll` and `fprintd-verify` as your user. Only if
-those succeed, add fingerprint auth to login, sudo and polkit:
-
-```nix
-nixriot.fingerprint.enable = true;
-nixriot.fingerprint.pam = true;
-```
-
-If the reader needs Touch OEM Drivers, set `nixriot.fingerprint.tod.enable =
-true` and point `nixriot.fingerprint.tod.driver` at the matching package (for
-example `pkgs.libfprint-2-tod1-goodix`). Support comes from `libfprint`; a
-reader it does not know cannot be made to work.
-
-One thing to expect once PAM is on: with the lid shut, the reader is out of
-reach, and PAM asks for a finger before falling back to the password. NixRiot
-does not gate on the lid yet; that, and detecting the reader automatically
-instead of leaving it off, is planned.
+Unsupported readers need Touch OEM Drivers, a build-time package: set
+`nixriot.fingerprint.tod.enable = true` and point `nixriot.fingerprint.tod.driver`
+at the matching package (for example `pkgs.libfprint-2-tod1-goodix`). A reader
+with no libfprint/TOD driver is shown as such and cannot be enrolled from
+Settings. The old `nixriot.fingerprint.pam` option is superseded by the runtime
+switch.
 
 ---
 
@@ -560,7 +557,7 @@ searches them by name and by what they contain. There are eight groups:
 | **Controls** | Quick Settings, Launcher, Notifications |
 | **Devices** | Display, Input, Bluetooth, Power |
 | **Network** | Networking, VPN |
-| **Security** | Lock Screen, Remote Access |
+| **Security** | Lock Screen, Remote Access, Fingerprint |
 | **Maintenance** | Update, Installs, Backup, Image |
 | **System** | About, Kernel |
 
@@ -606,6 +603,16 @@ support arrive sooner. LTS (6.18) is the calm branch with years of backported
 fixes. Switching rebuilds the kernel, keeps the old one in the boot menu, and
 takes effect on the next reboot; the running kernel is shown on the same page.
 For builds, `nixriot.kernel = "lts";` in `local.nix` does the same.
+
+### Fingerprint
+
+Under **Settings → Security → Fingerprint**, and only shown when a reader is
+detected. Enroll a finger (about ten touches), then switch on **Use fingerprint
+for login and sudo**. Login, sudo, polkit, SDDM and the lock screen accept the
+finger; asking for enrollment and switching it on require your password through
+the polkit prompt. With the lid shut the reader is skipped and the password is
+asked instead. Password always remains the fallback. Deleting the last print
+removes the switch.
 
 ---
 

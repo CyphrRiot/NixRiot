@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 4.24
+
+> 🫆 Your finger is now a password. The password is still a password, because we are not monsters.
+
+- Fingerprint readers are first-class now: plug one in and **Settings → Security → Fingerprint** appears by itself, last tab in Security. No Nix edits, no rebuild. Unplug it and the page politely vanishes.
+- Enrollment is right there: about ten touches, plain instructions ("Touch the reader, then lift, then touch again"), live progress, Remove per finger, and Add another. One switch, **Use fingerprint for login and sudo**, covers login, sudo, polkit, SDDM and the lock screen. Password is always the fallback.
+- The PAM gate is smarter than the lid: shut the laptop and fingerprint is skipped, straight to the password, because the reader behind a closed lid cannot answer. Delete the last print and the switch turns itself off. Readers libfprint does not know say so instead of pretending.
+- Polkit prompts raised from Settings now appear as a centred overlay instead of replacing the Settings page, so authenticating to enroll a finger no longer looks like a crash. The current Settings page survives the round trip.
+- The README caught up: fingerprint docs, the Security grouping, the current widgets and weather, and a lot more Matrix, Turing police and flamingos.
+
 ## 4.23
 
 > ☀️ A rounder sun and better-mannered capitals.
