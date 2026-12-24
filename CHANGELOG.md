@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 4.37
+
+> 📺 The monitor came back online. Neo did not have to climb down the rabbit hole to turn the pill back on.
+
+- A monitor coming back now restarts the shell automatically instead of leaving the pill as an invisible guest on Quickshell's placeholder output. Hyprland's `monitoradded` event is the trigger, with an 800 ms delay and a 2 s boot grace so ordinary startup cannot loop; `monitorremoved` no longer needs a counter or a FALLBACK guess. Proven live by creating and removing a headless output: the shell PID changed once, layers came back, and the desk stayed on the same monitor the whole time.
+- Clicking Connect in the Mullvad page now says **Connecting…** and disables itself while the daemon negotiates the tunnel, instead of looking like the click went into the void; a stuck attempt clears after 25 seconds and a real failure shows the daemon's own message. **Reload** does the same with **Reloading…** while it hops to the next relay in the current city. The Oracle sees all states; it just forgot to render two of them.
+
+- Crush moved from 1.1.0 to 1.2.0.
+
 ## 4.36
 
 > 🛰️ Mullvad is no longer a guest. It lives here now.

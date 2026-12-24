@@ -17,6 +17,8 @@ ColumnLayout {
     property string accountFull: ""
     property bool accountShown: false
     property bool busy: false
+    property bool connecting: false
+    property bool reloading: false
     property bool seeded: false
     property string actionOut: ""
     property string actionErr: ""
@@ -51,6 +53,7 @@ ColumnLayout {
                 try {
                     var d = JSON.parse(text);
                     page.info = d;
+                    if (d && d.state !== "disconnected") page.connecting = false;
                     if (!page.seeded && d && d.available) {
                         page.seeded = true;
                         if (d.country) page.country = String(d.country);
@@ -75,9 +78,11 @@ ColumnLayout {
         stderr: StdioCollector { onStreamFinished: page.actionErr = String(text).trim() }
         onExited: (code, status) => {
             page.busy = false;
+            page.reloading = false;
             if (code === 0) {
                 page.statusText = "";
             } else {
+                page.connecting = false;
                 var msg = page.actionErr || page.actionOut || page.sys.tr("Mullvad command failed.");
                 try { var j = JSON.parse(page.actionOut); if (j && j.error) msg = String(j.error); } catch (e) {}
                 page.statusText = msg.split("\n")[0];
@@ -139,6 +144,22 @@ ColumnLayout {
     }
     function runAction(args, msg) {
         page.runCommand(["mullvad"].concat(args), msg);
+    }
+    function toggleConnection() {
+        if (page.busy) return;
+        if (page.connected) {
+            page.connecting = false;
+            page.runAction(["disconnect"], page.sys.tr("Disconnecting…"));
+        } else {
+            page.connecting = true;
+            page.runAction(["connect"], page.sys.tr("Connecting…"));
+        }
+    }
+    Timer {
+        id: connectingTimeout
+        interval: 25000
+        running: page.connecting
+        onTriggered: { page.connecting = false; page.refresh(); }
     }
 
     Timer {
@@ -320,7 +341,7 @@ ColumnLayout {
                 Text {
                     Layout.fillWidth: true
                     text: page.connected ? page.sys.tr("Connected")
-                          : page.state === "busy" ? page.sys.tr("Connecting…") : page.sys.tr("Disconnected")
+                          : (page.connecting || page.state === "busy") ? page.sys.tr("Connecting…") : page.sys.tr("Disconnected")
                     color: page.sys.colFg
                     font { family: page.sys.fontBody; pixelSize: page.sys.fontSize; bold: true }
                 }
@@ -339,19 +360,24 @@ ColumnLayout {
 
                 SetButton {
                     sys: page.sys
-                    text: page.connected ? page.sys.tr("Disconnect") : page.sys.tr("Connect")
-                    enabled: !page.busy && (!page.expired || page.connected)
-                    onClicked: page.runAction([page.connected ? "disconnect" : "connect"])
+                    text: page.connecting ? page.sys.tr("Connecting…")
+                          : page.connected ? page.sys.tr("Disconnect") : page.sys.tr("Connect")
+                    enabled: !page.busy && !page.connecting && (!page.expired || page.connected)
+                    onClicked: page.toggleConnection()
                 }
 
                 SetButton {
                     sys: page.sys
-                    text: page.sys.tr("Reload")
+                    text: page.reloading ? page.sys.tr("Reloading…") : page.sys.tr("Reload")
                     enabled: !page.busy && !page.expired && String(page.info.country || "").length > 0
                              && String(page.info.city || "").length > 0
-                    onClicked: page.runCommand(
-                        ["python3", page.sys.scriptDir + "/vpn.py", "mullvad-next-relay"],
-                        page.sys.tr("Changing relay…"))
+                    onClicked: {
+                        if (page.busy) return;
+                        page.reloading = true;
+                        page.runCommand(
+                            ["python3", page.sys.scriptDir + "/vpn.py", "mullvad-next-relay"],
+                            page.sys.tr("Reloading relay…"));
+                    }
                 }
             }
         }

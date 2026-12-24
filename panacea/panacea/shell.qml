@@ -1924,8 +1924,11 @@ PanelWindow {
                 || n === "closewindow" || n === "openwindow" || n === "workspace"
                 || n === "focusedmon")
                 fsProbe.restart();
-            if (n === "monitoradded" || n === "monitoraddedv2"
-                || n === "monitorremoved" || n === "monitorremovedv2")
+            if (n === "monitoradded" || n === "monitoraddedv2") {
+                screenEpochTimer.restart();
+                if (!root.startupGrace) monitorAddedTimer.restart();
+            }
+            if (n === "monitorremoved" || n === "monitorremovedv2")
                 screenEpochTimer.restart();
             if (n === "configreloaded") monReplayTimer.restart();
         }
@@ -1935,25 +1938,18 @@ PanelWindow {
         interval: 200
         onTriggered: root.screenEpoch++
     }
-    property bool screensSeen: false
-    property bool screensLost: false
+    property bool startupGrace: true
     Timer {
-        interval: 1000
+        interval: 2000
         running: true
-        repeat: true
+        onTriggered: root.startupGrace = false
+    }
+    Timer {
+        id: monitorAddedTimer
+        interval: 800
         onTriggered: {
-            var n = (Hyprland.monitors && Hyprland.monitors.values)
-                    ? Hyprland.monitors.values.length
-                    : (Quickshell.screens ? Quickshell.screens.length : 0);
-            if (n > 0) {
-                root.screensSeen = true;
-                if (root.screensLost) {
-                    root.screensLost = false;
-                    pRestartShell.running = true;
-                }
-            } else if (root.screensSeen) {
-                root.screensLost = true;
-            }
+            pRestartShell.running = false;
+            pRestartShell.running = true;
         }
     }
     Process {
