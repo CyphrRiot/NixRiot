@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.41
+
+> 🧥 The thermometer reports the number. The wind reports how it feels, and now the card does too.
+
+- The weather card now shows a Feels like line above the city name, with the temperature value in the same bright white as humidity and wind while the label stays muted. The thermometer number is no longer the only opinion in the card.
+
 ## 4.40
 
 > 🪪 The clock checked its badge this morning. It is official now.

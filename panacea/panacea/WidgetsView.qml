@@ -482,16 +482,39 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 28
 
-                    Caption {
+                    ColumnLayout {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.horizontalCenterOffset: -parent.width / 4
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width / 2 - 12
-                        horizontalAlignment: Text.AlignHCenter
-                        text: (view.sys && view.sys.weatherReady)
-                              ? view.sys.weatherPlace : (view.sys ? view.sys.tr("No data") : "--")
-                        elide: Text.ElideRight
-                        font.pixelSize: 10
+                        spacing: 1
+
+                        RowLayout {
+                            Layout.alignment: Qt.AlignHCenter
+                            spacing: 4
+                            visible: view.sys && view.sys.weatherReady
+
+                            Caption {
+                                text: view.sys ? view.sys.tr("Feels like") : ""
+                                elide: Text.ElideRight
+                                font.pixelSize: 8
+                            }
+
+                            Caption {
+                                text: view.sys ? view.sys.weatherFeels + "°" : ""
+                                color: view.sys ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.75) : "#ffffff"
+                                font.pixelSize: 8
+                            }
+                        }
+
+                        Caption {
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            text: (view.sys && view.sys.weatherReady)
+                                  ? view.sys.weatherPlace : (view.sys ? view.sys.tr("No data") : "--")
+                            elide: Text.ElideRight
+                            font.pixelSize: 10
+                        }
                     }
 
                     RowLayout {
