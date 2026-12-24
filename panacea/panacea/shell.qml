@@ -483,6 +483,13 @@ PanelWindow {
         onTriggered: { pFpDetect.running = false; pFpDetect.running = true; }
     }
 
+    property bool startupSettled: false
+    Timer {
+        interval: 3000
+        running: true
+        onTriggered: root.startupSettled = true
+    }
+
     Process { id: pSound }
     function playSound(name) {
         if (root.cfg.uiSounds === false) return;
@@ -2945,8 +2952,14 @@ PanelWindow {
         if (!n) return "";
         return String(n.nickname || n.description || n.name || "");
     }
+    Process { id: pSetDefaultSink }
     function setSink(node) {
         Pipewire.preferredDefaultAudioSink = node;
+        if (node && node.id) {
+            pSetDefaultSink.command = ["/run/current-system/sw/bin/wpctl", "set-default", String(node.id)];
+            pSetDefaultSink.running = false;
+            pSetDefaultSink.running = true;
+        }
     }
 
     Process {
@@ -4589,6 +4602,11 @@ PanelWindow {
 
     onBtConnectedNameChanged: {
         var name = root.btConnectedName;
+        if (!root.startupSettled) {
+            root.btPrevConnected = name;
+            root.btLowBattNotified = false;
+            return;
+        }
         if (name.length > 0 && name !== root.btPrevConnected) {
             root.btPrevConnected = name;
             root.btLowBattNotified = false;
@@ -4644,6 +4662,10 @@ PanelWindow {
     property string acToastKind: "charge"
 
     onAcOnlineChanged: {
+        if (!root.startupSettled) {
+            root.acPrev = root.acOnline;
+            return;
+        }
         if (root.acOnline && !root.acPrev && root.isLaptop) root.showAcToast();
         root.acPrev = root.acOnline;
     }

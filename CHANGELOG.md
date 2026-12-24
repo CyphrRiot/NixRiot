@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.34
+
+> 🎧 The Matrix reloaded the shell and forgot your headphones. No more.
+
+- Picking an output in the island now writes the choice into WirePlumber's memory as well as the shell's, so when panacea-shell goes through its reboot ritual or an update reruns the simulation, playback stays in your headphones instead of briefly escaping through the laptop speakers. Headphones survive shell restarts, updates and the next boot. The Agents had nothing to do with it.
+
 ## 4.33
 
 > 🌫️ If a track plays in a browser tab and nobody hears it, does it show up in the pill?
