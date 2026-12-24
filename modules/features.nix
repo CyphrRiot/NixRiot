@@ -47,7 +47,7 @@ let
     case "$action" in
       on|off)
         case "$feature" in
-          office|games|transmission|monero|bitcoin|claude|ssh|signal|crush|mullvad) ;;
+          office|games|transmission|monero|bitcoin|claude|ssh|signal|crush) ;;
           *) echo "unknown feature: $feature" >&2; exit 1 ;;
         esac
         ;;
@@ -66,7 +66,7 @@ let
     esac
 
     if [ ! -f "$state" ]; then
-      echo '{"office":false,"games":false,"transmission":true,"monero":false,"bitcoin":false,"claude":false,"ssh":false,"signal":false,"crush":false,"mullvad":true,"kernel":"latest","packages":[]}' > "$state"
+      echo '{"office":false,"games":false,"transmission":true,"monero":false,"bitcoin":false,"claude":false,"ssh":false,"signal":false,"crush":false,"kernel":"latest","packages":[]}' > "$state"
     fi
 
     desired="$state.desired"
@@ -126,7 +126,6 @@ in
       transmission = cfg.media.transmission;
       signal = cfg.signal;
       crush = cfg.crush;
-      mullvad = cfg.mullvad;
       claude = cfg.claude;
       ssh = cfg.ssh;
       kernel = cfg.kernel;

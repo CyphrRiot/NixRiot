@@ -2,9 +2,17 @@
 
 ## Unreleased
 
+## 4.38
+
 > 🖤 Tokyo Night, but the lights are off in the server room.
 
-- Helix now uses the NixRiot Tokyo Night theme: the same familiar syntax colours and statusline accents, on a deep `#0a0a0a` canvas that matches Text Editor and the terminal instead of the brighter stock background. The construct finally matches the rest of the desktop, no sunglasses required.
+- Helix now wears the NixRiot Tokyo Night theme: the same familiar syntax colours and statusline accents on a deep `#0a0a0a` canvas that matches Text Editor and the terminal, so the editor no longer looks like a billboard in a blackout. The server room finally matches the rest of the desk.
+
+- Clicking Connect in the Mullvad page now keeps the button on **Connecting…** and disabled while the daemon negotiates the tunnel, then flips to **Disconnect**; a failed attempt drops back to **Connect** instead of holding the button hostage for 25 seconds. The daemon negotiates, the button waits, nobody clicks twice. The tunnel remains yours.
+
+- Plugging in a second monitor no longer restarts panacea-shell and clears the table: the monitor-return restart fires only when the newly added output is the only monitor left, so the TV still comes back from zero outputs while a second display just rebinds. The shell has learned the difference between a rescue and a crowd.
+
+- The Mullvad opt-out card now tells the truth: remove `nixriot.mullvad = false;` from local.nix and update, with **Generate an Account Number** still on hand. The misleading **Open Installs** button and the leftover mullvad feature plumbing are gone; Installs is for apps, not half-remembered VPN toggles.
 
 - Every package moved: home-manager from 2026-12-23 to 2026-12-24. Updates after a pin change download and rebuild far more than usual, so give this one longer than the last few.
 

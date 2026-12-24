@@ -53,7 +53,7 @@ ColumnLayout {
                 try {
                     var d = JSON.parse(text);
                     page.info = d;
-                    if (d && d.state !== "disconnected") page.connecting = false;
+                    if (d && (d.state === "connected" || d.state === "disconnected")) page.connecting = false;
                     if (!page.seeded && d && d.available) {
                         page.seeded = true;
                         if (d.country) page.country = String(d.country);
@@ -302,7 +302,7 @@ ColumnLayout {
 
         Text {
             Layout.fillWidth: true
-            text: page.sys.tr("Mullvad VPN is not enabled on this machine. On mullvad.net choose Generate an Account Number; there is no need to download the Linux client. Then install Mullvad from Installs.")
+            text: page.sys.tr("Mullvad VPN is disabled on this machine. Remove nixriot.mullvad = false; from local.nix and update to restore it. On mullvad.net choose Generate an Account Number; there is no need to download the Linux client.")
             color: page.sys.colMuted
             wrapMode: Text.WordWrap
             font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 3 }
@@ -316,11 +316,6 @@ ColumnLayout {
                 text: page.sys.tr("Generate an Account Number")
                 primary: true
                 onClicked: page.openAccount()
-            }
-            SetButton {
-                sys: page.sys
-                text: page.sys.tr("Open Installs")
-                onClicked: { if (page.sys.openSettingsAt) page.sys.openSettingsAt("installs"); }
             }
         }
     }
@@ -360,9 +355,9 @@ ColumnLayout {
 
                 SetButton {
                     sys: page.sys
-                    text: page.connecting ? page.sys.tr("Connecting…")
+                    text: (page.connecting || page.state === "busy") ? page.sys.tr("Connecting…")
                           : page.connected ? page.sys.tr("Disconnect") : page.sys.tr("Connect")
-                    enabled: !page.busy && !page.connecting && (!page.expired || page.connected)
+                    enabled: !page.busy && !page.connecting && page.state !== "busy" && (!page.expired || page.connected)
                     onClicked: page.toggleConnection()
                 }
 

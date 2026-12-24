@@ -3,6 +3,9 @@
   programs.helix = {
     enable = osConfig.nixriot.apps;
     defaultEditor = osConfig.nixriot.apps;
+    themes = {
+      tokyonight = builtins.readFile ./helix/tokyonight.toml;
+    };
     settings = {
       theme = "tokyonight";
       editor = {

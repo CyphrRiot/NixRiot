@@ -1948,6 +1948,10 @@ PanelWindow {
         id: monitorAddedTimer
         interval: 800
         onTriggered: {
+            var n = (Hyprland.monitors && Hyprland.monitors.values)
+                    ? Hyprland.monitors.values.length
+                    : (Quickshell.screens ? Quickshell.screens.length : 0);
+            if (n > 1) return;
             pRestartShell.running = false;
             pRestartShell.running = true;
         }
