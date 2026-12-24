@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.40
+
+> 🪪 The clock checked its badge this morning. It is official now.
+
+- The digital clock's nameplate now shows the running NixRiot version next to NIXRIOT, read from /etc/nixriot-version, so the widget matches the release the machine is actually on; if the version file is missing it falls back to plain NIXRIOT. The clock is no longer coy about which timeline it is in.
+
 ## 4.39
 
 > ☁️ The clouds were real all along. The old forecast model owes them an apology.

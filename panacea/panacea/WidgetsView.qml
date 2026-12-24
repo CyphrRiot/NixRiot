@@ -354,7 +354,7 @@ Item {
                     anchors.top: parent.top
                     anchors.topMargin: 13
                     visible: view.clockMode !== "analog"
-                    text: "NIXRIOT"
+                    text: view.sys && view.sys.installedVersion ? "NIXRIOT v" + view.sys.installedVersion : "NIXRIOT"
                     color: view.sys ? Qt.rgba(view.sys.colFg.r, view.sys.colFg.g, view.sys.colFg.b, 0.4) : "#666666"
                 }
 
