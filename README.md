@@ -3,7 +3,7 @@
 ![NixRiot](docs/img/banner.webp)
 
 ![Status](https://img.shields.io/badge/status-release-9a2eef?labelColor=1b2b34)
-![Version](https://img.shields.io/badge/version-4.35-9a2eef?labelColor=1b2b34)
+![Version](https://img.shields.io/badge/version-4.36-9a2eef?labelColor=1b2b34)
 ![Platform](https://img.shields.io/badge/platform-NixOS-9a2eef?logo=nixos&logoColor=white&labelColor=1b2b34)
 ![Shell](https://img.shields.io/badge/shell-Hyprland-9a2eef?logo=hyprland&logoColor=9a2eef&labelColor=1b2b34)
 ![UI](https://img.shields.io/badge/UI-Quickshell-9a2eef?labelColor=1b2b34)
@@ -140,9 +140,10 @@ Curated to be correct. No config drama, no package fights, no Linux copium.
 - **📡 Signal Desktop** is opt-in from Installs.
 - **💳 Crypto** (opt-in): Monero GUI, Bitcoin Core. GlyphRiot is installed by
   default.
-- **🛡️ Mullvad VPN** is opt-in from Installs: daemon, `mullvad` CLI and a
-  native **Settings → Network → Mullvad** manager for status, account login,
-  location and toggles. No Electron app runs.
+- **🛡️ Mullvad VPN** is installed by default as daemon and `mullvad` CLI, with
+  a native **Settings → Network → Mullvad** manager for status, account login,
+  location and toggles. No Electron app runs. Disable with `nixriot.mullvad =
+  false;` in `local.nix` if you do not want it.
 - **🔒 Security**: firewall, sysctl hardening, MAC randomization, and optional
   fingerprint unlock. Fingerprint readers are detected automatically and
   **Settings → Security → Fingerprint** only appears when one is present: enroll
@@ -749,9 +750,9 @@ back up; the flake never ships them.
 
 ## VPN
 
-Mullvad VPN is opt-in from **Settings → Installs**. No Electron app is
-installed; the daemon, the `mullvad` CLI and **Settings → Network → Mullvad**
-do everything:
+Mullvad VPN is installed by default (daemon and CLI, no Electron app). The
+daemon, the `mullvad` CLI and **Settings → Network → Mullvad** do everything.
+Set `nixriot.mullvad = false;` in `local.nix` to remove it.
 
 - connection status with relay and location, **Connect** / **Disconnect**,
   and **Reload** to switch to the next relay in the current city;

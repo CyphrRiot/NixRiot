@@ -12,7 +12,6 @@ let
     // lib.optionalAttrs (features ? ssh) { ssh = features.ssh; }
     // lib.optionalAttrs (features ? signal) { signal = features.signal; }
     // lib.optionalAttrs (features ? crush) { crush = features.crush; }
-    // lib.optionalAttrs (features ? mullvad) { mullvad = features.mullvad; }
     // lib.optionalAttrs (features ? kernel) { kernel = features.kernel; }
     // lib.optionalAttrs
          (features ? monero || features ? bitcoin)

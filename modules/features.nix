@@ -66,7 +66,7 @@ let
     esac
 
     if [ ! -f "$state" ]; then
-      echo '{"office":false,"games":false,"transmission":true,"monero":false,"bitcoin":false,"claude":false,"ssh":false,"signal":false,"crush":false,"mullvad":false,"kernel":"latest","packages":[]}' > "$state"
+      echo '{"office":false,"games":false,"transmission":true,"monero":false,"bitcoin":false,"claude":false,"ssh":false,"signal":false,"crush":false,"mullvad":true,"kernel":"latest","packages":[]}' > "$state"
     fi
 
     desired="$state.desired"

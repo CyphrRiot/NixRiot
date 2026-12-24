@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.36
+
+> 🛰️ Mullvad is no longer a guest. It lives here now.
+
+- Mullvad is installed by default on every NixRiot machine: daemon and `mullvad` CLI, no Electron, no opt-in toggle in Installs. The native Settings → Network → Mullvad manager is there from first boot; existing account, relay, Auto-connect and Lockdown state is picked up where the daemon left it. Set `nixriot.mullvad = false;` in `local.nix` if you want it gone. The Agents keep a spare key under the mat.
+
 ## 4.35
 
 > 🕶️ The Matrix does not need an Electron window to keep your tunnel alive.

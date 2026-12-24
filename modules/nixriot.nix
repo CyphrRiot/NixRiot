@@ -139,7 +139,11 @@ in
 
     crush = lib.mkEnableOption "the Crush AI assistant";
 
-    mullvad = lib.mkEnableOption "the Mullvad VPN app";
+    mullvad = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Install the Mullvad daemon and CLI (no GUI); set false to omit it.";
+    };
 
     plymouthLogo = lib.mkOption {
       type = lib.types.path;
