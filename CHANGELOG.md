@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+> 🖤 Tokyo Night, but the lights are off in the server room.
+
+- Helix now uses the NixRiot Tokyo Night theme: the same familiar syntax colours and statusline accents, on a deep `#0a0a0a` canvas that matches Text Editor and the terminal instead of the brighter stock background. The construct finally matches the rest of the desktop, no sunglasses required.
+
+- Every package moved: home-manager from 2026-12-23 to 2026-12-24. Updates after a pin change download and rebuild far more than usual, so give this one longer than the last few.
+
 ## 4.37
 
 > 📺 The monitor came back online. Neo did not have to climb down the rabbit hole to turn the pill back on.
