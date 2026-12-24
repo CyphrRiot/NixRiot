@@ -451,6 +451,13 @@ PanelWindow {
     // ------------------------------------------------------------------ sounds
     property bool hasFingerprint: false
     property bool hasFprintDevice: false
+    property bool hasMullvad: false
+    Process {
+        id: pMullvadDetect
+        running: true
+        command: ["sh", "-c", "command -v mullvad >/dev/null 2>&1"]
+        onExited: (code, status) => root.hasMullvad = code === 0
+    }
     Process {
         id: pFpDetect
         command: ["sh", "-c",
@@ -1784,6 +1791,10 @@ PanelWindow {
     }
     function openVpnApp() {
         if (!cfg.vpnPreferredClient) { togglePage("vpn"); return; }
+        if (String(cfg.vpnPreferredClient).toLowerCase().indexOf("mullvad") >= 0) {
+            root.openSettingsAt("mullvad");
+            return;
+        }
         vpnClient.command = ["gio", "launch", cfg.vpnPreferredClient];
         vpnClient.running = false;
         vpnClient.running = true;

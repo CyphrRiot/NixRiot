@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 4.35
+
+> 🕶️ The Matrix does not need an Electron window to keep your tunnel alive.
+
+- Mullvad is now a native part of NixRiot, no Electron anywhere. The GUI package is gone; the daemon and `mullvad` CLI stay, and **Settings → Network → Mullvad** does the job: status, connect and disconnect, account with masked number and 15-second Reveal, expiry and expired warnings with Add time, country/city dropdowns prefilled from the current constraint, Auto-connect, Lockdown mode, LAN sharing, Refresh to pull the latest relay list and Reload to hop to the next relay in the current city.
+- The generic VPN settings page is gone; the Network group is just Networking and Mullvad. If Mullvad is not enabled yet, the page still appears and tells you to Generate an Account Number on mullvad.net (no Linux app download needed) and points to Installs. The island VPN chip opens the Mullvad page and its power button still controls the daemon directly.
+- Mullvad actions no longer leave "Setting relay location…" on screen forever, relay failures surface the daemon's real message, and an account with no time left is flagged in red with Connect and Reload disabled until time is added. The Agents checked the tunnel from their side; it is clean.
+
 ## 4.34
 
 > 🎧 The Matrix reloaded the shell and forgot your headphones. No more.

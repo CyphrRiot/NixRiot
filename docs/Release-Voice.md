@@ -68,7 +68,14 @@ This is the core discipline.
 **Retired.** Do not use these again until the ledger says otherwise:
 
 - "the flock" in any form.
-- "the matrix", "the Turing police", "the construct".
+
+**Current direction (user, 2026-12-23):** have fun every time. Sci-fi, the
+Matrix, the Turing police, cyberpunk, hackers, noir and other genre motifs are
+welcome and should appear generously, rotating sources and shapes so they do
+not become wallpaper. Flamingos are now seasoning, not a staple: use them
+sparsely (at most one line occasionally, not every bullet or every release).
+The same tone applies to the README: story, sci-fi, Matrix, Turing police and
+other playful references, with sparse flamingos and no em dashes.
 
 ## 6. Structure, for this repo
 
@@ -114,4 +121,17 @@ Append one line per release so the next writer can rotate.
 3.5   demoted mouse         deadpan office memo
 3.6   records and singles   vinyl, 7 inch vs 12 inch
 3.7   be kind, rewind       VHS, and the updater refusing to go backwards
+4.20  words, finally polite settings subtitles, plain English
+4.21  operator threshold    passphrase policy, own the key
+4.23  rounder sun           weather glyphs and titles
+4.24  first-class finger    fingerprint, Security tab
+4.25  TV sleeps, pill wakes monitor placeholder and restart
+4.29  title scrolls         media marquee, LED meter, mpv tone curve
+4.30  hand-written conf     managed mpv.conf migration
+4.31  LED columns           cava block meter
+4.33  browser tab ghost     paused MPRIS filter, empty deck
+4.34  matrix reloaded       audio sink survives shell restart
 ```
+
+New notes should add their line here, and mention the register used in the
+epigraph.

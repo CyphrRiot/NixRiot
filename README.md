@@ -3,7 +3,7 @@
 ![NixRiot](docs/img/banner.webp)
 
 ![Status](https://img.shields.io/badge/status-release-9a2eef?labelColor=1b2b34)
-![Version](https://img.shields.io/badge/version-4.34-9a2eef?labelColor=1b2b34)
+![Version](https://img.shields.io/badge/version-4.35-9a2eef?labelColor=1b2b34)
 ![Platform](https://img.shields.io/badge/platform-NixOS-9a2eef?logo=nixos&logoColor=white&labelColor=1b2b34)
 ![Shell](https://img.shields.io/badge/shell-Hyprland-9a2eef?logo=hyprland&logoColor=9a2eef&labelColor=1b2b34)
 ![UI](https://img.shields.io/badge/UI-Quickshell-9a2eef?labelColor=1b2b34)
@@ -140,8 +140,9 @@ Curated to be correct. No config drama, no package fights, no Linux copium.
 - **📡 Signal Desktop** is opt-in from Installs.
 - **💳 Crypto** (opt-in): Monero GUI, Bitcoin Core. GlyphRiot is installed by
   default.
-- **🛡️ Mullvad VPN** is opt-in from Installs: daemon and desktop app, GUI in
-  the launcher and `mullvad` on the command line.
+- **🛡️ Mullvad VPN** is opt-in from Installs: daemon, `mullvad` CLI and a
+  native **Settings → Network → Mullvad** manager for status, account login,
+  location and toggles. No Electron app runs.
 - **🔒 Security**: firewall, sysctl hardening, MAC randomization, and optional
   fingerprint unlock. Fingerprint readers are detected automatically and
   **Settings → Security → Fingerprint** only appears when one is present: enroll
@@ -556,7 +557,7 @@ searches them by name and by what they contain. There are eight groups:
 | **Appearance** | Look, Windows, Motion, Weather |
 | **Controls** | Quick Settings, Launcher, Notifications |
 | **Devices** | Display, Input, Bluetooth, Power |
-| **Network** | Networking, VPN |
+| **Network** | Networking, Mullvad |
 | **Security** | Lock Screen, Remote Access, Fingerprint |
 | **Maintenance** | Update, Installs, Backup, Image |
 | **System** | About, Kernel |
@@ -748,9 +749,25 @@ back up; the flake never ships them.
 
 ## VPN
 
-Mullvad VPN is opt-in from **Settings → Installs**. Once installed, the daemon
-starts at boot and the desktop app is in the app launcher. The `mullvad` command
-line works too:
+Mullvad VPN is opt-in from **Settings → Installs**. No Electron app is
+installed; the daemon, the `mullvad` CLI and **Settings → Network → Mullvad**
+do everything:
+
+- connection status with relay and location, **Connect** / **Disconnect**,
+  and **Reload** to switch to the next relay in the current city;
+- **Account**: masked number (Reveal shows it for 15 seconds), expiry date,
+  expired warning with **Add time**, login by account number (sent over stdin,
+  never stored) and Log out;
+- **Location**: country and city dropdowns, prefilled with the current relay
+  constraint; **Use this location** applies it and **Refresh** pulls the latest
+  relay list from Mullvad;
+- **Options**: Auto-connect, Lockdown mode and Local network sharing.
+
+If Mullvad is not enabled yet, the Mullvad page still appears and offers
+**Generate an Account Number** (opens mullvad.net; there is no Linux app to
+download) and **Open Installs**.
+
+The `mullvad` command line works too:
 
 ```sh
 sudo mullvad account login
@@ -764,9 +781,8 @@ there. It is not accepted as a command-line argument.
 
 The pill's VPN panel is a status readout: it reports whether a tunnel is up (it
 detects Mullvad's `wg0-mullvad` interface), and the header chip shows the exit
-city when connected. Clicking the chip opens the selected client; connect and
-pick a server there. The power button on the island's VPN page also connects and
-disconnects a chosen client or profile.
+city when connected. Clicking the chip opens the Mullvad page in Settings; the
+power button on the island's VPN page connects and disconnects it directly.
 
 For a WireGuard config (the OpenRiot workflow), set
 `nixriot.wireguard.enable = true;` in

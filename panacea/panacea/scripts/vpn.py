@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Discover NetworkManager VPN profiles and report their connection state."""
-import json, os, pathlib, shlex, shutil, subprocess, sys, urllib.request
+import datetime, json, os, pathlib, shlex, shutil, subprocess, sys, urllib.request
 
 def nm(*args):
     return subprocess.run(['nmcli', *args], text=True, capture_output=True, timeout=15, check=True).stdout
@@ -45,8 +45,145 @@ def mullvad_state():
     if 'connected' in out: return 'connected'
     return None
 
+def mullvad_out(*args):
+    proc = subprocess.run(['mullvad', *args], text=True, capture_output=True, timeout=10)
+    return (proc.stdout or '').strip()
+
+def mullvad_info():
+    if not shutil.which('mullvad'):
+        return {'available': False}
+    status = mullvad_out('status')
+    low = status.casefold()
+    state = 'connected' if low.startswith('connected') else 'busy' if ('connecting' in low or 'disconnecting' in low) else 'disconnected'
+    relay = ''
+    location = ''
+    for line in status.splitlines():
+        s = line.strip()
+        if s.startswith('Relay:'): relay = s.split(':', 1)[1].strip()
+        if s.startswith('Visible location:'): location = s.split(':', 1)[1].split('. IPv4', 1)[0].strip()
+    ac = 'on' in mullvad_out('auto-connect', 'get').casefold()
+    lock = mullvad_out('lockdown-mode', 'get').casefold().endswith('on')
+    lan = 'allow' in mullvad_out('lan', 'get').casefold()
+    account = ''
+    expiry = ''
+    acc = mullvad_out('account', 'get')
+    for line in acc.splitlines():
+        s = line.strip()
+        if s.lower().startswith('mullvad account:'):
+            account = s.split(':', 1)[1].strip()
+        elif s.lower().startswith('expires at:'):
+            expiry = s.split(':', 1)[1].strip()
+        elif 'not logged in' in s.lower() or 'no account' in s.lower():
+            account = ''
+    constraint_country = ''
+    constraint_city = ''
+    for line in mullvad_out('relay', 'get').splitlines():
+        s = line.strip()
+        if not s.startswith('Location:'):
+            continue
+        val = s.split(':', 1)[1].strip()
+        parts = [p.strip() for p in val.split(',')]
+        if parts and parts[0].startswith('city '):
+            constraint_city = parts[0].split()[1]
+            if len(parts) > 1:
+                constraint_country = parts[1]
+        elif parts and parts[0].startswith('country '):
+            constraint_country = parts[0].split()[1]
+        break
+    digits = ''.join(ch for ch in account if ch.isdigit())
+    masked = ''
+    if len(digits) >= 4:
+        masked = '•••• •••• •••• ' + digits[-4:]
+    elif digits:
+        masked = '••••'
+    expired = False
+    if account:
+        low_acc = acc.lower()
+        if 'no time left' in low_acc or 'expired' in low_acc:
+            expired = True
+        elif expiry and expiry.lower() != 'never':
+            try:
+                dt = datetime.datetime.fromisoformat(expiry.replace('Z', '+00:00'))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=datetime.timezone.utc)
+                expired = dt <= datetime.datetime.now(datetime.timezone.utc)
+            except ValueError:
+                pass
+    return {'available': True, 'state': state, 'relay': relay, 'location': location,
+            'autoConnect': ac, 'lockdown': lock, 'lan': lan,
+            'account': masked, 'expiry': expiry, 'expired': expired,
+            'country': constraint_country, 'city': constraint_city}
+
+def mullvad_relays():
+    out = mullvad_out('relay', 'list')
+    countries = []
+    cur = None
+    cur_city = None
+    for line in out.splitlines():
+        if not line.strip():
+            continue
+        if not line.startswith(('\t', ' ')):
+            m = line.strip().rsplit(' (', 1)
+            if len(m) == 2 and m[1].endswith(')'):
+                cur = {'code': m[1][:-1], 'name': m[0], 'cities': []}
+                countries.append(cur)
+                cur_city = None
+        elif line.startswith('\t') and not line.startswith('\t\t') and cur is not None:
+            part = line.strip().split(' @ ', 1)[0]
+            m = part.rsplit(' (', 1)
+            if len(m) == 2 and m[1].endswith(')'):
+                cur_city = {'code': m[1][:-1], 'name': m[0], 'hostnames': []}
+                cur['cities'].append(cur_city)
+        elif line.startswith('\t\t') and cur_city is not None:
+            host = line.strip().split()[0]
+            if '-wg-' in host or host.count('-') >= 3:
+                cur_city['hostnames'].append(host)
+    return {'countries': countries}
+
+def mullvad_next_relay():
+    info = mullvad_info()
+    country = info.get('country') or ''
+    city = info.get('city') or ''
+    if not country or not city:
+        return {'ok': False, 'error': 'No city constraint set'}
+    data = mullvad_relays()
+    hosts = []
+    for c in data['countries']:
+        if c['code'] != country:
+            continue
+        for ci in c['cities']:
+            if ci['code'] == city:
+                hosts = ci.get('hostnames', [])
+    if not hosts:
+        return {'ok': False, 'error': 'No relays found for the current city'}
+    cur_host = info.get('relay') or ''
+    idx = hosts.index(cur_host) if cur_host in hosts else -1
+    nxt = hosts[(idx + 1) % len(hosts)]
+    try:
+        subprocess.run(['mullvad', 'relay', 'set', 'location', nxt],
+                       text=True, capture_output=True, timeout=30, check=True)
+        if info.get('state') == 'connected':
+            subprocess.run(['mullvad', 'reconnect'],
+                           text=True, capture_output=True, timeout=30, check=True)
+    except subprocess.SubprocessError:
+        return {'ok': False, 'error': 'Mullvad did not switch relay'}
+    return {'ok': True, 'relay': nxt}
+
 def main():
     op=sys.argv[1] if len(sys.argv)>1 else 'list'
+    if op == 'mullvad-info':
+        return mullvad_info()
+    if op == 'mullvad-account':
+        if not shutil.which('mullvad'):
+            return {'account': ''}
+        for line in mullvad_out('account', 'get').splitlines():
+            if line.strip().lower().startswith('mullvad account:'):
+                return {'account': line.split(':', 1)[1].strip()}
+        return {'account': ''}
+    if op == 'mullvad-relays':
+        return mullvad_relays()
+    if op == 'mullvad-next-relay':
+        return mullvad_next_relay()
     if op in ('client-status', 'client-toggle'):
         client = pathlib.Path(sys.argv[2])
         stem = client.stem.casefold()
@@ -101,9 +238,18 @@ def main():
                 executable=data.get('TryExec') or (argv[0] if argv else '')
                 if not executable or not shutil.which(executable): continue
                 key=name.casefold()
+                if 'mullvad' in key or 'mullvad' in file.stem.casefold(): continue
                 if key not in seen:
                     seen.add(key); apps.append({'name':name,'desktop':str(file)})
             except (OSError, ValueError): pass
-    return {'profiles':profiles(),'apps':apps,'networkManager':bool(shutil.which('nmcli')),'tunnelActive':tunnel_active()}
-try: print(json.dumps(main(),ensure_ascii=False))
-except Exception as e: print(json.dumps({'error':str(e)},ensure_ascii=False))
+    if shutil.which('mullvad'):
+        apps.append({'name':'Mullvad','desktop':'mullvad'})
+    return {'profiles':profiles(),'apps':apps,'networkManager':bool(shutil.which('nmcli')),'tunnelActive':tunnel_active(),'mullvad':bool(shutil.which('mullvad'))}
+try:
+    _r = main()
+    print(json.dumps(_r,ensure_ascii=False))
+    if isinstance(_r,dict) and _r.get('error'):
+        sys.exit(1)
+except Exception as e:
+    print(json.dumps({'error':str(e)},ensure_ascii=False))
+    sys.exit(1)

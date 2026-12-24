@@ -57,7 +57,7 @@
 
     services.mullvad-vpn = {
       enable = config.nixriot.mullvad;
-      gui.enable = config.nixriot.mullvad;
+      gui.enable = false;
     };
 
     environment.sessionVariables = {

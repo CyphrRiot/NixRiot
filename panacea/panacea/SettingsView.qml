@@ -158,8 +158,9 @@ Item {
         { id: "net",     title: view.sys.tr("Networking"),     g: 0xF05A9, page: "SetNetwork.qml",
           sub: view.sys.tr("Wireless networks in range and saved networks."),
           keys: "network networking wifi wireless ssid signal security dns gateway address ip connect disconnect forget" },
-        { id: "vpn", title: "VPN", g: 0xF0582, page: "SetVpn.qml",
-          sub: view.sys.tr("Client and profile for one-click connection."), keys: "vpn happ hiddify clash proxy" },
+        { id: "mullvad", title: "Mullvad", g: 0xF0582, page: "SetMullvad.qml",
+          sub: view.sys.tr("Account, location and connection options for the Mullvad daemon."),
+          keys: "mullvad vpn account relay location auto-connect lockdown lan wireguard" },
         { id: "update",  title: view.sys.tr("Update"),         g: 0xF0450, page: "SetUpdate.qml",
           sub: view.sys.tr("Check for a newer release and install it."),
           keys: "update upgrade version check release" },
@@ -178,14 +179,15 @@ Item {
         { id: "appearance", title: view.sys.tr("Appearance"), g: 0xF03D8, pages: ["look", "windows", "motion", "weather"] },
         { id: "controls", title: view.sys.tr("Controls"), g: 0xF062E, pages: ["cc", "launch", "notif"] },
         { id: "devices", title: view.sys.tr("Devices"), g: 0xF0379, pages: ["display", "input", "bt", "power"] },
-        { id: "network", title: view.sys.tr("Network"), g: 0xF05A9, pages: ["net", "vpn"] },
+        { id: "network", title: view.sys.tr("Network"), g: 0xF05A9, pages: ["net", "mullvad"] },
         { id: "security", title: view.sys.tr("Security"), g: 0xF033E, pages: ["lock", "ssh", "fingerprint"] },
         { id: "maintenance", title: view.sys.tr("Maintenance"), g: 0xF0450, pages: ["update", "installs", "backup", "iso"] },
         { id: "system", title: view.sys.tr("System"), g: 0xF0493, pages: ["system", "kernel"] }
     ]
 
     function sectionAvailable(s) {
-        return s.id !== "fingerprint" || Boolean(view.sys && view.sys.hasFingerprint);
+        if (s.id === "fingerprint") return Boolean(view.sys && view.sys.hasFingerprint);
+        return true;
     }
     function groupForPage(pageId) {
         for (var i = 0; i < groups.length; i++)

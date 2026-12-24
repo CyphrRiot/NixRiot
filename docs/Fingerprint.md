@@ -1,5 +1,13 @@
 # Fingerprint plan
 
+Status: **implemented** (4.24–4.26 era; live-tested on x1). The runtime design
+below is the source of truth; `AGENTS.md` section 2 carries the implementation
+map (gate script in `modules/nixriot.nix`, PAM rules on login/sudo/polkit-1/
+sddm/swaylock, marker `/var/lib/nixriot/fingerprint-auth`, `panacea-root
+fingerprint on|off`, hidden Settings → Security → Fingerprint page
+`SetFingerprint.qml`, detection in `shell.qml` `pFpDetect`, polkit auth overlay
+`panacea-auth`). Keep the notes below for the rationale and the security rules.
+
 Goal: a fingerprint reader that works without editing Nix files. Plug it in,
 open Settings, enroll a finger, switch fingerprint unlocking on, and use it for
 login, sudo and polkit. No rebuild between those steps.

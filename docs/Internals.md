@@ -42,10 +42,12 @@ Last updated: 2026-11-24.
 7. **UEFI only.** systemd-boot, Secure Boot off. BIOS is not supported.
 8. **No greeter.** `nixriot.autologin` logs the user in; the lock screen is the
    gate. SDDM theme work was dropped for this reason.
-9. **Music is Lollypop.** The pill reads MPRIS and nothing else; `mpd` speaks no
-   MPRIS, so `mpd`/`rmpc` were removed. Images open in the pill's own viewer
-   (`panacea-media.desktop`), video in `mpv` with `mpvScripts.mpris`. Audio MIME
-   types are left unset so Lollypop wins from its own desktop entry.
+9. **Music is Gapless (binary `g4music`) and mpv-music/play-music.** The pill
+   reads MPRIS and nothing else; `mpd` speaks no MPRIS, so `mpd`/`rmpc` were
+   removed. Images open in the pill's own viewer (`panacea-media.desktop`),
+   video in `mpv` with `mpvScripts.mpris` and uosc; audio MIME types are left
+   unset so Gapless wins from its own desktop entry. Media Player uses the
+   "Media Player" desktop entry shadowing mpv's upstream one.
 10. **Mullvad ships with its GUI.** The pill's VPN panel (`vpn.py`) only
     *reports*: it lists NetworkManager profiles and detects tunnel interfaces
     (`wg*`, `tun*`, names starting with `mullvad`, ...). It never connects.
@@ -54,8 +56,11 @@ Last updated: 2026-11-24.
     `lock.qml` and `shell.qml` both use `PamContext { config: "swaylock" }`.
 12. **No default password, no default username.** The installer asks for both.
 13. **GlyphRiot is installed by default** and can be disabled with
-    `nixriot.crypto.glyphriot = false;`. Fingerprint remains opt-in
-    (`nixriot.fingerprint.{enable,pam,tod}`).
+    `nixriot.crypto.glyphriot = false;`. Fingerprint is first-class and
+    runtime-gated since 4.24: `fprintd` runs on desktops, the reader page is
+    hidden until detected, and the PAM gate reads the marker and lid. Legacy
+    `nixriot.fingerprint.{enable,pam,tod}` remain for non-desktop/TOD hosts
+    (`pam` is superseded by the runtime marker).
 14. **Zed is not installed.** If it is wanted, it is a one-line option plus a
     writable `~/.config/zed/settings.json` so Panacea's `palette.sh` can theme
     it. Helix and Crush are the defaults.
@@ -84,10 +89,14 @@ Last updated: 2026-11-24.
     (`hypr/hyprsunset.conf`) instead of being forced to 5000K at boot, so the
     screen is neutral until you ask. `hyprsunset` applies the filter through
     CTM, so screenshots and recordings carry it.
-18. **Fingerprint stays opt-in, with a decided design for when it is not.** All
-    three options are off today (`nixriot.fingerprint.{enable,pam,tod}`), so the
-    daemon is not even started and nothing can interfere with login. Omarchy
-    does it at runtime instead, and that is the model to copy:
+18. **Fingerprint is implemented as a runtime feature (4.24+); the design below
+    is the original decision and remains the rationale.** `services.fprintd`
+    runs on desktops, `pam_exec` gate (shell builtins only) sits before
+    `pam_fprintd` on login/sudo/polkit-1/sddm/swaylock, marker
+    `/var/lib/nixriot/fingerprint-auth` is toggled by `panacea-root fingerprint
+    on|off`, and **Settings → Security → Fingerprint** (last tab) appears only
+    when a reader is detected. Old `nixriot.fingerprint.{enable,pam,tod}`
+    options stay for non-desktop/TOD hosts. The original Omarchy-inspired plan:
     - Detect the reader from sysfs, before fprintd exists. Match USB vendor IDs
       (`27c6` Goodix, `138a` Validity, `06cb` Synaptics, `08ff` AuthenTec,
       `1c7a` EgisTec, `147e` Upek) plus a vendor-independent product string
