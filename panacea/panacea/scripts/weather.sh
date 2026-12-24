@@ -18,36 +18,6 @@ fail() { printf 'err=%s\n' "$1"; exit 0; }
 command -v curl >/dev/null 2>&1 || fail "no-curl"
 command -v jq   >/dev/null 2>&1 || fail "no-jq"
 
-if [ -n "$KEY" ]; then
-    case "$CITY" in
-        [0-9]*) FIELD="zip=$CITY" ;;
-        *) FIELD="q=$CITY" ;;
-    esac
-
-    body=$(curl -sS --connect-timeout 5 --max-time 12 --get \
-        --data-urlencode "$FIELD" \
-        --data-urlencode "appid=$KEY" \
-        --data-urlencode "units=$UNITS" \
-        --data-urlencode "lang=$LANG_" \
-        "https://api.openweathermap.org/data/2.5/weather" 2>/dev/null)
-
-    code=$(printf '%s' "$body" | jq -r '.cod // empty' 2>/dev/null)
-    if [ "$code" = "200" ]; then
-        printf '%s' "$body" | jq -r '
-            "temp="     + ((.main.temp        // 0) | round | tostring),
-            "feels="    + ((.main.feels_like  // 0) | round | tostring),
-            "humidity=" + ((.main.humidity    // 0) | round | tostring),
-            "pressure=" + ((.main.pressure    // 0) | round | tostring),
-            "wind="     + ((.wind.speed       // 0) * 10 | round / 10 | tostring),
-            "clouds="   + ((.clouds.all       // 0) | round | tostring),
-            "cond="     + (.weather[0].main        // ""),
-            "desc="     + (.weather[0].description // ""),
-            "icon="     + (.weather[0].icon        // ""),
-            "city="     + (.name                   // "")
-        ' 2>/dev/null && exit 0
-    fi
-fi
-
 city_name="${CITY%%,*}"
 geo=$(curl -sS --connect-timeout 5 --max-time 10 --get \
     --data-urlencode "name=$city_name" \
@@ -67,7 +37,7 @@ temp_unit=""
 [ "$UNITS" = "imperial" ] && { temp_unit="&temperature_unit=fahrenheit&wind_speed_unit=mph"; }
 
 m_body=$(curl -sS --connect-timeout 5 --max-time 12 \
-    "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m,cloud_cover$temp_unit" 2>/dev/null)
+    "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m,cloud_cover&models=ecmwf_ifs025$temp_unit" 2>/dev/null)
 
 [ -n "$m_body" ] || fail "network"
 

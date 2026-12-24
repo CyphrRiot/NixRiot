@@ -30,7 +30,9 @@ Item {
     readonly property bool hasWeather: Boolean(view.sys && view.sys.cfg && String(view.sys.cfg.weatherCity || "").trim().length > 0)
     readonly property string rainChance: {
         var f = view.sys ? view.sys.weatherForecastData : null;
+        var h = f && f.hourly && f.hourly.length ? f.hourly[0] : null;
         var d = f && f.daily && f.daily.length ? f.daily[0] : null;
+        if (h && h.pop !== undefined) return String(h.pop) + "%";
         return d && d.pop !== undefined ? String(d.pop) + "%" : "--%";
     }
 
@@ -442,7 +444,7 @@ Item {
 
                             Text {
                                 Layout.alignment: Qt.AlignTop
-                                Layout.topMargin: 1
+                                Layout.topMargin: -6
                                 text: "°"
                                 color: view.sys ? view.sys.colFg : "#ffffff"
                                 font { family: view.sys ? view.sys.fontFam : "sans-serif"; pixelSize: 28 }

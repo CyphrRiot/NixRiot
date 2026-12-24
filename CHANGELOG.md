@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 4.39
+
+> ☁️ The clouds were real all along. The old forecast model owes them an apology.
+
+- Weather now asks Open-Meteo for its ECMWF model for both the current reading and the forecast, instead of letting the OpenWeatherMap key branch call a 25,000-foot overcast Clear Sky. The high cloud deck over the valley finally gets a name.
+
+- RAIN in the weather widget is now the current hour's precipitation chance from the hourly forecast instead of today's daily maximum; the daily maximum stays as the fallback. The next hour no longer has to share a percentage with the whole day.
+
+- The degree symbol on the weather card has moved up to the top of the dot-matrix numbers, where it belongs, instead of loitering halfway down the temperature.
+
+- Crush moved from 1.2.0 to 1.2.1.
+
 ## 4.38
 
 > 🖤 Tokyo Night, but the lights are off in the server room.

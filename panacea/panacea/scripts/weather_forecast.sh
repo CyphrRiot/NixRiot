@@ -32,31 +32,6 @@ lon=""
 res_name=""
 admin1=""
 
-if [ -n "$KEY" ]; then
-    case "$CITY" in
-        [0-9]*) OW_FIELD="zip=$CITY" ;;
-        *) OW_FIELD="q=$CITY" ;;
-    esac
-
-    ow_data=$(curl -sS --connect-timeout 5 --max-time 10 --get \
-        --data-urlencode "$OW_FIELD" \
-        --data-urlencode "appid=$KEY" \
-        --data-urlencode "units=$UNITS" \
-        --data-urlencode "lang=$LANG_" \
-        "https://api.openweathermap.org/data/2.5/weather" 2>/dev/null)
-
-    if [ "$(printf '%s' "$ow_data" | jq -r '.cod // empty' 2>/dev/null)" = "200" ]; then
-        lat=$(printf '%s' "$ow_data" | jq -r '.coord.lat // empty')
-        lon=$(printf '%s' "$ow_data" | jq -r '.coord.lon // empty')
-        res_name=$(printf '%s' "$ow_data" | jq -r '.name // empty')
-        ow_country=$(printf '%s' "$ow_data" | jq -r '.sys.country // empty')
-        if [ "$ow_country" = "RU" ] && [ "$res_name" = "Gusev" ]; then
-            admin1="Kaliningrad Oblast"
-            res_name="Gusev"
-        fi
-    fi
-fi
-
 if [ -z "$lat" ] || [ -z "$lon" ]; then
     city_clean="${CITY%%,*}"
     geo=$(curl -sS --connect-timeout 5 --max-time 10 --get \
@@ -93,7 +68,7 @@ temp_unit=""
 [ "$UNITS" = "imperial" ] && { temp_unit="&temperature_unit=fahrenheit&wind_speed_unit=mph"; }
 
 raw=$(curl -sS --connect-timeout 5 --max-time 12 \
-    "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m,cloud_cover&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,precipitation_probability,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=7$temp_unit" 2>/dev/null)
+    "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m,cloud_cover&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,precipitation_probability,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=7&models=ecmwf_ifs025$temp_unit" 2>/dev/null)
 
 [ -n "$raw" ] || {
     if [ -s "$CACHE_FILE" ]; then cat "$CACHE_FILE"; exit 0; fi
