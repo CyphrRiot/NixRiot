@@ -506,6 +506,10 @@ ColumnLayout {
             BindRow { bindId: "resizeRight"; label: page.sys.tr("Increase width") }
             BindRow { bindId: "resizeUp"; label: page.sys.tr("Decrease height") }
             BindRow { bindId: "resizeDown"; label: page.sys.tr("Increase height") }
+            BindRow { bindId: "nudgeLeft"; label: page.sys.tr("Nudge window left") }
+            BindRow { bindId: "nudgeRight"; label: page.sys.tr("Nudge window right") }
+            BindRow { bindId: "nudgeUp"; label: page.sys.tr("Nudge window up") }
+            BindRow { bindId: "nudgeDown"; label: page.sys.tr("Nudge window down") }
 
             Head { text: page.sys.tr("Workspaces") }
             BindRow { bindId: "emptyWorkspace";   label: page.sys.tr("Empty workspace") }

@@ -36,6 +36,55 @@ Item {
         return d && d.pop !== undefined ? String(d.pop) + "%" : "--%";
     }
 
+    // Material Design Icons codepoints for holiday corner glyphs.
+    function easterDate(year) {
+        var a = year % 19;
+        var b = Math.floor(year / 100);
+        var c = year % 100;
+        var d = Math.floor(b / 4);
+        var e = b % 4;
+        var f = Math.floor((b + 8) / 25);
+        var g = Math.floor((b - f + 1) / 3);
+        var h = (19 * a + b - d - g + 15) % 30;
+        var i = Math.floor(c / 4);
+        var k = c % 4;
+        var l = (32 + 2 * e + 2 * i - h - k) % 7;
+        var m = Math.floor((a + 11 * h + 22 * l) / 451);
+        return {
+            month: Math.floor((h + l - 7 * m + 114) / 31),
+            day: ((h + l - 7 * m + 114) % 31) + 1
+        };
+    }
+
+    readonly property string holidayGlyph: {
+        var _ = view.sys && view.sys.dayNum;
+        var now = new Date();
+        var month = now.getMonth() + 1;
+        var day = now.getDate();
+        var wd = now.getDay();
+
+        if (month === 1 && day === 1) return String.fromCodePoint(0xF1056);   // party-popper
+        if (month === 2 && day === 14) return String.fromCodePoint(0xF02D1);  // heart
+        if (month === 3 && day === 17) return String.fromCodePoint(0xF0816);  // clover
+        if (month === 4 && day === 1) return String.fromCodePoint(0xF0C78);   // emoticon-wink
+        if (month === 4 && day === 22) return String.fromCodePoint(0xF032A);  // leaf
+        if (month === 5 && day === 5) return String.fromCodePoint(0xF0762);   // taco
+        if (month === 5 && wd === 0 && day >= 8 && day <= 14) return String.fromCodePoint(0xF024A);  // flower
+        if (month === 5 && wd === 1 && day >= 25) return String.fromCodePoint(0xF0D08);              // flower-poppy
+        if (month === 6 && wd === 0 && day >= 15 && day <= 21) return String.fromCodePoint(0xF0519); // tie
+        if (month === 6 && day === 19) return String.fromCodePoint(0xF023B);  // flag
+        if (month === 7 && day === 4) return String.fromCodePoint(0xF0E30);   // firework
+        if (month === 10 && day === 31) return String.fromCodePoint(0xF0BBF); // pumpkin
+        if (month === 11 && day === 11) return String.fromCodePoint(0xF0D08); // flower-poppy
+        if (month === 11 && wd === 4 && day >= 22 && day <= 28) return String.fromCodePoint(0xF171B); // turkey
+        if (month === 12 && day >= 24 && day <= 26) return String.fromCodePoint(0xF010A); // candycane
+        if (month === 12 && day === 31) return String.fromCodePoint(0xF0356); // glass-cocktail
+
+        var easter = easterDate(now.getFullYear());
+        if (month === easter.month && day === easter.day) return String.fromCodePoint(0xF0907); // rabbit
+        return "";
+    }
+
     readonly property bool is12: view.sys && view.sys.cfg ? Boolean(view.sys.cfg.clock12) : false
 
     readonly property int curHour: (view.sys && view.sys.timeHour !== undefined) ? view.sys.timeHour : (new Date()).getHours()
@@ -186,6 +235,17 @@ Item {
                     size: 34
                     gapRatio: 0.14
                     color: view.sys ? view.sys.colFg : "#ffffff"
+                }
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.leftMargin: 14
+                    anchors.topMargin: 10
+                    visible: view.holidayGlyph.length > 0
+                    text: view.holidayGlyph
+                    color: view.sys ? view.sys.colFg : "#ffffff"
+                    font { family: "Material Design Icons"; pixelSize: 22 }
                 }
 
                 Text {

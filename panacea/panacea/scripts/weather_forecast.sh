@@ -1,14 +1,13 @@
 #!/bin/bash
 #
-#   weather_forecast.sh KEY CITY UNITS LANG
+#   weather_forecast.sh CITY UNITS LANG
 #
 #   UNITS  metric | imperial
 #   LANG   en
 
-KEY="$1"
-CITY="$2"
-UNITS="${3:-metric}"
-LANG_="${4:-en}"
+CITY="$1"
+UNITS="${2:-metric}"
+LANG_="${3:-en}"
 
 fail() { printf '{"err":"%s"}\n' "$1"; exit 0; }
 

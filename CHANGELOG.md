@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 4.42
+
+> 🎁 No API key under the tree this year, just a tiny holiday badge in the corner and a floating window that knows how to nudge.
+
+- The date card now wears a holiday glyph in its upper-left corner, 22 px and clear of the edge: 17 dates across the year from party-popper on New Year's Day to candy cane on Christmas (Dec 24-26), with the Easter rabbit, Halloween pumpkin, Thanksgiving turkey, and even a taco for Cinco de Mayo. Lunar holidays stay out until someone hands us a calendar table.
+
+- ALT has one job and it is windows: ALT + SHIFT + arrows nudges the active floating window by 30 px, with key repeat, in the keybinding settings and default binds; resize stays on ALT + arrows and half-screen snaps on SUPER + ALT + arrows. The power menu default is back to SUPER + Escape, so ALT no longer moonlights as a delete key.
+
+- Settings → Appearance → Weather no longer asks for an OpenWeatherMap key, and weatherKey is gone from the shell config; a city alone drives Open-Meteo's ECMWF current conditions and forecast. Old keys sitting in settings.json are ignored, the Appearance hint now asks for a city, and the weather request path is one provider shorter.
+
 ## 4.41
 
 > 🧥 The thermometer reports the number. The wind reports how it feels, and now the card does too.

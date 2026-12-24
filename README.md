@@ -3,7 +3,7 @@
 ![NixRiot](docs/img/banner.webp)
 
 ![Status](https://img.shields.io/badge/status-release-9a2eef?labelColor=1b2b34)
-![Version](https://img.shields.io/badge/version-4.41-9a2eef?labelColor=1b2b34)
+![Version](https://img.shields.io/badge/version-4.42-9a2eef?labelColor=1b2b34)
 ![Platform](https://img.shields.io/badge/platform-NixOS-9a2eef?logo=nixos&logoColor=white&labelColor=1b2b34)
 ![Shell](https://img.shields.io/badge/shell-Hyprland-9a2eef?logo=hyprland&logoColor=9a2eef&labelColor=1b2b34)
 ![UI](https://img.shields.io/badge/UI-Quickshell-9a2eef?labelColor=1b2b34)
@@ -36,7 +36,9 @@ flake, so you are not handed a mystery image that disagrees with itself.
 The current generation runs kernel 7.x by default, with LTS 6.18 a switch away.
 The shell updates itself in place without logging you out. Widgets stack in a
 sane order, the weather hides until you give it a city, alarms repeat weekly
-and monthly, and Media Player has a hover timeline. Around two thousand
+and monthly, and Media Player has a hover timeline. The clock wears its running
+version, the date card dresses for 17 holidays, weather reads ECMWF cloud cover,
+and ALT stays in its lane: windows only. Around two thousand
 machines run this, most of them hardware we have never seen in person. Neither
 have the sentinels, though they keep asking about the passphrase policy. The
 flamingos are watching from the salt flats and approve for now.
@@ -124,7 +126,9 @@ Curated to be correct. No config drama, no package fights, no Linux copium.
   that does not leak your secrets. It even notices when the TV comes back.
 - **🐟 fish** with a prompt of its own (hostname, directory, git branch, exit
   status), plus the OpenRiot aliases and functions.
-- **📝 Helix** (the default editor), Crush, and a plain text editor.
+- **📝 Helix** (the default editor) in the NixRiot Tokyo Night theme, on a deep
+  `#0a0a0a` canvas that matches the terminal, plus Crush and a plain text
+  editor.
 - **🦊 Firefox** opens PDFs too, with the Matte Black theme installed for every
   profile. LibreOffice is optional: **Settings → Installs**, or
   `nixriot.office = true;` in `/etc/nixriot/hosts/installed/local.nix` and
@@ -137,7 +141,7 @@ Curated to be correct. No config drama, no package fights, no Linux copium.
 - **🐧 Kernel**: latest 7.x by default, LTS 6.18 one switch away in
   **Settings → System → Kernel**. Switching rebuilds and waits for your next
   reboot; the old kernel stays in the boot menu.
-- **📡 Signal Desktop** is opt-in from Installs.
+- **📡 Signal Desktop** is installed by default and can be removed from Installs.
 - **💳 Crypto** (opt-in): Monero GUI, Bitcoin Core. GlyphRiot is installed by
   default.
 - **🛡️ Mullvad VPN** is installed by default as daemon and `mullvad` CLI, with
@@ -368,6 +372,8 @@ whether the `authorized_keys` permissions were refused.
 the settings panel (`SUPER + I`) writes overrides to
 `panacea/hypr/lua/binds_data.lua`, which survives updates.
 
+`ALT` is reserved for windows: `ALT + arrows` resize, `ALT + SHIFT + arrows` nudge floating windows by 30 px, and `SUPER + ALT + arrows/Return` snap or fill. Shell and app shortcuts do not use `ALT`.
+
 ### Shell and launcher
 
 | Keys | Action |
@@ -414,7 +420,8 @@ another application land in the same view.
 | `SUPER + SHIFT + R` | Backup & Restore |
 | `SUPER + SHIFT + S` or `Print` | Screenshot (region) |
 | `SUPER + P` | Screen recording |
-| `SUPER + ALT + Right` | Float the active window on the right half |
+| `SUPER + ALT + arrows` | Snap active window to half screen |
+| `SUPER + ALT + Return` | Fullscreen (tile fill) |
 | `SUPER + [` / `SUPER + ]` | Narrower / wider |
 | `SUPER + SHIFT + [` / `SUPER + SHIFT + ]` | Shorter / taller |
 | `SUPER + SHIFT + F12` | Screen off |
@@ -433,6 +440,7 @@ another application land in the same view.
 | `SUPER + arrows` | Focus window |
 | `SUPER + SHIFT + arrows` | Move window |
 | `ALT + arrows` | Resize window |
+| `ALT + SHIFT + arrows` | Nudge floating window by 30 px |
 | `SUPER + SHIFT + A` | Pack workspaces |
 | `SUPER + mouse wheel` | Next or previous workspace |
 | `SUPER + drag` | Move window |
@@ -468,11 +476,11 @@ full set.
 
 | Module | Packages |
 |---|---|
-| `apps/shell.nix` | fish, ripgrep, fd, btop, fastfetch, lsd, bat, pv, jq, signal-desktop (optional) |
-| `apps/editors.nix` | helix, gnome-text-editor, git, crush (optional) |
+| `apps/shell.nix` | fish, ripgrep, fd, btop, fastfetch, lsd, bat, pv, jq, signal-desktop |
+| `apps/editors.nix` | helix, gnome-text-editor, git, crush |
 | `apps/media.nix` | mpv, gapless, ffmpeg, ffmpegthumbnailer, cava, transmission (optional) |
 | `apps/office.nix` | firefox with the Matte Black theme, file-roller, GNOME Calculator, GNOME Disks, libreoffice (optional) |
-| `desktop/panacea.nix` | hyprland, quickshell, hyprpaper, hyprsunset, hypridle, foot, grim, slurp, wl-clipboard, cliphist, wf-recorder, swappy, mpvpaper, mullvad (optional), and the rest of the shell's runtime (tesseract with `nixriot.ocr`) |
+| `desktop/panacea.nix` | hyprland, quickshell, hyprpaper, hyprsunset, hypridle, foot, grim, slurp, wl-clipboard, cliphist, wf-recorder, swappy, mpvpaper, mullvad, and the rest of the shell's runtime (tesseract with `nixriot.ocr`) |
 | `desktop/theme.nix` | JetBrains Mono Nerd Font, Material Design icons, Noto fonts, Bibata cursors, Kora icons |
 | `crypto/*` | monero-gui, bitcoin and bitcoind, glyphriot, wireguard-tools |
 | `security/*` | firewall, opt-in SSH, sysctl hardening |
@@ -517,18 +525,19 @@ placement opens its panels above the capsule instead of below it.
 ### Installs
 
 Optional applications live in **Settings → Installs**: LibreOffice, Transmission,
-Monero GUI, Bitcoin Core, Claude Code, Signal, Crush AI, Mullvad VPN and the
-games collection.
+Monero GUI, Bitcoin Core, Claude Code, Signal, Crush AI and the games
+collection. Signal and Crush AI are installed by default and can be removed
+here; LibreOffice, Transmission, Monero GUI, Bitcoin Core, Claude Code and the
+games collection start off.
 The search box matches package names from the pinned nixpkgs, so a package that
 is not in that list, or anything else from nixpkgs, can be installed by name.
 Install and Remove run a rebuild in the background; the button shows what it is
 doing. Your selection is kept in `/etc/nixriot/hosts/installed/features.nix`,
 which an update preserves, and the same switches exist in `local.nix`
 (`nixriot.office`, `nixriot.games`, `nixriot.media.transmission`,
-`nixriot.signal`, `nixriot.crush`, `nixriot.mullvad`,
+`nixriot.signal`, `nixriot.crush`,
 `nixriot.crypto.monero`, `nixriot.crypto.bitcoin`, `nixriot.claude`) if you
-prefer to edit there. The games collection, LibreOffice and the four network
-apps above are off by default; LibreOffice is about 1 GB.
+prefer to edit there. LibreOffice is about 1 GB.
 
 ### Your own packages
 
@@ -622,15 +631,26 @@ removes the switch.
 
 The wallpaper carries a stack of cards, in this order:
 
-1. **Date and clock.** Matching dot sizes; `NIXRIOT` sits in the clock's top
-   corner, AM/PM or seconds bottom-left like the month on the date card. Click
-   the clock to flip between dot digits and the analog face.
+1. **Date and clock.** Matching dot sizes; `NIXRIOT` and the running version,
+   read from `/etc/nixriot-version`, sit in the clock's top corner, AM/PM or
+   seconds bottom-left like the month on the date card. Click the clock to flip
+   between dot digits and the analog face. On holidays the date card wears a
+   22 px glyph in its upper-left corner: party popper on New Year's Day, heart
+   on Valentine's Day, clover on St Patrick's Day, wink on April Fools' Day,
+   rabbit on Easter Sunday, leaf on Earth Day, taco on Cinco de Mayo, flower on
+   Mother's Day, poppy on Memorial Day and Veterans Day, tie on Father's Day,
+   flag on Juneteenth, firework on July 4, pumpkin on Halloween, turkey on
+   Thanksgiving, candy cane on Christmas (Dec 24-26), and cocktail on New
+   Year's Eve. The lunar holidays are still waiting for a calendar table.
 2. **Weather.** One full-width card: dot-digit temperature with a round degree
-   sign, condition icon and description, location, humidity, wind and chance of
-   rain. It stays hidden until **Settings → Appearance → Weather** has a city or
-   ZIP; click it for the forecast and details.
+   sign, condition icon and description, Feels like above the city with the
+   value in the same bright white as humidity and wind, location, humidity, wind
+   and the current hour's chance of rain. It stays hidden until
+   **Settings → Appearance → Weather** has a city or ZIP; click it for the
+   forecast and details.
 3. **Alarms.** Once, Daily, Weekly or Monthly, each with its own badge in the
-   list, stored in `~/.config/alarms.json`. The bell rings until dismissed.
+   list, stored in `~/.config/alarms.json`. The **Set Alarm** button opens the
+   picker; the bell rings until dismissed.
 4. **Pomodoro.** 25 minutes of focus and 5 of break: click the tomato to start or
    pause, double click to reset, or press `SUPER + ,` from anywhere.
 5. **Music.** Cover art or a note on a spinning record; click the record to pause
@@ -673,6 +693,11 @@ resolution. Mode, scale (limited to the values the compositor accepts),
 brightness, rotation and which screen the island sits on are all per
 screen.
 
+When the last monitor disappears and later returns (the TV switching off and
+back on), the shell restarts itself once so the island comes back instead of
+camping on Quickshell's placeholder output. Adding a second display while one
+is already awake only rebinds and leaves the current session alone.
+
 ![The Display settings page, with the internal panel switched off](docs/img/displays.webp)
 
 ---
@@ -711,15 +736,18 @@ read the password on stdin.
 
 Open **Settings (`SUPER + I`) → Appearance → Weather** and fill in a city (a
 name like `Portland`, or a numeric ZIP). That is enough: the widget and the
-island's optional weather row use Open-Meteo by default, and an OpenWeatherMap
-API key is optional if you already have one. Choose metric or imperial on the
-same page. Descriptions are title-cased, rain chance comes from the forecast,
-and the forecast opens when you click the weather card.
+island's optional weather row use Open-Meteo's ECMWF model for current
+conditions and the forecast, with no API key required and no key field in
+Settings; an old OpenWeatherMap key left in `settings.json` is ignored. Choose
+metric or imperial on the same page.
+Descriptions are title-cased, the card shows a Feels like line above the city,
+and rain chance is the current hour's probability from the hourly forecast with
+the daily maximum as fallback. Click the weather card for the forecast details.
 
 Everything lives in `~/.config/panacea/settings.json`, so it survives updates
 and is never shipped in the image. Without a city the weather widgets do not
-show up at all, by design. The Matrix could simulate a sunny afternoon; we
-email an API for it and title-case the answer.
+show up at all, by design. The Matrix could simulate a sunny afternoon; we ask
+ECMWF and title-case the answer.
 
 ---
 
@@ -754,8 +782,10 @@ Mullvad VPN is installed by default (daemon and CLI, no Electron app). The
 daemon, the `mullvad` CLI and **Settings → Network → Mullvad** do everything.
 Set `nixriot.mullvad = false;` in `local.nix` to remove it.
 
-- connection status with relay and location, **Connect** / **Disconnect**,
-  and **Reload** to switch to the next relay in the current city;
+- connection status with relay and location, **Connect** / **Disconnect**
+  with a **Connecting…** state while the daemon negotiates and a failed attempt
+  dropping back to **Connect**, and **Reload** to switch to the next relay in
+  the current city while showing **Reloading…**;
 - **Account**: masked number (Reveal shows it for 15 seconds), expiry date,
   expired warning with **Add time**, login by account number (sent over stdin,
   never stored) and Log out;
@@ -764,9 +794,10 @@ Set `nixriot.mullvad = false;` in `local.nix` to remove it.
   relay list from Mullvad;
 - **Options**: Auto-connect, Lockdown mode and Local network sharing.
 
-If Mullvad is not enabled yet, the Mullvad page still appears and offers
-**Generate an Account Number** (opens mullvad.net; there is no Linux app to
-download) and **Open Installs**.
+If Mullvad is disabled with `nixriot.mullvad = false;` in `local.nix`, the
+Mullvad page still appears and explains how to remove that line and update to
+restore it, with **Generate an Account Number** opening mullvad.net (there is
+no Linux app to download).
 
 The `mullvad` command line works too:
 

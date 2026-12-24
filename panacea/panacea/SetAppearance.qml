@@ -134,8 +134,8 @@ ColumnLayout {
         Text {
             Layout.fillWidth: true
             visible: page.sys.cfg.featWidgets
-                     && page.sys.cfg.weatherKey.length === 0
-            text: page.sys.tr("Enter a key and city in the Weather tab, or the weather card stays empty.")
+                     && String(page.sys.cfg.weatherCity || "").trim().length === 0
+            text: page.sys.tr("Enter a city in the Weather tab, or the weather card stays empty.")
             color: page.sys.colMuted
             wrapMode: Text.WordWrap
             font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 4 }

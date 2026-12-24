@@ -164,11 +164,26 @@ B("moveRight", mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "
 B("moveUp", mainMod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "up" }))
 B("moveDown", mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }))
 
+-- ALT is reserved for window geometry only: ALT + arrows resize, ALT + SHIFT +
+-- arrows nudge floating windows, and SUPER + ALT + arrows/Return snap halves or
+-- fill. Do not bind ALT to shell, launcher, media, or app shortcuts.
+
 -- Resize
 B("resizeRight", "ALT + right", hl.dsp.window.resize({ x = 30,  y = 0,  relative = true }), { repeating = true })
 B("resizeLeft", "ALT + left",  hl.dsp.window.resize({ x = -30, y = 0,  relative = true }), { repeating = true })
 B("resizeUp", "ALT + up",    hl.dsp.window.resize({ x = 0,   y = -30, relative = true }), { repeating = true })
 B("resizeDown", "ALT + down",  hl.dsp.window.resize({ x = 0,   y = 30,  relative = true }), { repeating = true })
+
+-- Nudge the active floating window by 30 px; tiled windows are left alone.
+local function nudgeWindow(dx, dy)
+    local win = hl.get_active_window()
+    if not win or not win.floating then return end
+    hl.dispatch(hl.dsp.window.move({ x = dx, y = dy, relative = true }))
+end
+B("nudgeLeft",  "ALT + SHIFT + left",  function() nudgeWindow(-30, 0) end, { repeating = true })
+B("nudgeRight", "ALT + SHIFT + right", function() nudgeWindow(30, 0) end, { repeating = true })
+B("nudgeUp",    "ALT + SHIFT + up",    function() nudgeWindow(0, -30) end, { repeating = true })
+B("nudgeDown",  "ALT + SHIFT + down",  function() nudgeWindow(0, 30) end, { repeating = true })
 B("resizeWider",    mainMod .. " + bracketright", hl.dsp.window.resize({ x = 30,  y = 0,  relative = true }), { repeating = true })
 B("resizeNarrower", mainMod .. " + bracketleft",  hl.dsp.window.resize({ x = -30, y = 0,  relative = true }), { repeating = true })
 B("resizeTaller",   mainMod .. " + SHIFT + bracketright", hl.dsp.window.resize({ x = 0, y = 30,  relative = true }), { repeating = true })

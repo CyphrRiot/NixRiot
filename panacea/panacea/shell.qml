@@ -236,7 +236,6 @@ PanelWindow {
             property string nightEnd:   "07:00"
 
             // ---------------------------------------------- Weather & Widgets
-            property string weatherKey: ""
             property string weatherCity: ""
             property string weatherUnits: "metric"   // metric | imperial
             property bool   weatherOnIsland: true
@@ -276,7 +275,7 @@ PanelWindow {
         pillWifi:     "SUPER + SHIFT + W",
         pillBt:       "SUPER + SHIFT + B",
         pillClip:     "SUPER + V",
-        pillPower:    "CTRL + ALT + delete",
+        pillPower:    "SUPER + Escape",
         pillNotif:    "SUPER + SHIFT + N",
         pillRecord:   "SUPER + P",
         terminal:       "SUPER + Return",
@@ -349,6 +348,10 @@ PanelWindow {
         resizeLeft: "ALT + left",
         resizeUp: "ALT + up",
         resizeDown: "ALT + down",
+        nudgeLeft: "ALT + SHIFT + left",
+        nudgeRight: "ALT + SHIFT + right",
+        nudgeUp: "ALT + SHIFT + up",
+        nudgeDown: "ALT + SHIFT + down",
         workspaceNext: "SUPER + mouse_down",
         workspacePrevious: "SUPER + mouse_up",
         dragWindow: "SUPER + mouse:272",
@@ -437,7 +440,7 @@ PanelWindow {
         lidSuspend: true,
         keyboardLayouts: "us", keyboardVariants: ",", keyboardOptions: "grp:alt_shift_toggle",
         recFps: 60, recDir: "~/Videos", recSysAudio: false, recMic: false, recMicDevice: "",
-        weatherKey: "", weatherCity: "", weatherUnits: "metric",
+        weatherCity: "", weatherUnits: "metric",
         nightLight: false, nightTemp: 4000, nightAuto: false, nightStart: "22:00", nightEnd: "07:00",
         weatherOnIsland: true, systemLoadOnIsland: true, keyboardLayoutMap: "", featWidgets: true,
         widgetClockMode: "digital", widgetRightMode: "weather", widgetProgressMode: "day",
@@ -2557,9 +2560,9 @@ PanelWindow {
         }
         root.weatherBusy = true;
         pWeather.command = ["sh", "-c",
-            root.scriptDir + "/weather.sh \"$1\" \"$2\" \"$3\" \"$4\"", "_",
-            String(root.cfg.weatherKey), String(root.cfg.weatherCity),
-            String(root.cfg.weatherUnits), root.languageCode === "tr" ? "tr" : "en"];
+            root.scriptDir + "/weather.sh \"$1\" \"$2\" \"$3\"", "_",
+            String(root.cfg.weatherCity), String(root.cfg.weatherUnits),
+            root.languageCode === "tr" ? "tr" : "en"];
         pWeather.running = false;
         pWeather.running = true;
         root.refreshWeatherForecast();
@@ -2568,7 +2571,7 @@ PanelWindow {
     Timer {
         interval: 900000
         running: (root.cfg.featWidgets || root.cfg.weatherOnIsland)
-                 && (root.cfg.weatherCity.length > 0 || root.cfg.weatherKey.length > 0)
+                 && root.cfg.weatherCity.length > 0
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refreshWeather()
@@ -2609,9 +2612,9 @@ PanelWindow {
     function refreshWeatherForecast() {
         if (!root.cfg.weatherCity.length) return;
         pWeatherForecast.command = ["sh", "-c",
-            root.scriptDir + "/weather_forecast.sh \"$1\" \"$2\" \"$3\" \"$4\"", "_",
-            String(root.cfg.weatherKey), String(root.cfg.weatherCity),
-            String(root.cfg.weatherUnits), root.languageCode === "tr" ? "tr" : "en"];
+            root.scriptDir + "/weather_forecast.sh \"$1\" \"$2\" \"$3\"", "_",
+            String(root.cfg.weatherCity), String(root.cfg.weatherUnits),
+            root.languageCode === "tr" ? "tr" : "en"];
         pWeatherForecast.running = false;
         pWeatherForecast.running = true;
     }
