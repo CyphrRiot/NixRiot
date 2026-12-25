@@ -393,11 +393,20 @@ Item {
 
             BigButton {
                 visible: !view.sys.recActive
-                glyph: String.fromCodePoint(0xF044A)   // md-record
-                label: view.sys.tr("Start recording")
+                glyph: String.fromCodePoint(0xF0379)   // md-monitor
+                label: view.sys.tr("Full Screen")
                 tint: view.sys.colCrit
                 filled: true
-                onPressedAction: view.sys.startRecord()
+                onPressedAction: view.sys.startRecordFullScreen()
+            }
+
+            BigButton {
+                visible: !view.sys.recActive
+                glyph: String.fromCodePoint(0xF0489)   // md-selection
+                label: view.sys.tr("Selection")
+                tint: view.sys.colCrit
+                filled: true
+                onPressedAction: view.sys.startRecordSelection()
             }
 
             BigButton {

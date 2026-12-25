@@ -4470,40 +4470,116 @@ PanelWindow {
     Timer { id: recErrorClear; interval: 4000; onTriggered: root.recError = "" }
 
     property bool recPick: false
-    property var  recPickMons: []
     readonly property bool recPickActive: recPick && !expanded
 
-    function startRecord() {
+    property bool recSelectOpen: false
+    property bool recSelectReady: false
+    property var  recSelectWins: []
+
+    function startRecordFullScreen() {
         if (root.recActive) return;
         root.recError = "";
-        var scr = Quickshell.screens;
-        if (scr && scr.length > 1) {
-            var list = [];
-            for (var i = 0; i < scr.length; i++)
-                list.push({ name: scr[i].name,
-                            desc: String(scr[i].model || scr[i].name) });
-            root.recPickMons = list;
-            root.recPick = true;
-            if (root.expanded) root.collapse();
-            return;
-        }
-        root.startRecordOn(scr && scr.length ? scr[0].name : "");
+        root.startRecordOn(root.screen ? String(root.screen.name || "") : "", "");
     }
-    function startRecordOn(output) {
-        root.recPick = false;
+    function startRecordSelection() {
+        if (root.recActive) return;
+        root.recError = "";
+        if (root.expanded) root.collapse();
+        root.recSelectOpen = true;
+        root.recSelectReady = false;
+        root.recSelectWins = [];
+        pRecWindows.running = false;
+        pRecWindows.running = true;
+    }
+    function cancelRecordSelection() {
+        root.recSelectOpen = false;
+        root.recSelectReady = false;
+        root.recSelectWins = [];
+        if (!root.recActive) root.togglePage("record");
+    }
+    function selectRecordGeometry(x, y, w, h) {
+        if (w <= 0 || h <= 0) return;
+        var g = Math.round(x) + "," + Math.round(y) + " "
+              + Math.round(w) + "x" + Math.round(h);
+        root.recSelectOpen = false;
+        root.recSelectReady = false;
+        root.recSelectWins = [];
+        root.startRecordOn("", g);
+    }
+    function startRecordOn(output, geom) {
         root.recError = "";
         pRecCmd.command = ["sh", "-c",
-            root.recScript + " start \"$1\" \"$2\" \"$3\" \"$4\" \"$5\" \"$6\"", "_",
+            root.recScript + " start \"$1\" \"$2\" \"$3\" \"$4\" \"$5\" \"$6\" \"$7\" \"$8\"", "_",
             String(root.cfg.recFps), String(root.cfg.recDir),
             root.cfg.recSysAudio ? "1" : "0",
             root.cfg.recMic ? "1" : "0",
             String(root.cfg.recMicDevice),
-            String(output)];
+            String(output || ""), String(geom || "")];
         pRecCmd.running = true;
     }
-    function cancelRecPick() { root.recPick = false; }
-    Timer { id: recPickTimer; interval: 8000; running: root.recPickActive
-            onTriggered: root.cancelRecPick() }
+    function recWinsForScreen(scr) {
+        var out = [];
+        if (!scr || !root.recSelectReady) return out;
+        var sx = Number(scr.x) || 0;
+        var sy = Number(scr.y) || 0;
+        var sw = Number(scr.width) || 0;
+        var sh = Number(scr.height) || 0;
+        for (var i = 0; i < root.recSelectWins.length; i++) {
+            var w = root.recSelectWins[i];
+            var x0 = Math.max(w.x, sx);
+            var y0 = Math.max(w.y, sy);
+            var x1 = Math.min(w.x + w.w, sx + sw);
+            var y1 = Math.min(w.y + w.h, sy + sh);
+            if (x1 <= x0 || y1 <= y0) continue;
+            out.push({
+                id: w.id, title: w.title,
+                x: x0 - sx, y: y0 - sy, w: x1 - x0, h: y1 - y0,
+                ax: w.x, ay: w.y, aw: w.w, ah: w.h
+            });
+        }
+        return out;
+    }
+    Process {
+        id: pRecWindows
+        command: ["sh", "-c", "hyprctl monitors -j 2>/dev/null; echo __CUT__; hyprctl clients -j 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var list = [];
+                var visible = {};
+                try {
+                    var raw = String(text);
+                    var cut = raw.indexOf("__CUT__");
+                    var monsText = cut >= 0 ? raw.slice(0, cut) : "";
+                    var clientsText = cut >= 0 ? raw.slice(cut + 7) : raw;
+                    if (monsText.trim().length) {
+                        var mons = JSON.parse(monsText);
+                        for (var m = 0; m < mons.length; m++) {
+                            var aw = mons[m] && mons[m].activeWorkspace;
+                            if (aw && aw.id !== undefined) visible[String(aw.id)] = true;
+                        }
+                    }
+                    var arr = JSON.parse(clientsText);
+                    for (var i = 0; arr && i < arr.length; i++) {
+                        var c = arr[i];
+                        if (!c || c.mapped === false || c.hidden === true) continue;
+                        if (!c.at || !c.size || c.size[0] <= 0 || c.size[1] <= 0) continue;
+                        if (c.workspace && c.workspace.id !== undefined
+                            && Object.keys(visible).length > 0
+                            && !visible[String(c.workspace.id)]) continue;
+                        list.push({
+                            id: String(c.address || ""),
+                            title: String(c.title || c.initialTitle || c.class || root.tr("Window")),
+                            x: Number(c.at[0]), y: Number(c.at[1]),
+                            w: Number(c.size[0]), h: Number(c.size[1])
+                        });
+                    }
+                } catch (e) {}
+                if (!root.recSelectOpen) return;
+                root.recSelectWins = list;
+                root.recSelectReady = true;
+            }
+        }
+    }
     function stopRecord() {
         if (!root.recActive) return;
         pRecCmd.command = ["sh", "-c", root.recScript + " stop"];
@@ -4514,7 +4590,7 @@ PanelWindow {
         pRecCmd.command = ["sh", "-c", root.recScript + " pause"];
         pRecCmd.running = true;
     }
-    function toggleRecord() { if (root.recActive) stopRecord(); else startRecord(); }
+    function toggleRecord() { if (root.recActive) stopRecord(); else root.togglePage("record"); }
 
     property string voxState: ""     // "" | "listening" | "transcribing"
     readonly property bool voxActive: voxState.length > 0 && !expanded
@@ -5149,8 +5225,6 @@ PanelWindow {
                     ? capsule.evenUp(Math.max(300, capsule.collapsedMin))
                 : root.voxActive
                     ? capsule.evenUp(Math.max(voxCapsule.implicitWidth + 40, 240))
-                : root.recPickActive
-                    ? capsule.evenUp(Math.max(recPickCapsule.implicitWidth + 28, 240))
                 : root.btToastActive
                     ? capsule.evenUp(Math.max(btCapsule.implicitWidth + 48, 240))
                 : root.wifiToastActive
@@ -5898,70 +5972,6 @@ PanelWindow {
                 text: root.batteryPct + "%"
                 color: root.acToastKind === "lowbatt" ? root.colCrit : root.colOk
                 font { family: root.fontFam; pixelSize: root.fontSize; bold: true }
-            }
-        }
-
-        RowLayout {
-            id: recPickCapsule
-            z: 130
-            anchors.centerIn: parent
-            spacing: 9
-            visible: root.recPickActive
-            opacity: visible ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: root.animFast } }
-
-            Text {
-                Layout.alignment: Qt.AlignVCenter
-                text: String.fromCodePoint(0xF044A)
-                color: root.colCrit
-                font { family: root.fontFam; pixelSize: root.iconSize + 2 }
-            }
-            Text {
-                Layout.alignment: Qt.AlignVCenter
-                text: root.tr("Record screen")
-                color: root.colFg
-                font { family: root.fontFam; pixelSize: root.fontSize; bold: true }
-            }
-            Repeater {
-                model: root.recPickMons
-                delegate: Rectangle {
-                    required property var modelData
-                    Layout.alignment: Qt.AlignVCenter
-                    radius: 9
-                    implicitWidth: chipTxt.implicitWidth + 20
-                    implicitHeight: 26
-                    color: chipMa.containsMouse ? root.colOn : Qt.rgba(1, 1, 1, 0.10)
-                    Behavior on color { ColorAnimation { duration: 120 } }
-
-                    Text {
-                        id: chipTxt
-                        anchors.centerIn: parent
-                        text: modelData.name
-                        color: chipMa.containsMouse ? "#ffffff" : root.colFg
-                        font { family: root.fontFam; pixelSize: root.fontSize - 2; bold: true }
-                    }
-                    MouseArea {
-                        id: chipMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.startRecordOn(modelData.name)
-                    }
-                }
-            }
-            Text {
-                Layout.alignment: Qt.AlignVCenter
-                text: "×"
-                color: pickCloseMa.containsMouse ? root.colFg : root.colMuted
-                font { family: root.fontFam; pixelSize: root.fontSize + 2 }
-                MouseArea {
-                    id: pickCloseMa
-                    anchors.fill: parent
-                    anchors.margins: -6
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.cancelRecPick()
-                }
             }
         }
 
@@ -7912,6 +7922,163 @@ Variants {
             fillMode: Image.Stretch
             smooth: true
             cache: false
+        }
+    }
+}
+
+Variants {
+    model: root.recSelectOpen ? Quickshell.screens : []
+
+    PanelWindow {
+        id: recSelectWin
+        required property var modelData
+
+        property string hoverId: ""
+        property bool dragging: false
+        property point dragStart: Qt.point(0, 0)
+        property point dragNow: Qt.point(0, 0)
+        readonly property var screenWins: {
+            root.recSelectReady;
+            root.recSelectWins;
+            return root.recWinsForScreen(recSelectWin.modelData);
+        }
+
+        screen: recSelectWin.modelData
+        anchors { top: true; bottom: true; left: true; right: true }
+        color: "transparent"
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.namespace: "panacea-rec-select"
+        WlrLayershell.keyboardFocus: root.recSelectOpen ? WlrKeyboardFocus.Exclusive
+                                                       : WlrKeyboardFocus.None
+
+        Keys.onEscapePressed: root.cancelRecordSelection()
+
+        Rectangle {
+            anchors.fill: parent
+            color: "#88000000"
+        }
+
+        Repeater {
+            model: recSelectWin.screenWins
+
+            delegate: Rectangle {
+                required property var modelData
+                x: modelData.x
+                y: modelData.y
+                width: modelData.w
+                height: modelData.h
+                radius: 8
+                color: recSelectWin.hoverId === modelData.id ? Qt.rgba(1, 1, 1, 0.16)
+                                                             : Qt.rgba(1, 1, 1, 0.03)
+                border.width: recSelectWin.hoverId === modelData.id ? 2 : 1
+                border.color: recSelectWin.hoverId === modelData.id ? root.colOn
+                                                                    : Qt.rgba(1, 1, 1, 0.65)
+                clip: true
+                Behavior on color { ColorAnimation { duration: 100 } }
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.leftMargin: 8
+                    anchors.topMargin: 6
+                    width: Math.max(0, parent.width - 16)
+                    elide: Text.ElideRight
+                    text: modelData.title
+                    color: "#ffffff"
+                    font { family: root.fontFam; pixelSize: root.fontSize - 2; bold: true }
+                }
+            }
+        }
+
+        Rectangle {
+            visible: recSelectWin.dragging
+            x: Math.min(recSelectWin.dragStart.x, recSelectWin.dragNow.x)
+            y: Math.min(recSelectWin.dragStart.y, recSelectWin.dragNow.y)
+            width: Math.abs(recSelectWin.dragNow.x - recSelectWin.dragStart.x)
+            height: Math.abs(recSelectWin.dragNow.y - recSelectWin.dragStart.y)
+            radius: 4
+            color: Qt.rgba(root.colOn.r, root.colOn.g, root.colOn.b, 0.16)
+            border.width: 2
+            border.color: root.colOn
+        }
+
+        MouseArea {
+            id: pickSurface
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            cursorShape: recSelectWin.hoverId.length > 0 ? Qt.PointingHandCursor : Qt.CrossCursor
+            property bool down: false
+
+            function hitWin(lx, ly) {
+                var wins = recSelectWin.screenWins;
+                var hit = null;
+                for (var i = 0; i < wins.length; i++) {
+                    var w = wins[i];
+                    if (lx >= w.x && lx < w.x + w.w && ly >= w.y && ly < w.y + w.h)
+                        hit = w;
+                }
+                return hit;
+            }
+
+            onPressed: mouse => {
+                if (mouse.button === Qt.RightButton) {
+                    root.cancelRecordSelection();
+                    return;
+                }
+                down = true;
+                recSelectWin.dragging = false;
+                recSelectWin.dragStart = Qt.point(mouse.x, mouse.y);
+                recSelectWin.dragNow = Qt.point(mouse.x, mouse.y);
+            }
+            onPositionChanged: mouse => {
+                var hit = hitWin(mouse.x, mouse.y);
+                recSelectWin.hoverId = hit ? hit.id : "";
+                if (down && (mouse.buttons & Qt.LeftButton)) {
+                    var dx = mouse.x - recSelectWin.dragStart.x;
+                    var dy = mouse.y - recSelectWin.dragStart.y;
+                    if (recSelectWin.dragging || Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+                        recSelectWin.dragging = true;
+                        recSelectWin.dragNow = Qt.point(mouse.x, mouse.y);
+                    }
+                }
+            }
+            onReleased: mouse => {
+                if (mouse.button !== Qt.LeftButton) return;
+                down = false;
+                if (recSelectWin.dragging) {
+                    var scr = recSelectWin.modelData;
+                    var sx = Number(scr.x) || 0;
+                    var sy = Number(scr.y) || 0;
+                    var x0 = Math.min(recSelectWin.dragStart.x, mouse.x);
+                    var y0 = Math.min(recSelectWin.dragStart.y, mouse.y);
+                    var x1 = Math.max(recSelectWin.dragStart.x, mouse.x);
+                    var y1 = Math.max(recSelectWin.dragStart.y, mouse.y);
+                    recSelectWin.dragging = false;
+                    root.selectRecordGeometry(sx + x0, sy + y0, x1 - x0, y1 - y0);
+                    return;
+                }
+                var hit = hitWin(mouse.x, mouse.y);
+                if (hit) root.selectRecordGeometry(hit.ax, hit.ay, hit.aw, hit.ah);
+            }
+            onExited: if (!down) recSelectWin.hoverId = ""
+            onCanceled: {
+                down = false;
+                recSelectWin.dragging = false;
+            }
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.topMargin: 40
+            z: 20
+            text: root.recSelectReady
+                  ? root.tr("Click a window or drag a selection") + "  ·  " + root.tr("Esc to cancel")
+                  : root.tr("Looking for windows…")
+            color: "#ffffff"
+            font { family: root.fontFam; pixelSize: root.fontSize; bold: true }
         }
     }
 }

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 4.43
+
+> 🎬 The recorder now asks before it rolls: the whole screen, or a window/area you choose yourself.
+
+- Screen recording now opens the Record screen with two choices, **Full Screen** and **Selection**, instead of starting immediately. **Full Screen** records the current display right away; **Selection** dims the screen where clicking a window records that window and dragging draws a custom area, with Esc or right-click returning to the Record screen. Pause, Finish and recordings folder behave as before. New recordings are saved as nixriot-<date>-<time>.mp4.
+
 ## 4.42
 
 > 🎁 No API key under the tree this year, just a tiny holiday badge in the corner and a floating window that knows how to nudge.

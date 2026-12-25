@@ -99,10 +99,11 @@ case "$1" in
         MIC="${5:-0}"
         MIC_DEV="${6:-}"
         OUTPUT="${7:-}"
+        GEOM="${8:-}"
 
         DIR="${DIR/#\~/$HOME}"
         mkdir -p "$DIR" || exit 1
-        FILE="$DIR/panacea-$(date +%Y%m%d-%H%M%S).mp4"
+        FILE="$DIR/nixriot-$(date +%Y%m%d-%H%M%S).mp4"
 
         [ -z "$MIC_DEV" ] && MIC_DEV=$(default_mic)
         SYS_DEV=$(default_monitor)
@@ -132,6 +133,7 @@ case "$1" in
         base=(-f "$FILE" -r "$FPS")
         [ -n "$AUDIO_DEV" ] && base+=("--audio=$AUDIO_DEV")
         [ -n "$OUTPUT" ] && base+=(-o "$OUTPUT")
+        [ -n "$GEOM" ] && base+=(-g "$GEOM")
 
         attempt() {
             "$WF_REC" "${base[@]}" "$@" >"$STATE_DIR/record.log" 2>&1 &
@@ -240,7 +242,7 @@ for s in data:
         ;;
 
     *)
-        echo "usage: record.sh start FPS DIR SYS MIC [MIC_DEV] | pause | stop | status | mics" >&2
+        echo "usage: record.sh start FPS DIR SYS MIC [MIC_DEV] [OUTPUT] [GEOM] | pause | stop | status | mics" >&2
         exit 1
         ;;
 esac

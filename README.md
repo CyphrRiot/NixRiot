@@ -3,7 +3,7 @@
 ![NixRiot](docs/img/banner.webp)
 
 ![Status](https://img.shields.io/badge/status-release-9a2eef?labelColor=1b2b34)
-![Version](https://img.shields.io/badge/version-4.42-9a2eef?labelColor=1b2b34)
+![Version](https://img.shields.io/badge/version-4.43-9a2eef?labelColor=1b2b34)
 ![Platform](https://img.shields.io/badge/platform-NixOS-9a2eef?logo=nixos&logoColor=white&labelColor=1b2b34)
 ![Shell](https://img.shields.io/badge/shell-Hyprland-9a2eef?logo=hyprland&logoColor=9a2eef&labelColor=1b2b34)
 ![UI](https://img.shields.io/badge/UI-Quickshell-9a2eef?labelColor=1b2b34)
@@ -61,7 +61,7 @@ This file is the manual. The reasoning is in
 - [The usual free software warning](#the-usual-free-software-warning) · [What you get](#what-you-get)
 - **Install:** [Download](#download) · [Install](#install) · [Requirements](#requirements) · [Supported hardware](#supported-hardware) · [First boot](#first-boot)
 - **Desktop:** [Keybindings](#keybindings) · [What is installed](#what-is-installed) · [Shell aliases and quick reference](#shell-aliases-and-quick-reference) · [Control center](#control-center) · [Settings](#settings) · [Desktop widgets](#desktop-widgets) · [Wallpapers](#wallpapers) · [Displays](#displays) · [Night light](#night-light)
-- **Apps & tools:** [Password vault](#password-vault) · [Weather](#weather) · [Blockchain](#blockchain) · [VPN](#vpn) · [Browser and moving from OpenRiot](#browser-and-moving-from-openriot) · [Games](#games)
+- **Apps & tools:** [Password vault](#password-vault) · [Screen recording](#screen-recording) · [Weather](#weather) · [Blockchain](#blockchain) · [VPN](#vpn) · [Browser and moving from OpenRiot](#browser-and-moving-from-openriot) · [Games](#games)
 - **Maintenance:** [Updating](#updating) · [Backup and restore](#backup-and-restore) · [Personal image](#personal-image) · [Advanced: build your own image](#advanced-build-your-own-image) · [Troubleshooting](#troubleshooting)
 - [Final Words](#final-words) · [Donations](#donations) · [Licence and credits](#licence-and-credits)
 
@@ -729,6 +729,23 @@ If the key does nothing, the feature is off: turn on **Password manager** in
 The same store is reachable from a terminal through
 `~/.config/panacea/scripts/vault.sh load`, `save` and `wipe`; `load` and `save`
 read the password on stdin.
+
+---
+
+## Screen recording
+
+`SUPER + P`, or **Record** in the control center (`SUPER + Z`), opens the
+Record screen. It asks how to record first:
+
+- **Full Screen** records the current display immediately.
+- **Selection** dims the screen and waits: click a window to record that window,
+  or drag out an area. **Esc** or right-click cancels and returns to the Record
+  screen.
+
+Once recording starts, Pause/Resume, Finish and **Open recordings folder** work
+as before. Videos land in `~/Videos` (or the folder set on the page) as
+`nixriot-<date>-<time>.mp4`, with the system audio and microphone switches on
+the same page.
 
 ---
 
