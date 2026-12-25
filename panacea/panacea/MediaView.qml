@@ -117,7 +117,7 @@ FocusScope {
 
     Process { id: pOpenExt }
     function openExternally() {
-        pOpenExt.command = ["sh", "-c", view.sys.scriptDir + "/files.sh open \"$1\"", "_", view.path];
+        pOpenExt.command = ["/run/current-system/sw/bin/nixriot", "files", "open", view.path];
         pOpenExt.running = true;
     }
 

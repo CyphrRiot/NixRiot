@@ -1,8 +1,7 @@
 # NixRiot Design
 
 Why NixRiot exists, and what it kept from the desktops before it. The manual is
-`../README.md`; the durable internals (decisions, installer contract, update
-mechanics, verified package facts, known risks) are in `Internals.md`.
+`../README.md`.
 
 Status: living document. Last updated 2026-12-13.
 

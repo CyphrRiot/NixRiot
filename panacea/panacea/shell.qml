@@ -966,10 +966,10 @@ PanelWindow {
     Process { id: pOpenWith }
     function openFileWith(path, desktopFile) {
         if (!path) return;
-        var s = root.scriptDir + "/files.sh";
         pOpenWith.command = desktopFile && desktopFile.length
-            ? ["sh", "-c", s + ' open "$1" "$2"', "_", String(path), String(desktopFile)]
-            : ["sh", "-c", s + ' open "$1"', "_", String(path)];
+            ? ["/run/current-system/sw/bin/nixriot", "files", "open",
+               String(path), String(desktopFile)]
+            : ["/run/current-system/sw/bin/nixriot", "files", "open", String(path)];
         pOpenWith.running = false;
         pOpenWith.running = true;
     }
@@ -4255,7 +4255,7 @@ PanelWindow {
     }
     Process {
         id: pAutomount
-        command: ["sh", "-c", root.scriptDir + "/files.sh automount"]
+        command: ["/run/current-system/sw/bin/nixriot", "files", "automount"]
         onRunningChanged: if (!running) root.disksChanged()
     }
 

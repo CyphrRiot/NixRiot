@@ -37,7 +37,7 @@ ColumnLayout {
 
     Process {
         id: pDisks
-        command: ["sh", "-c", page.sys.scriptDir + "/files.sh disks"]
+        command: ["/run/current-system/sw/bin/nixriot", "files", "disks"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var out = [];

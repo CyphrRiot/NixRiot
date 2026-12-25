@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 5.02
+
+> 🥄 There is no spoon, and there is no files.sh. The file manager's helper walked straight into the Go binary, clipboard in hand, while the Turing police closed one more shell.
+
+- The file manager backend is now `nixriot files`, and `files.sh` is gone: listing, apps and open-with, mkdir and rename, copy and move with conflict modes and progress, extraction, trash, and drive listing, mount, unmount, eject and automount all live in the Go binary.
+
+- The shell now calls the file backend directly with argument arrays, so file names no longer take a detour through a shell, and the copy progress path no longer writes a predictable temp error file.
+
 ## 5.01
 
 > 🛰️ The idle daemon had been asleep at the switch, and the record kept spinning to a paused song. One quiet rebuild brought both back in line.

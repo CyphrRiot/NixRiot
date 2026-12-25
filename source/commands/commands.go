@@ -7,6 +7,7 @@ import (
 	"nixriot/browser"
 	"nixriot/captive"
 	"nixriot/config"
+	"nixriot/files"
 	"nixriot/focusapp"
 	"nixriot/keymap"
 	"nixriot/locale"
@@ -82,6 +83,12 @@ func RegisterAll(r *Registry) {
 		Category:    "Desktop",
 		Description: "Inspect file and directory properties",
 		Run:         props.Run,
+	})
+	r.Register(&Command{
+		Name:        "files",
+		Category:    "Desktop",
+		Description: "Browse, copy, and manage files, apps, and drives",
+		Run:         files.Run,
 	})
 	r.Register(&Command{
 		Name:        "captive",

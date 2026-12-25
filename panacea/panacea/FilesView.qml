@@ -70,7 +70,7 @@ Item {
     ListModel { id: removables }
     ListModel { id: apps }
 
-    readonly property string scripts: view.sys.scriptDir + "/files.sh"
+    readonly property string nixriot: "/run/current-system/sw/bin/nixriot"
 
     focus: true
     Component.onCompleted: {
@@ -103,7 +103,7 @@ Item {
 
     Process {
         id: pPlaces
-        command: ["sh", "-c", view.scripts + " places"]
+        command: [view.nixriot, "files", "places"]
         stdout: SplitParser {
             onRead: line => {
                 var p = line.trim().split("|");
@@ -163,7 +163,7 @@ Item {
 
     Process {
         id: pTrashCount
-        command: ["sh", "-c", view.scripts + " trashcount"]
+        command: [view.nixriot, "files", "trashcount"]
         running: true
         stdout: StdioCollector {
             onStreamFinished: view.trashCount = parseInt(text.trim()) || 0
@@ -172,7 +172,7 @@ Item {
 
     Process {
         id: pDisks
-        command: ["sh", "-c", view.scripts + " disks"]
+        command: [view.nixriot, "files", "disks"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var lines = text.split("\n");
@@ -197,7 +197,7 @@ Item {
     Process {
         id: pMount
         property string targetDev: ""
-        command: ["sh", "-c", view.scripts + " mountdisk " + JSON.stringify(targetDev)]
+        command: [view.nixriot, "files", "mountdisk", targetDev]
         stdout: StdioCollector {
             onStreamFinished: {
                 var mp = text.trim();
@@ -219,7 +219,7 @@ Item {
         id: pEject
         property string targetItem: ""
         property string targetLabel: ""
-        command: ["sh", "-c", view.scripts + " ejectdisk \"$1\"", "_", targetItem]
+        command: [view.nixriot, "files", "ejectdisk", targetItem]
         stdout: StdioCollector {
             onStreamFinished: {
                 var t = String(text).trim();
@@ -252,7 +252,7 @@ Item {
     }
     function unmountDisk(path) {
         closeMenu();
-        run(["sh", "-c", view.scripts + " unmountdisk \"$1\"", "_", path],
+        run([view.nixriot, "files", "unmountdisk", path],
             view.sys.tr("Disconnected"));
         if (view.dir.indexOf(path) === 0) view.go(Quickshell.env("HOME"));
         diskRefresh.restart();
@@ -312,7 +312,7 @@ Item {
 
     function emptyTrash() {
         closeMenu();
-        runLong(["sh", "-c", view.scripts + " emptytrash"],
+        runLong([view.nixriot, "files", "emptytrash"],
                  undefined, view.sys.tr("Emptying trash"));
     }
 
@@ -345,7 +345,7 @@ Item {
         view._list();
     }
     function _list() {
-        pList.command = ["sh", "-c", view.scripts + " list \"$1\" \"$2\"", "_", view.dir,
+        pList.command = [view.nixriot, "files", "list", view.dir,
                          view.sys.cfg.filesHidden ? "hidden" : ""];
         pList.running = false;
         pList.running = true;
@@ -461,7 +461,7 @@ Item {
         if (view.isMedia(e)) { view.sys.openMedia(full); return; }
         view.openWithFile = full;
         apps.clear();
-        pApps.command = ["sh", "-c", view.scripts + " apps \"$1\"", "_", full];
+        pApps.command = [view.nixriot, "files", "apps", full];
         pApps.running = false;
         pApps.running = true;
     }
@@ -477,7 +477,7 @@ Item {
         if (view.current < 0 || view.current >= entries.count) return;
         var e = entries.get(view.current);
         var full = (view.dir === "/" ? "" : view.dir) + "/" + e.eName;
-        runLong(["sh", "-c", view.scripts + " trash \"$1\"", "_", full],
+        runLong([view.nixriot, "files", "trash", full],
                 undefined, view.sys.tr("Deleting: ") + e.eName);
     }
     Timer { id: statusClear; interval: 2600; onTriggered: view.status = "" }
@@ -551,7 +551,7 @@ Item {
         closeMenu();
         view.openWithFile = path;
         apps.clear();
-        pApps.command = ["sh", "-c", view.scripts + " apps \"$1\"", "_", path];
+        pApps.command = [view.nixriot, "files", "apps", path];
         pApps.running = false;
         pApps.running = true;
     }
@@ -652,14 +652,14 @@ Item {
     }
     function doExtractHere(path) {
         closeMenu();
-        runLong(["sh", "-c", view.scripts + " extract \"$1\" \"$2\"", "_", path, view.dir],
+        runLong([view.nixriot, "files", "extract", path, view.dir],
                 view.sys.tr("Extracted: ") + view.baseName(path),
                 view.baseName(path));
     }
     function doExtractToFolder(path) {
         closeMenu();
         var folder = view.dir + "/" + view.archiveFolderName(path);
-        runLong(["sh", "-c", view.scripts + " extract \"$1\" \"$2\"", "_", path, folder],
+        runLong([view.nixriot, "files", "extract", path, folder],
                 view.sys.tr("Extracted to ") + view.archiveFolderName(path) + "/",
                 view.baseName(path));
     }
@@ -671,7 +671,7 @@ Item {
         for (var i = 0; i < paths.length; i++) {
             var p = paths[i];
             var dst = toSubfolders ? (view.dir + "/" + view.archiveFolderName(p)) : view.dir;
-            view.runLong(["sh", "-c", view.scripts + " extract \"$1\" \"$2\"", "_", p, dst],
+            view.runLong([view.nixriot, "files", "extract", p, dst],
                          view.sys.tr("Extracted: ") + view.baseName(p),
                          view.baseName(p));
         }
@@ -727,7 +727,7 @@ Item {
                     : (path ? [path] : []);
         if (!targets.length) return;
         closeMenu();
-        var cmd = ["sh", "-c", view.scripts + " trash \"$@\"", "_"].concat(targets);
+        var cmd = [view.nixriot, "files", "trash"].concat(targets);
         var label = targets.length === 1 ? view.baseName(targets[0])
                                          : (targets.length + " " + view.sys.tr("files"));
         runLong(cmd, undefined, view.sys.tr("Deleting: ") + label);
@@ -789,10 +789,10 @@ Item {
         if (!name.length) return;
         view.focusName = name;
         if (mode === "rename")
-            run(["sh", "-c", view.scripts + " rename \"$1\" \"$2\"", "_", view.menuPath, name],
+            run([view.nixriot, "files", "rename", view.menuPath, name],
                 view.sys.tr("Renamed"));
         else if (mode === "mkdir")
-            run(["sh", "-c", view.scripts + " mkdir \"$1\" \"$2\"", "_", view.dir, name],
+            run([view.nixriot, "files", "mkdir", view.dir, name],
                 view.sys.tr("Folder created"));
     }
     function cancelDialog() {
@@ -2193,7 +2193,7 @@ Item {
         view.pendDest = dest;
         view.dropMove = move;
         pConflicts.running = false;
-        pConflicts.command = ["sh", "-c", view.scripts + ' conflicts "$@"', "_", dest].concat(out);
+        pConflicts.command = [view.nixriot, "files", "conflicts", dest].concat(out);
         pConflicts.running = true;
     }
 
@@ -2206,7 +2206,7 @@ Item {
         var label = (view.dropMove ? view.sys.tr("Moving: ") : view.sys.tr("Copying: "))
                   + (paths.length === 1 ? view.baseName(paths[0])
                                         : view.sys.tr("Files: ") + paths.length);
-        var args = ["sh", "-c", view.scripts + " " + op + ' "$@"', "_", view.pendDest, mode].concat(paths);
+        var args = [view.nixriot, "files", op, view.pendDest, mode].concat(paths);
         view.runLong(args, undefined, label);
         view.pendPaths = [];
     }

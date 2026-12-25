@@ -10,7 +10,7 @@ with RAID1: creating the stack is ten minutes, and managing it is where the time
 goes. Recovery, snapshots and scrubbing each have tooling for one layer and
 nothing that understands the two together.
 
-This file is the implementation plan, in the shape of `docs/Fingerprint.md`.
+This file is the implementation plan.
 
 ## The problem, stated precisely
 
@@ -179,9 +179,9 @@ take the machine down.
 
 ## Settings
 
-A Devices section, in the shape `docs/Fingerprint.md` proposes for fingerprints:
-read-only by default, actions through the existing `panacea-root` helper and its
-polkit action, so no user-writable script is ever executed as root.
+A Devices section, read-only by default, actions through the existing
+`panacea-root` helper and its polkit action, so no user-writable script is ever
+executed as root.
 
 | section | shown | actions |
 |---|---|---|
@@ -254,9 +254,9 @@ Two layers, cheap one first.
    `raid10`. For each, `losetup -d` one device and assert that `status` reports
    it missing, that `mount-degraded` mounts, that `replace` restores, and that
    `scrub` is clean afterwards. Undo is `rm /tmp/*.img`.
-3. **The boot path, in QEMU.** The existing recipe in `Internals.md`, two
-   virtual disks, install, then `echo 1 > /sys/block/vdb/device/delete` in the
-   guest to simulate a dead member. This is the only way to test the initrd
+3. **The boot path, in QEMU.** The existing QEMU installer recipe, two virtual
+   disks, install, then `echo 1 > /sys/block/vdb/device/delete` in the guest to
+   simulate a dead member. This is the only way to test the initrd
    opening both headers, and a broken initrd is a machine that will not start.
 
 Wrapped as `make test-pool` and `make test-pool-qemu`, inline recipes, no loose
