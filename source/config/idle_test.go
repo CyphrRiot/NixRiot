@@ -188,6 +188,57 @@ func TestIdleReload(t *testing.T) {
 	}
 }
 
+func TestIdleReloadFindsHyprSignature(t *testing.T) {
+	env := newIdleEnv(t)
+	runDir := filepath.Join(env.root, "run")
+	if err := os.MkdirAll(filepath.Join(runDir, "hypr", "testsig"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("XDG_RUNTIME_DIR", runDir)
+	t.Setenv("HYPRLAND_INSTANCE_SIGNATURE", "")
+	logPath := filepath.Join(env.root, "hypr-env.log")
+	writeTool(t, env.bin, "hyprctl", `
+printf '%s|%s\n' "$*" "${HYPRLAND_INSTANCE_SIGNATURE:-}" >> "$FAKE_HYPR_ENV_LOG"`)
+	t.Setenv("FAKE_HYPR_ENV_LOG", logPath)
+	if err := Run([]string{"idle", "--reload"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.TrimSpace(readFile(logPath)); got != `dispatch hl.dsp.exec_cmd("hypridle")|testsig` {
+		t.Fatalf("hyprctl env log = %q", got)
+	}
+}
+
+func TestIdleReloadWithoutHyprctlInPath(t *testing.T) {
+	env := newIdleEnv(t)
+	emptyBin := filepath.Join(env.root, "empty-bin")
+	if err := os.MkdirAll(emptyBin, 0755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", emptyBin)
+	runDir := filepath.Join(env.root, "run")
+	if err := os.MkdirAll(filepath.Join(runDir, "hypr", "testsig"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("XDG_RUNTIME_DIR", runDir)
+	t.Setenv("HYPRLAND_INSTANCE_SIGNATURE", "")
+	logPath := filepath.Join(env.root, "fallback.log")
+	fake := filepath.Join(env.root, "fallback-hyprctl")
+	if err := os.WriteFile(fake, []byte("#!/"+testBash+`
+printf '%s|%s\n' "$*" "${HYPRLAND_INSTANCE_SIGNATURE:-}" >> "$FAKE_FALLBACK_LOG"`), 0755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("FAKE_FALLBACK_LOG", logPath)
+	oldFallback := hyprctlFallback
+	hyprctlFallback = fake
+	t.Cleanup(func() { hyprctlFallback = oldFallback })
+	if err := Run([]string{"idle", "--reload"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.TrimSpace(readFile(logPath)); got != `dispatch hl.dsp.exec_cmd("hypridle")|testsig` {
+		t.Fatalf("fallback hyprctl env log = %q", got)
+	}
+}
+
 func TestIdleUsage(t *testing.T) {
 	newIdleEnv(t)
 	if err := Run([]string{"idle", "--bogus"}); err == nil {

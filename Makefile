@@ -324,7 +324,8 @@ do-release:
 	    fi; \
 	    section=Unreleased; \
 	    case "$(BUMP)" in \
-	      minor) new="$$major.$$((minor + 1))" ;; \
+	      minor) minor_num=$$((10#$${minor:-0} + 1)); \
+	             new="$$major.$$(printf '%02d' "$$minor_num")" ;; \
 	      major) new="$$((major + 1)).0" ;; \
 	      *) echo "usage: make release | make release-major"; exit 1 ;; \
 	    esac; \

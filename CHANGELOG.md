@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 5.01
+
+> 🛰️ The idle daemon had been asleep at the switch, and the record kept spinning to a paused song. One quiet rebuild brought both back in line.
+
+- Idle locking is fixed: rebuilding now reloads hypridle with the new config, finds the Hyprland socket when activation has no instance signature, and falls back to the installed `hyprctl` when `PATH` is minimal. No more stale daemon pointing at deleted scripts and letting the screen blank without locking.
+
+- The music widget record now stops spinning when playback is paused and resumes from the same angle.
+
+- A `play-music` or `mpv-music` session that was already running before the 5.0 update keeps its old input bindings in memory and can still call the removed `smart_volume.sh` helper. Quit and relaunch it once; the new session loads the `nixriot audio smart-step` bindings.
+
+- Version numbering after 5.0 now pads the minor to two digits, so the next releases are 5.01, 5.02 through 5.10, not 5.1 through 5.10.
+
 ## 5.0
 
 > 🕶️ The script rack has been unplugged and wheeled into the Matrix. One small binary walked out wearing all their badges, and the Turing police are still checking its papers.

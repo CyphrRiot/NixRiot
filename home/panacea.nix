@@ -144,7 +144,7 @@ in
       run /run/current-system/sw/bin/nixriot config input >/dev/null 2>&1 || true
     fi
     if [ -x /run/current-system/sw/bin/nixriot ] && [ -f "$HOME/.config/panacea/settings.json" ]; then
-      run /run/current-system/sw/bin/nixriot config idle >/dev/null 2>&1 || true
+      run /run/current-system/sw/bin/nixriot config idle --reload >/dev/null 2>&1 || true
     fi
 
     if [ -x /run/current-system/sw/bin/nixriot ] && [ -f "$HOME/.config/panacea/settings.json" ]; then

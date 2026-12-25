@@ -11,6 +11,7 @@ Rectangle {
     readonly property bool playing: player ? player.isPlaying : false
     readonly property bool hasTrack: player && String(player.trackTitle || "").trim().length > 0
     property real position: 0
+    property real spinTick: 0
     readonly property real duration: player ? Math.max(0, player.length) : 0
     readonly property real progress: duration > 0 ? Math.max(0, Math.min(1, position / duration)) : 0
     readonly property string album: player ? String(player.trackAlbum || "").trim() : ""
@@ -73,11 +74,17 @@ Rectangle {
     Item {
         id: record
         x: 14; y: 39; width: card.platter; height: card.platter
-        RotationAnimation on rotation {
-            from: 0; to: 360; duration: 12000
-            loops: Animation.Infinite
-            running: card.visible
-            paused: !card.playing
+        Timer {
+            interval: 16
+            repeat: true
+            running: card.visible && card.playing
+            onRunningChanged: if (!running) card.spinTick = 0
+            onTriggered: {
+                var now = Date.now();
+                if (card.spinTick > 0)
+                    record.rotation = (record.rotation + (now - card.spinTick) * 0.03) % 360;
+                card.spinTick = now;
+            }
         }
         Rectangle {
             anchors.fill: parent

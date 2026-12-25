@@ -132,6 +132,7 @@ Append one line per release so the next writer can rotate.
 4.33  browser tab ghost     paused MPRIS filter, empty deck
 4.34  matrix reloaded       audio sink survives shell restart
 5.0   one binary, evicted scripts   Matrix / Turing police audit, cyberpunk
+5.01  idle daemon, paused record    deadpan satellite dispatch
 ```
 
 New notes should add their line here, and mention the register used in the

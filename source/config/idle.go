@@ -12,7 +12,10 @@ import (
 	"syscall"
 )
 
-var idleProcRoot = "/proc"
+var (
+	idleProcRoot    = "/proc"
+	hyprctlFallback = "/run/current-system/sw/bin/hyprctl"
+)
 
 func xdgConfigHome() string {
 	if d := os.Getenv("XDG_CONFIG_HOME"); d != "" {
@@ -162,11 +165,45 @@ func hypridlePIDs() []int {
 	return pids
 }
 
+func hyprEnv() []string {
+	env := os.Environ()
+	runtime := os.Getenv("XDG_RUNTIME_DIR")
+	if runtime == "" {
+		runtime = fmt.Sprintf("/run/user/%d", os.Getuid())
+		env = append(env, "XDG_RUNTIME_DIR="+runtime)
+	}
+	if os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") != "" {
+		return env
+	}
+	entries, err := os.ReadDir(filepath.Join(runtime, "hypr"))
+	if err != nil {
+		return env
+	}
+	for _, entry := range entries {
+		if entry.IsDir() {
+			return append(env, "HYPRLAND_INSTANCE_SIGNATURE="+entry.Name())
+		}
+	}
+	return env
+}
+
+func hyprctlCommand(args ...string) *exec.Cmd {
+	if p, err := exec.LookPath("hyprctl"); err == nil {
+		return exec.Command(p, args...)
+	}
+	if _, err := os.Stat(hyprctlFallback); err == nil {
+		return exec.Command(hyprctlFallback, args...)
+	}
+	return exec.Command("hyprctl", args...)
+}
+
 func restartHypridle() {
 	for _, pid := range hypridlePIDs() {
 		_ = syscall.Kill(pid, syscall.SIGTERM)
 	}
-	_ = exec.Command("hyprctl", "dispatch", `hl.dsp.exec_cmd("hypridle")`).Run()
+	cmd := hyprctlCommand("dispatch", `hl.dsp.exec_cmd("hypridle")`)
+	cmd.Env = hyprEnv()
+	_ = cmd.Run()
 }
 
 func runIdle(args []string) error {

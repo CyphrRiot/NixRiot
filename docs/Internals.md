@@ -253,9 +253,11 @@ Checked against nixpkgs. Do not re-add removed packages, and use these names.
 
 ## Releases
 
-- `VERSION` is the single source of truth: two parts, `1.0`, then `1.1`, then
-  `2.0`. Minor is the normal release, major is deliberate, and there is no patch
-  level, so fixes ship as the next minor.
+- `VERSION` is the single source of truth: two parts, `5.0`, `5.01`, `5.02`,
+  continuing through `5.10`, then a deliberate `6.0`. Minor is the normal
+  release, major is deliberate, and there is no patch level. After a major
+  release, the minor is padded to two digits so `5.01` cannot be confused with
+  `5.10`.
 - `CHANGELOG.md` holds short hand-written notes, newest first, one `## <version>`
   heading per release matching `VERSION`. Work in progress goes under
   `## Unreleased`.
@@ -266,8 +268,8 @@ Checked against nixpkgs. Do not re-add removed packages, and use these names.
   `raw.githubusercontent.com/<repo>/main` and compares the versions. It does not
   use the GitHub API, so there is no rate limit and no commit-hash comparison. A
   commit that does not bump `VERSION` is not offered to anyone.
-- `status.json` keeps its shape, so the pill shows `1.0 -> 1.1`: `installed` and
-  `available` carry versions, and `subject` is the first bullet of the new
+- `status.json` keeps its shape, so the pill shows `5.0 -> 5.01`: `installed`
+  and `available` carry versions, and `subject` is the first bullet of the new
   version's entry.
 - The notes a machine shows are the changelog sections *above* its own version,
   sliced by `nixriot-update apply` and written to
