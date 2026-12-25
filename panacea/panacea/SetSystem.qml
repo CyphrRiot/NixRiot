@@ -254,7 +254,7 @@ ColumnLayout {
                 font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 3 }
             }
             Text {
-                text: "Panacea: " + page.selfMb.toFixed(0) + " MiB"
+                text: "NixRiot: " + page.selfMb.toFixed(0) + " MiB"
                 color: page.sys.colMuted
                 font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 3 }
             }

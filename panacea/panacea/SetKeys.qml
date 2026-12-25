@@ -416,7 +416,6 @@ ColumnLayout {
             BindRow { bindId: "pillClip";      label: page.sys.tr("Clipboard") }
             BindRow { bindId: "pillPower";     label: page.sys.tr("Power menu") }
             BindRow { bindId: "pillRecord";    label: page.sys.tr("Screen recording") }
-            BindRow { bindId: "voxDictate";    label: page.sys.tr("Voice to text"); manual: true }
             BindRow { bindId: "pillNotif";     label: page.sys.tr("Notifications") }
             BindRow { bindId: "fileManager";   label: page.sys.tr("File manager") }
             BindRow { bindId: "pillVault";     label: page.sys.tr("Password manager") }

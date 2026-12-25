@@ -40,7 +40,7 @@ ColumnLayout {
             wrapMode: Text.WordWrap
             text: page.sys.tr("Builds the NixRiot installer image from this machine's "
                               + "configuration, so a fresh install already has your account, "
-                              + "your Installs selection and your Panacea settings.")
+                              + "your Installs selection and your NixRiot settings.")
             color: page.sys.colMuted
             font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 3 }
         }
@@ -49,7 +49,7 @@ ColumnLayout {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             text: page.sys.tr("Carried: the username and hostname, the Installs selection "
-                              + "(Claude, LibreOffice, games and the rest), and the Panacea "
+                              + "(Claude, LibreOffice, games and the rest), and the NixRiot "
                               + "look, bindings and Installs state. Not carried: hardware, "
                               + "passwords, SSH keys, the vault, application data, or the "
                               + "weather and AI API keys, which are removed from the settings "

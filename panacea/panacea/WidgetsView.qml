@@ -64,7 +64,10 @@ Item {
         var wd = now.getDay();
 
         if (month === 1 && day === 1) return String.fromCodePoint(0xF1056);   // party-popper
+        if (month === 1 && wd === 1 && day >= 15 && day <= 21) return String.fromCodePoint(0xF05D1);  // scale-balance
         if (month === 2 && day === 14) return String.fromCodePoint(0xF02D1);  // heart
+        if (month === 2 && wd === 1 && day >= 15 && day <= 21) return String.fromCodePoint(0xF01A5);  // crown
+        if (month === 2 && wd === 0 && day >= 8 && day <= 14) return String.fromCodePoint(0xF025D);   // football
         if (month === 3 && day === 17) return String.fromCodePoint(0xF0816);  // clover
         if (month === 4 && day === 1) return String.fromCodePoint(0xF0C78);   // emoticon-wink
         if (month === 4 && day === 22) return String.fromCodePoint(0xF032A);  // leaf
@@ -74,10 +77,15 @@ Item {
         if (month === 6 && wd === 0 && day >= 15 && day <= 21) return String.fromCodePoint(0xF0519); // tie
         if (month === 6 && day === 19) return String.fromCodePoint(0xF023B);  // flag
         if (month === 7 && day === 4) return String.fromCodePoint(0xF0E30);   // firework
+        if (month === 9 && wd === 1 && day >= 1 && day <= 7) return String.fromCodePoint(0xF096F);   // hard-hat
+        if (month === 10 && wd === 1 && day >= 8 && day <= 14) return String.fromCodePoint(0xF06D3); // feather
         if (month === 10 && day === 31) return String.fromCodePoint(0xF0BBF); // pumpkin
+        if (month === 11 && wd === 2 && day >= 2 && day <= 8) return String.fromCodePoint(0xF0A1F);  // vote
         if (month === 11 && day === 11) return String.fromCodePoint(0xF0D08); // flower-poppy
         if (month === 11 && wd === 4 && day >= 22 && day <= 28) return String.fromCodePoint(0xF171B); // turkey
-        if (month === 12 && day >= 24 && day <= 26) return String.fromCodePoint(0xF010A); // candycane
+        if (month === 12 && day === 24) return String.fromCodePoint(0xF010A); // candycane
+        if (month === 12 && day === 25) return String.fromCodePoint(0xF0E44); // gift
+        if (month === 12 && day === 26) return String.fromCodePoint(0xF010A); // candycane
         if (month === 12 && day === 31) return String.fromCodePoint(0xF0356); // glass-cocktail
 
         var easter = easterDate(now.getFullYear());

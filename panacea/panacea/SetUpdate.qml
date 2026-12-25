@@ -22,7 +22,6 @@ ColumnLayout {
              : st === "install"       ? page.sys.tr("installing")
              : st === "greeter"       ? page.sys.tr("login screen")
              : st === "restore"       ? page.sys.tr("restoring settings")
-             : st === "voxtype_model" ? page.sys.tr("downloading voice model")
              : st === "restart"       ? page.sys.tr("restarting")
              : page.sys.tr("preparing");
     }

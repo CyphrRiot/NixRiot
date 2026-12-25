@@ -29,7 +29,7 @@
     { "type": "separator", "string": "─" },
 
     // what makes this machine this machine
-    { "type": "custom", "key": "󰏔 Shell   ", "keyColor": "red",     "format": "Panacea Island" },
+    { "type": "custom", "key": "󰏔 Shell   ", "keyColor": "red",     "format": "NixRiot Island" },
     { "type": "wm",       "key": "󱂬 WM      ", "keyColor": "green" },
     { "type": "os",       "key": "\uf313 OS      ", "keyColor": "yellow", "format": "{name} {arch}" },
     { "type": "kernel",   "key": "󰒋 Kernel  ", "keyColor": "blue",   "format": "{release}" },

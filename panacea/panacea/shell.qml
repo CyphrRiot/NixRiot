@@ -39,7 +39,7 @@ PanelWindow {
         path: Quickshell.env("HOME") + "/.config/panacea/settings.json"
         watchChanges: true
         onFileChanged: reload()
-        onLoaded: { root.loadAlarms(); root.alarmArm(); }
+        onLoaded: { root.migrateSettings(); root.loadAlarms(); root.alarmArm(); }
         adapter: JsonAdapter {
             property string fontFam: "JetBrainsMono Nerd Font"
             property int    fontSize: 15
@@ -87,7 +87,8 @@ PanelWindow {
             // gap between capsule and edge when notch mode is off
             property int    islandGap: 12
             // capsule rounding outside notch mode (0 means half its height)
-            property int    islandRadius: 0
+            property int    islandRadius: 12
+            property bool   islandRadiusMigrated: false
             // how opaque the pill, island, widgets and panels are; 1.0 is solid
             property real   glassAlpha: 0.96
 
@@ -289,7 +290,6 @@ PanelWindow {
         packWorkspaces: "SUPER + SHIFT + G",
         floatToggle:    "SUPER + W",
         pillVault:      "SUPER + SHIFT + P",
-        voxDictate:     "Alt_R",
         floatCenter:    "SUPER + SHIFT + Space",
         fileManager:    "SUPER + F",
         fileManagerAlt: "SUPER + E",
@@ -421,7 +421,7 @@ PanelWindow {
         pillDrag: false, panelW: 540,
         monOverrides: "",
         notchMode: false, notchFlare: 12, collapsedW: 260, expandedH: 620,
-        islandGap: 12, islandRadius: 0, glassAlpha: 0.96,
+        islandGap: 12, islandRadius: 12, glassAlpha: 0.96,
         reduceMotion: false, animMove: 230, animFade: 200, animHover: 150, animBounce: 0,
         clock12: true, clockSeconds: false, clockWeekday: true,
         clockTz: "auto", clockDateFmt: "d MMMM",
@@ -807,6 +807,13 @@ PanelWindow {
 
     function saveCfg() { cfgFile.writeAdapter(); }
 
+    function migrateSettings() {
+        if (root.cfg.islandRadiusMigrated) return;
+        if (root.cfg.islandRadius === 0) root.cfg.islandRadius = 12;
+        root.cfg.islandRadiusMigrated = true;
+        root.saveCfg();
+    }
+
     // English is the source text. Turkish is bundled in Translations.qml; every
     // other system locale falls back to English until a translation is added.
     readonly property Translations i18n: Translations {}
@@ -1134,7 +1141,7 @@ PanelWindow {
     }
     Process {
         id: pPomoNotify
-        command: ["notify-send", "-u", "critical", "-a", "Panacea Pomodoro",
+        command: ["notify-send", "-u", "critical", "-a", "NixRiot Pomodoro",
                   "-i", Quickshell.env("HOME") + "/.config/panacea/assets/logo-128.png",
                   root.pomoNotifTitle, root.pomoNotifBody]
     }
@@ -1313,7 +1320,7 @@ PanelWindow {
     property int updNotifId: -1
     Process {
         id: pUpdNotify
-        command: ["notify-send", "-p", "-a", "Panacea", "-i",
+        command: ["notify-send", "-p", "-a", "NixRiot", "-i",
                   Quickshell.env("HOME") + "/.config/panacea/assets/logo-128.png",
                   root.tr("A NixRiot update is available"), root.updSubject]
         stdout: StdioCollector {
@@ -1820,7 +1827,7 @@ PanelWindow {
             if (d.country) { root.vpnCountry = d.country; root.vpnCountryName = d.name || ""; root.vpnCity = d.city || ""; }
             if (root.vpnAnnouncement) {
                 var title = root.vpnAnnouncement === "up" ? root.tr("VPN connected") : root.tr("VPN disconnected");
-                vpnNotify.command = ["notify-send", "--app-name", "Panacea VPN", title,
+                vpnNotify.command = ["notify-send", "--app-name", "NixRiot VPN", title,
                     d.country ? (String(d.name || d.country) + " · " + d.country) : root.tr("Region unavailable")];
                 vpnNotify.running = true; root.vpnAnnouncement = "";
             }
@@ -1835,7 +1842,7 @@ PanelWindow {
                 else { root.vpnActiveIds = (d.profiles || []).filter(p => p.active).map(p => p.id); root.vpnConnected = root.vpnActiveIds.length > 0 || !!d.tunnelActive; }
                 root.announceVpnChange(d.action || root.vpnQuickAction);
             }
-            else { vpnNotify.command = ["notify-send", "--app-name", "Panacea VPN", root.tr("VPN error"), String(d.error || "")]; vpnNotify.running = true; }
+            else { vpnNotify.command = ["notify-send", "--app-name", "NixRiot VPN", root.tr("VPN error"), String(d.error || "")]; vpnNotify.running = true; }
         } catch(e) {} } }
     }
     Process { id: vpnNotify }
@@ -2312,7 +2319,7 @@ PanelWindow {
     function shotCopied(path: string): void {
         root.lastShotPath = String(path);
         var name = String(path).split("/").pop();
-        pShotSay.command = ["notify-send", "-a", "Panacea", "-i", String(path),
+        pShotSay.command = ["notify-send", "-a", "NixRiot", "-i", String(path),
                             "-h", "int:transient:1",
                             root.tr("Screenshot"),
                             root.tr("Copied to the clipboard") + " · " + name];
@@ -2322,7 +2329,7 @@ PanelWindow {
     }
 
     function sayToast(title, body) {
-        pShotSay.command = ["notify-send", "-a", "Panacea",
+        pShotSay.command = ["notify-send", "-a", "NixRiot",
                             "-h", "int:transient:1",
                             String(title), String(body)];
         pShotSay.running = false;
@@ -2559,8 +2566,7 @@ PanelWindow {
             return;
         }
         root.weatherBusy = true;
-        pWeather.command = ["sh", "-c",
-            root.scriptDir + "/weather.sh \"$1\" \"$2\" \"$3\"", "_",
+        pWeather.command = ["/run/current-system/sw/bin/nixriot", "weather", "current",
             String(root.cfg.weatherCity), String(root.cfg.weatherUnits),
             root.languageCode === "tr" ? "tr" : "en"];
         pWeather.running = false;
@@ -2611,8 +2617,7 @@ PanelWindow {
 
     function refreshWeatherForecast() {
         if (!root.cfg.weatherCity.length) return;
-        pWeatherForecast.command = ["sh", "-c",
-            root.scriptDir + "/weather_forecast.sh \"$1\" \"$2\" \"$3\"", "_",
+        pWeatherForecast.command = ["/run/current-system/sw/bin/nixriot", "weather", "forecast",
             String(root.cfg.weatherCity), String(root.cfg.weatherUnits),
             root.languageCode === "tr" ? "tr" : "en"];
         pWeatherForecast.running = false;
@@ -2640,7 +2645,9 @@ PanelWindow {
 
     Process {
         id: pLoad
-        command: ["sh", "-c", Quickshell.env("HOME") + "/.config/panacea/scripts/sysload.sh" + ((root.expanded || root.cfg.systemLoadOnIsland) ? "" : " --fast")]
+        command: (root.expanded || root.cfg.systemLoadOnIsland)
+                 ? ["/run/current-system/sw/bin/nixriot", "sysload"]
+                 : ["/run/current-system/sw/bin/nixriot", "sysload", "--fast"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var recs = String(text).trim().split("\n").filter(r => r.indexOf("|") >= 0);
@@ -2836,7 +2843,7 @@ PanelWindow {
     Process {
         running: root.keepAwake
         command: ["systemd-inhibit", "--what=idle:sleep:handle-lid-switch",
-                  "--who=Panacea", "--why=Keep awake", "sleep", "infinity"]
+                  "--who=NixRiot", "--why=Keep awake", "sleep", "infinity"]
     }
 
     // ------------------------------------------------------------ night light
@@ -3046,7 +3053,7 @@ PanelWindow {
         }
 
         if (root.lastShotPath.length > 0 && n && (String(n.summary || "").indexOf(root.tr("Screenshot")) >= 0
-                                              || (String(n.appName || "") === "Panacea" && String(n.image || "").indexOf(".png") >= 0))) {
+                                              || (String(n.appName || "") === "NixRiot" && String(n.image || "").indexOf(".png") >= 0))) {
             var shotToOpen = root.lastShotPath;
             root.dismissToast();
             if (id >= 0) root.dropNotification(id);
@@ -3095,7 +3102,7 @@ PanelWindow {
 
             var app = String(n.appName || "");
             var sum = String(n.summary || "");
-            var isTransient = (app === "Panacea"
+            var isTransient = (app === "NixRiot"
                                || sum === root.tr("Screenshot")
                                || sum.indexOf(root.tr("Screenshot")) >= 0);
             if (n.hints && (n.hints["transient"] === true || n.hints["transient"] === 1 || n.hints["transient"] === "1")) {
@@ -3138,7 +3145,7 @@ PanelWindow {
     property double approvalToastEnd: 0
     property real approvalToastRemaining: 0
     readonly property bool approvalToast: notifCurrent !== null
-        && String(notifCurrent.appName || "").indexOf("Panacea ") === 0
+        && String(notifCurrent.appName || "").indexOf("NixRiot ") === 0
         && (notifCurrent.actions || []).some(a => String(a.identifier) === "panacea-allow")
     Timer {
         interval: 80; repeat: true; running: root.approvalToast
@@ -3173,7 +3180,7 @@ PanelWindow {
         if (Date.now() - item.at > 60000) { root.pumpToasts(); return; }
 
         var n = item.notif;
-        var isApproval = String(n.appName || "").indexOf("Panacea ") === 0
+        var isApproval = String(n.appName || "").indexOf("NixRiot ") === 0
             && (n.actions || []).some(a => String(a.identifier) === "panacea-allow");
         if (isApproval && Date.now() - item.at >= 30000) { n.dismiss(); root.pumpToasts(); return; }
         root.notifCurrent = n;
@@ -4592,16 +4599,6 @@ PanelWindow {
     }
     function toggleRecord() { if (root.recActive) stopRecord(); else root.togglePage("record"); }
 
-    property string voxState: ""     // "" | "listening" | "transcribing"
-    readonly property bool voxActive: voxState.length > 0 && !expanded
-
-    Timer {
-        id: voxGuard
-        interval: 8000
-        running: root.voxState === "transcribing"
-        onTriggered: root.voxState = ""
-    }
-
     ListModel { id: micModel }
     readonly property var recMics: micModel
     Process {
@@ -4803,19 +4800,6 @@ PanelWindow {
     // -------------------------------------------------------------------- IPC
     IpcHandler {
         target: "pill"
-        function voxListening(): void {
-            root.voxState = "listening";
-            root.playSound("voice_start");
-        }
-        function voxTranscribing(): void { root.voxState = "transcribing"; }
-        function voxDone(): void {
-            root.voxState = "";
-            root.playSound("voice_done");
-        }
-        function voxUnavailable(): void {
-            root.voxState = "";
-            root.recError = root.tr("voxtype is not installed");
-        }
         function launcher(): void { root.toggleLauncher(); }
         function run(): void { root.toggleRun(); }
         function away(): void { root.togglePillAway(); }
@@ -5223,8 +5207,6 @@ PanelWindow {
 
         readonly property real idleLen: root.fileOverIsland || fileAbsorbAnimation.running
                     ? capsule.evenUp(Math.max(300, capsule.collapsedMin))
-                : root.voxActive
-                    ? capsule.evenUp(Math.max(voxCapsule.implicitWidth + 40, 240))
                 : root.btToastActive
                     ? capsule.evenUp(Math.max(btCapsule.implicitWidth + 48, 240))
                 : root.wifiToastActive
@@ -5241,7 +5223,7 @@ PanelWindow {
                                                                capsule.collapsedMin)))
         readonly property real idleThick: (root.fileOverIsland || fileAbsorbAnimation.running) ? 58
                 : (root.btToastActive || root.wifiToastActive || root.acToastActive
-                    || root.recPickActive || root.voxActive)
+                    || root.recPickActive)
                 ? root.pillH
                 : root.toastActive
                 ? toastCapsule.implicitHeight + 24 : root.pillH
@@ -5408,7 +5390,7 @@ PanelWindow {
             onTriggered: {
                 if (!capsuleHover.hovered || root.launcherOpen || root.fileOverIsland || root.fileDragActive) return;
                 if (!root.hoverExpandArmed) return;
-                if (root.toastActive || root.btToastActive || root.wifiToastActive || root.acToastActive || root.recPickActive || root.voxActive) return;
+                if (root.toastActive || root.btToastActive || root.wifiToastActive || root.acToastActive || root.recPickActive) return;
                 if (root.cfg.pillAutoHide) return;
                 if (root.weatherDetailsOpen) return;
                 capsule.openPanel();
@@ -5437,7 +5419,7 @@ PanelWindow {
             anchors.fill: parent
             z: 0
             enabled: !root.expanded && !root.toastActive && !root.pillDragging
-                     && !root.osdActive && !root.btToastActive && !root.wifiToastActive && !root.acToastActive && !root.recPickActive && !root.voxActive
+                     && !root.osdActive && !root.btToastActive && !root.wifiToastActive && !root.acToastActive && !root.recPickActive
             cursorShape: Qt.PointingHandCursor
             onClicked: capsule.openPanel()
         }
@@ -5474,7 +5456,7 @@ PanelWindow {
             anchors.rightMargin: 14
             anchors.topMargin: root.approvalToast ? 16 : 12
             spacing: 12
-            visible: root.toastActive && !root.btToastActive && !root.wifiToastActive && !root.acToastActive && !root.recPickActive && !root.voxActive
+            visible: root.toastActive && !root.btToastActive && !root.wifiToastActive && !root.acToastActive && !root.recPickActive
             opacity: visible ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: root.animFast } }
 
@@ -5591,7 +5573,7 @@ PanelWindow {
             z: 110
             anchors.centerIn: parent
             spacing: 11
-            visible: root.btToastActive && !root.recPickActive && !root.voxActive
+            visible: root.btToastActive && !root.recPickActive
             opacity: visible ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: root.animFast } }
 
@@ -5751,7 +5733,7 @@ PanelWindow {
             z: 110
             anchors.centerIn: parent
             spacing: 11
-            visible: root.wifiToastActive && !root.recPickActive && !root.voxActive
+            visible: root.wifiToastActive && !root.recPickActive
             opacity: visible ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: root.animFast } }
 
@@ -5949,7 +5931,7 @@ PanelWindow {
             z: 110
             anchors.centerIn: parent
             spacing: 8
-            visible: root.acToastActive && !root.recPickActive && !root.voxActive
+            visible: root.acToastActive && !root.recPickActive
             opacity: visible ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: root.animFast } }
 
@@ -5976,56 +5958,12 @@ PanelWindow {
         }
 
         RowLayout {
-            id: voxCapsule
-            z: 120
-            anchors.centerIn: parent
-            spacing: 10
-            visible: root.voxActive
-            opacity: visible ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: root.animFast } }
-
-            Text {
-                Layout.alignment: Qt.AlignVCenter
-                text: String.fromCodePoint(0xF036C)
-                color: root.voxState === "listening" ? root.colCrit : root.colFg
-                font { family: root.fontFam; pixelSize: root.iconSize + 3 }
-
-                SequentialAnimation on opacity {
-                    running: root.voxState === "transcribing"
-                    loops: Animation.Infinite
-                    NumberAnimation { from: 1.0; to: 0.35; duration: 500; easing.type: Easing.InOutSine }
-                    NumberAnimation { from: 0.35; to: 1.0; duration: 500; easing.type: Easing.InOutSine }
-                }
-                onVisibleChanged: if (!visible) opacity = 1
-            }
-
-            Text {
-                Layout.alignment: Qt.AlignVCenter
-                text: root.voxState === "transcribing" ? root.tr("Transcribing…")
-                                                       : root.tr("Listening…")
-                color: root.colFg
-                font { family: root.fontFam; pixelSize: root.fontSize; bold: true }
-            }
-
-            MicWaveBars {
-                Layout.alignment: Qt.AlignVCenter
-                Layout.preferredWidth: 48
-                Layout.preferredHeight: 18
-                visible: root.voxState === "listening"
-                active: root.voxState === "listening" && root.voxActive
-                barColor: root.colCrit
-                barCount: 9
-                gap: 2.5
-            }
-        }
-
-        RowLayout {
             id: osdCapsule
             anchors.centerIn: parent
             height: root.pillH
             spacing: 12
             visible: root.osdActive && root.osdKind !== "night"
-                     && !root.toastActive && !root.btToastActive && !root.wifiToastActive && !root.acToastActive && !root.recPickActive && !root.voxActive
+                     && !root.toastActive && !root.btToastActive && !root.wifiToastActive && !root.acToastActive && !root.recPickActive
             opacity: visible ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: root.animFast } }
 
@@ -6076,7 +6014,7 @@ PanelWindow {
             spacing: 11
             visible: root.osdActive && root.osdKind === "night"
                      && !root.toastActive && !root.btToastActive && !root.wifiToastActive
-                     && !root.acToastActive && !root.recPickActive && !root.voxActive
+                     && !root.acToastActive && !root.recPickActive
             opacity: visible ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: root.animFast } }
 
@@ -6131,7 +6069,7 @@ PanelWindow {
             anchors.leftMargin: 18
             anchors.rightMargin: 18
             height: root.pillH
-            visible: (!root.expanded || root.cfg.pillKeepVisible) && !root.btToastActive && !root.wifiToastActive && !root.acToastActive && !root.recPickActive && !root.voxActive
+            visible: (!root.expanded || root.cfg.pillKeepVisible) && !root.btToastActive && !root.wifiToastActive && !root.acToastActive && !root.recPickActive
                      && !root.osdActive && !root.toastActive
             opacity: root.pillSide ? 0 : (visible ? 1 : 0)
             Behavior on opacity { NumberAnimation { duration: root.animFast } }
@@ -6290,9 +6228,9 @@ PanelWindow {
 
                 Text {
                     visible: root.cfg.systemLoadOnIsland && (root.loadCpu >= 0 || root.loadGpu >= 0)
-                    text: (root.loadCpu >= 0 ? "\u{F0EE0} " + root.loadCpu + "%" : "")
-                        + (root.loadMem >= 0 ? "  \u{F035B} " + root.loadMem + "%" : "")
-                        + (root.loadGpu >= 0 ? "  GPU " + root.loadGpu + "%" : "")
+                    text: (root.loadCpu >= 0 ? "\u{F0EE0} " + ("   " + root.loadCpu).slice(-3) + "%" : "")
+                        + (root.loadMem >= 0 ? "  \u{F035B} " + ("   " + root.loadMem).slice(-3) + "%" : "")
+                        + (root.loadGpu >= 0 ? "  GPU " + ("   " + root.loadGpu).slice(-3) + "%" : "")
                     color: root.colFg
                     font { family: root.fontFam; pixelSize: root.fontSize - 5 }
                 }
@@ -6461,7 +6399,7 @@ PanelWindow {
                 anchors.centerIn: parent
                 width: root.pillH
                 spacing: 7
-                visible: (!root.expanded || root.cfg.pillKeepVisible) && !root.btToastActive && !root.wifiToastActive && !root.acToastActive && !root.recPickActive && !root.voxActive
+                visible: (!root.expanded || root.cfg.pillKeepVisible) && !root.btToastActive && !root.wifiToastActive && !root.acToastActive && !root.recPickActive
                 opacity: root.pillSide ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: root.animFast } }
 
@@ -7061,8 +6999,8 @@ PanelWindow {
                   : implicitHeight
             active: (root.expanded || capsule.height > root.pillH + 4 || (root.cfg.pillKeepVisible && detachedPanel.opacity > 0.005))
                     && !root.recPickActive && !root.btToastActive && !root.wifiToastActive
-                    && !root.acToastActive && !root.voxActive
-            visible: !root.recPickActive && !root.btToastActive && !root.wifiToastActive && !root.acToastActive && !root.voxActive
+                    && !root.acToastActive
+            visible: !root.recPickActive && !root.btToastActive && !root.wifiToastActive && !root.acToastActive
             focus: true
             onLoaded: if (item) item.forceActiveFocus()
             Keys.onEscapePressed: {
@@ -7798,7 +7736,7 @@ Instantiator {
     FloatingWindow {
         id: floatingwin
         required property var model
-        title: "Panacea · " + root.tr("File manager")
+        title: "NixRiot · " + root.tr("File manager")
         color: root.colBg
         minimumSize.width: 720
         minimumSize.height: 460

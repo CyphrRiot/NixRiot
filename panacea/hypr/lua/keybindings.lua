@@ -46,29 +46,6 @@ B("installs",     mainMod .. " + SHIFT + I",     hl.dsp.exec_cmd(QS .. "installs
 B("keepAwake",    mainMod .. " + SHIFT + A",     hl.dsp.exec_cmd(QS .. "keepAwake"))
 B("pillUpdate",   mainMod .. " + U",             hl.dsp.exec_cmd(QS .. "update"))
 
--- Voice to text (voxtype): hold the key, speak, release, and the text is
--- inserted into the active field. One key, two binds: pressing starts the
--- recording, releasing transcribes and pastes. The voxtype.sh wrapper also
--- shows an indicator in the island. The default is right Alt. The id
--- voxDictate shows up in the Super+/ window like the other combinations and
--- can be overridden from the settings.
--- Deliberately wrapped in pcall: on some Hyprland/hl versions the bind options
--- (release, description) or releasing a modifier may be unsupported, and a bare
--- error here took down the WHOLE Hyprland config, resetting every combination
--- to the emergency defaults and taking qs down with it. Better that only voice
--- input breaks.
-pcall(function()
-    local VOX = os.getenv("HOME") .. "/.config/panacea/scripts/voxtype.sh"
-    local combo = ov["voxDictate"]
-    if combo == nil or combo == "" or combo == "Alt_R" or combo == "code:108" then
-        hl.bind("code:108", hl.dsp.exec_cmd(VOX .. " start"), { description = "Voice to text", ignore_mods = true, locked = true })
-        hl.bind("code:108", hl.dsp.exec_cmd(VOX .. " stop"), { release = true, ignore_mods = true, locked = true })
-    else
-        hl.bind(combo, hl.dsp.exec_cmd(VOX .. " start"), { description = "Voice to text", ignore_mods = true, locked = true })
-        hl.bind(combo, hl.dsp.exec_cmd(VOX .. " stop"), { release = true, ignore_mods = true, locked = true })
-    end
-end)
-
 -- Basic binds
 -- Letters are case-insensitive in Hyprland: SUPER+f == SUPER+F
 local CLOSE = os.getenv("HOME") .. "/.config/panacea/scripts/smart_close.sh"

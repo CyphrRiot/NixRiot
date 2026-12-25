@@ -84,9 +84,9 @@ ColumnLayout {
 
         SetToggle {
             sys: page.sys
-            label: page.sys.tr("Close Panacea windows on Super+Q")
+            label: page.sys.tr("Close NixRiot windows on Super+Q")
             visible: page.detailsOpen
-            sub: page.sys.tr("When a Panacea panel is open, Super+Q closes it. Disable this to always close the active application.")
+            sub: page.sys.tr("When a NixRiot panel is open, Super+Q closes it. Disable this to always close the active application.")
             on: page.sys.cfg.closePanaceaFirst
             onToggled: value => { page.sys.cfg.closePanaceaFirst = value; page.sys.saveCfg(); }
         }

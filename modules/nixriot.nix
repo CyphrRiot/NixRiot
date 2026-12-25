@@ -1,6 +1,7 @@
 { lib, config, pkgs, self, ... }:
 let
   cfg = config.nixriot;
+  nixriot = import ./pkgs/nixriot.nix { inherit pkgs; };
   fingerprintGate = pkgs.writeShellScript "nixriot-fingerprint-gate" ''
     #!${pkgs.runtimeShell}
     [ -e /var/lib/nixriot/fingerprint-auth ] || exit 0
@@ -384,7 +385,7 @@ in
       zip
       xz
       fprintd
-    ]) ++ (map (name: lib.getAttrFromPath (lib.splitString "." name) pkgs) cfg.packages);
+    ]) ++ [ nixriot ] ++ (map (name: lib.getAttrFromPath (lib.splitString "." name) pkgs) cfg.packages);
 
     assertions = [
       {

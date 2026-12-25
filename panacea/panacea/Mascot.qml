@@ -18,7 +18,7 @@ Item {
     property bool active: sys.cfg.mascotEnabled && !sys.expanded
                           && !sys.toastActive && !sys.osdActive && !sys.btToastActive
                           && !sys.wifiToastActive && !sys.acToastActive
-                          && !sys.recPickActive && !sys.voxActive && !sys.fileOverIsland
+                          && !sys.recPickActive && !sys.fileOverIsland
     property int sleepDuration: 120000 + Math.floor(Math.random() * 240000)
     width: 46
     height: sys.pillH

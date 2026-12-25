@@ -53,7 +53,7 @@ let
       [Desktop Entry]
       Type=Application
       Version=1.0
-      Name=Panacea Viewer
+      Name=NixRiot Viewer
       Comment=Images and video in the dynamic island, with trim and crop
       Exec=${mediaOpen} %f
       Icon=${config.home.homeDirectory}/.config/panacea/assets/logo-128.png
@@ -73,7 +73,7 @@ let
       [Desktop Entry]
       Type=Application
       Version=1.0
-      Name=Panacea Files
+      Name=NixRiot Files
       Comment=The file manager built into the shell
       Exec=${filesOpen} %f
       Icon=${config.home.homeDirectory}/.config/panacea/assets/logo-128.png
@@ -151,11 +151,6 @@ in
 
     if [ -x "$HOME/.config/panacea/scripts/genlid.sh" ] && [ -f "$HOME/.config/panacea/settings.json" ]; then
       run "$HOME/.config/panacea/scripts/genlid.sh" >/dev/null 2>&1 || true
-    fi
-
-    if [ -f "$HOME/.config/panacea/scripts/voxtype.config.toml" ] && [ ! -f "$HOME/.config/voxtype/config.toml" ]; then
-      run mkdir -p "$HOME/.config/voxtype"
-      run cp "$HOME/.config/panacea/scripts/voxtype.config.toml" "$HOME/.config/voxtype/config.toml"
     fi
 
     if [ -x "$HOME/.config/hypr/scripts/palette.sh" ]; then

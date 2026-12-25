@@ -6,7 +6,7 @@
 set -u
 
 # Hyprland keybindings run with a reduced PATH, and `qs` is needed for the OSD:
-# add the usual places, as voxtype.sh does.
+# add the usual places.
 PATH="$PATH:/usr/bin:/usr/local/bin:$HOME/.local/bin:/bin:/opt/bin"
 export PATH
 

@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Panacea Files
+Name=NixRiot Files
 Comment=The file manager built into the shell
 Exec=qs -c @HOME@/.config/panacea ipc call pill filesAt %f
 Icon=@HOME@/.config/panacea/assets/logo-128.png

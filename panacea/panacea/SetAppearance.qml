@@ -60,7 +60,7 @@ ColumnLayout {
         Text {
             Layout.fillWidth: true
             visible: ["en", "tr"].indexOf(page.sys.languageCode) < 0
-            text: page.sys.tr("There is no Panacea interface translation for this language. English is used for now; request a translation in a GitHub issue.")
+            text: page.sys.tr("There is no NixRiot interface translation for this language. English is used for now; request a translation in a GitHub issue.")
             color: page.sys.colMuted
             wrapMode: Text.WordWrap
             font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 4 }

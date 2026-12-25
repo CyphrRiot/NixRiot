@@ -138,7 +138,7 @@ Last updated: 2026-11-24.
     ships the wallets but nothing reads holdings, so the feature was lost in the
     port. It maps onto the pill as it stands: a `scripts/crypto.sh` that parses
     the file and prints JSON, a `Process` in `shell.qml` polling it the way the
-    weather widget polls `weather.sh`, one glyph and the total in the collapsed
+    weather widget polls `nixriot weather`, one glyph and the total in the collapsed
     pill shown only when the file exists, and a page listing each holding that
     opens when that glyph is clicked. The file stays the user's: never shipped,
     never in the ISO, and back in `.gitignore` with a comment explaining why.

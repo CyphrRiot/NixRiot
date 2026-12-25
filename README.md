@@ -3,7 +3,7 @@
 ![NixRiot](docs/img/banner.webp)
 
 ![Status](https://img.shields.io/badge/status-release-9a2eef?labelColor=1b2b34)
-![Version](https://img.shields.io/badge/version-4.43-9a2eef?labelColor=1b2b34)
+![Version](https://img.shields.io/badge/version-4.44-9a2eef?labelColor=1b2b34)
 ![Platform](https://img.shields.io/badge/platform-NixOS-9a2eef?logo=nixos&logoColor=white&labelColor=1b2b34)
 ![Shell](https://img.shields.io/badge/shell-Hyprland-9a2eef?logo=hyprland&logoColor=9a2eef&labelColor=1b2b34)
 ![UI](https://img.shields.io/badge/UI-Quickshell-9a2eef?labelColor=1b2b34)
@@ -28,7 +28,7 @@
 ## Release Overview
 
 NixRiot is a complete NixOS desktop that arrives with the good decisions
-already made. Hyprland does the tiling, Quickshell and the Panacea pill do the
+already made. Hyprland does the tiling, Quickshell and the NixRiot pill do the
 desktop, fish and Helix do the terminal, and Nix owns installs, updates and
 rollbacks. The ISO and the machine it installs are built from the same pinned
 flake, so you are not handed a mystery image that disagrees with itself.
@@ -37,7 +37,7 @@ The current generation runs kernel 7.x by default, with LTS 6.18 a switch away.
 The shell updates itself in place without logging you out. Widgets stack in a
 sane order, the weather hides until you give it a city, alarms repeat weekly
 and monthly, and Media Player has a hover timeline. The clock wears its running
-version, the date card dresses for 17 holidays, weather reads ECMWF cloud cover,
+version, the date card dresses for 23 holidays, weather reads ECMWF cloud cover,
 and ALT stays in its lane: windows only. Around two thousand
 machines run this, most of them hardware we have never seen in person. Neither
 have the sentinels, though they keep asking about the passphrase policy. The
@@ -121,7 +121,7 @@ threshold now, and they went back to interrogating a toaster.
 
 Curated to be correct. No config drama, no package fights, no Linux copium.
 
-- **🪟 Hyprland + the Panacea pill** (Quickshell): launcher, launchpad,
+- **🪟 Hyprland + the NixRiot pill** (Quickshell): launcher, launchpad,
   overview, clipboard, notifications, settings, power menu and a lock screen
   that does not leak your secrets. It even notices when the TV comes back.
 - **🐟 fish** with a prompt of its own (hostname, directory, git branch, exit
@@ -395,7 +395,7 @@ the settings panel (`SUPER + I`) writes overrides to
 
 ### Apps and windows
 
-`SUPER + F` opens Panacea Files, the only file manager: folders opened from
+`SUPER + F` opens NixRiot Files, the only file manager: folders opened from
 another application land in the same view.
 
 | Keys | Action |
@@ -404,8 +404,8 @@ another application land in the same view.
 | `SUPER + SHIFT + Return` | Floating terminal |
 | `SUPER + T` | System Monitor (btop) |
 | `SUPER + B` | Firefox |
-| `SUPER + F` | Panacea Files |
-| `SUPER + E` | Panacea Files (alternate) |
+| `SUPER + F` | NixRiot Files |
+| `SUPER + E` | NixRiot Files (alternate) |
 | `SUPER + O` | Text editor |
 | `SUPER + C` | Crush |
 | `SUPER + =` | Calculator (floating, centered) |
@@ -457,7 +457,6 @@ another application land in the same view.
 | `XF86AudioNext` / `XF86AudioPrev` | Next / previous track |
 | `SUPER + XF86AudioRaiseVolume` / `SUPER + XF86AudioLowerVolume` | Next / previous track |
 | `XF86MonBrightnessUp` / `XF86MonBrightnessDown` | Brightness |
-| Right Alt (hold) | Voice to text |
 
 Closing the lid locks the screen and suspends, unless a second display is
 attached: a closed lid with an external monitor is a machine still in use, so it
@@ -506,11 +505,11 @@ for NixOS.
 | `Ctrl+O` | inserts the previous command |
 
 The prompt shows hostname, working directory, git branch, and a non-zero exit
-code, with the Linux glyph in the accent colour driven by the Panacea palette.
+code, with the Linux glyph in the accent colour driven by the NixRiot palette.
 
 ## Control center
 
-Panacea's settings live in the pill. `SUPER + I` opens them; every section is
+NixRiot's settings live in the pill. `SUPER + I` opens them; every section is
 also reachable from the pill's expanded island. `SUPER + Z` opens the control
 center (Wi-Fi, Bluetooth, audio, power profile, and **Stay awake**, which stops
 the screen blanking, the machine sleeping and lid-close suspend until you turn it
@@ -635,13 +634,16 @@ The wallpaper carries a stack of cards, in this order:
    read from `/etc/nixriot-version`, sit in the clock's top corner, AM/PM or
    seconds bottom-left like the month on the date card. Click the clock to flip
    between dot digits and the analog face. On holidays the date card wears a
-   22 px glyph in its upper-left corner: party popper on New Year's Day, heart
-   on Valentine's Day, clover on St Patrick's Day, wink on April Fools' Day,
-   rabbit on Easter Sunday, leaf on Earth Day, taco on Cinco de Mayo, flower on
-   Mother's Day, poppy on Memorial Day and Veterans Day, tie on Father's Day,
-   flag on Juneteenth, firework on July 4, pumpkin on Halloween, turkey on
-   Thanksgiving, candy cane on Christmas (Dec 24-26), and cocktail on New
-   Year's Eve. The lunar holidays are still waiting for a calendar table.
+   22 px glyph in its upper-left corner: party popper on New Year's Day,
+   scale-balance on Martin Luther King Jr. Day, heart on Valentine's Day,
+   crown on Presidents' Day, football on Super Bowl Sunday, clover on St
+   Patrick's Day, wink on April Fools' Day, leaf on Earth Day, taco on Cinco de
+   Mayo, flower on Mother's Day, poppy on Memorial Day and Veterans Day, tie on
+   Father's Day, flag on Juneteenth, firework on July 4, hard-hat on Labor Day,
+   feather on Columbus/Indigenous Peoples Day, vote on Election Day, pumpkin on
+   Halloween, turkey on Thanksgiving, candy cane on Christmas Eve and Dec 26,
+   gift on Christmas Day, and cocktail on New Year's Eve. The lunar holidays
+   are still waiting for a calendar table.
 2. **Weather.** One full-width card: dot-digit temperature with a round degree
    sign, condition icon and description, Feels like above the city with the
    value in the same bright white as humidity and wind, location, humidity, wind
@@ -836,7 +838,7 @@ power button on the island's VPN page connects and disconnects it directly.
 For a WireGuard config (the OpenRiot workflow), set
 `nixriot.wireguard.enable = true;` in
 `/etc/nixriot/hosts/installed/local.nix` and put your config in
-`/etc/wireguard/wg0.conf`. The Panacea VPN panel detects `wg0` and reports the
+`/etc/wireguard/wg0.conf`. The NixRiot VPN panel detects `wg0` and reports the
 tunnel state.
 
 ---
@@ -1019,7 +1021,7 @@ the upstream one rewrote the config tree and would fight the flake.
 machine's tree, so a fresh install already has your setup. It carries the
 username and hostname from `hosts/installed/local.nix`, the Installs selection
 from `features.nix` (Claude, LibreOffice, the games collection and any package
-you added by name), and your Panacea settings from
+you added by name), and your NixRiot settings from
 `~/.config/panacea/settings.json`.
 
 API keys are removed from the copy before the build: `aiKey`, `weatherKey`,
@@ -1095,7 +1097,7 @@ attach the log.
 
   That prints a URL on stdout; put it in the issue.
 
-- **The time zone cannot be changed from Panacea.** The pill runs
+- **The time zone cannot be changed from NixRiot.** The pill runs
   `timedatectl set-timezone` directly. On a generation that still manages
   `/etc/localtime`, that path points into the read-only Nix store and
   `timedatectl` fails with `Read-only file system`. NixRiot sets

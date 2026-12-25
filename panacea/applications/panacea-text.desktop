@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Panacea Editor
+Name=NixRiot Editor
 Comment=nano in foot, with the configuration shipped by the shell
 Exec=footclient nano %f
 Icon=@HOME@/.config/panacea/assets/logo-128.png

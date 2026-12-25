@@ -88,7 +88,7 @@ case "$1" in
 
         WF_REC=$(find_recorder) || {
             echo "no-recorder" >&2
-            command -v notify-send >/dev/null 2>&1 && notify-send -a Panacea \
+            command -v notify-send >/dev/null 2>&1 && notify-send -a NixRiot \
                 -u critical "Recording unavailable" "wf-recorder is not installed"
             exit 1
         }
@@ -166,7 +166,7 @@ case "$1" in
             tail -4 "$STATE_DIR/record.log" >&2
             err=$(tail -2 "$STATE_DIR/record.log" 2>/dev/null | tr '\n' ' ')
             command -v notify-send >/dev/null 2>&1 && \
-                notify-send -a Panacea -u critical "Recording did not start" "$err"
+                notify-send -a NixRiot -u critical "Recording did not start" "$err"
             exit 1
         fi
 

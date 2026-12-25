@@ -55,7 +55,7 @@ chmod -R u+w "$tree"
 src="$HOME/.config/panacea/settings.json"
 dst="$tree/panacea/panacea/settings.json"
 if [ -r "$src" ] && [ -f "$dst" ]; then
-    step "Carrying your Panacea settings"
+    step "Carrying your NixRiot settings"
     if jq 'del(.aiKey, .weatherKey, .vpnPreferredClient, .updNotifiedVer)' "$src" \
             > "$base/settings.json" 2>/dev/null; then
         mv "$base/settings.json" "$dst"

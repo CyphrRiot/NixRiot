@@ -35,10 +35,10 @@ in
        "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
        "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
       <policyconfig>
-        <vendor>Panacea</vendor>
+        <vendor>NixRiot</vendor>
         <action id="org.panacea.root">
-          <description>Change system settings from Panacea</description>
-          <message>Panacea needs administrator rights to change system settings</message>
+          <description>Change system settings from NixRiot</description>
+          <message>NixRiot needs administrator rights to change system settings</message>
           <defaults>
             <allow_any>auth_admin</allow_any>
             <allow_inactive>auth_admin</allow_inactive>

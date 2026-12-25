@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 4.44
+
+> 🛠️ One binary walked out of the server room. The retired shell scripts left a forwarding address; Panacea kept the credit line.
+
+- NixRiot now has a single Go helper, `nixriot`, built from `source/`; `sysload` and `weather current|forecast` are its first commands, with the shell calling it directly instead of three shell scripts. Weather's 15-minute cache moved to `$XDG_CACHE_HOME/nixriot/weather` with 0600 files, and both commands have tests.
+
+- Voxtype is gone for real: the script, config copy, Right Alt binds, shell IPC, capsule, Settings row, translations and README row are removed. Nothing was installed, so nothing was lost.
+
+- The date card now covers 23 holidays, adding Martin Luther King Jr. Day, Presidents' Day, Super Bowl Sunday, Labor Day, Columbus/Indigenous Peoples Day and Election Day; Christmas Eve and Dec 26 use the candy cane while Christmas Day gets the gift. README's holiday count and list match.
+
+- The collapsed pill is a rounded rectangle by default at 12 px instead of a 19 px capsule, with a one-time migration for stored 0 values. CPU, memory and GPU percentages are padded to three digits so 8% to 10% no longer nudges the glyphs or clock.
+
+- User-facing Panacea labels now say NixRiot: notification app names, app menu entries, SDDM theme, polkit prompts, fastfetch, the file manager title and Settings labels and translations. Panacea and EnsixD keep the About/Update attribution, credits, code paths, service names and panacea-root unchanged.
+
+- docs/Unified.md records the script-to-binary cleanup plan, the voxtype removal and the Crush to OpenCode migration.
+
 ## 4.43
 
 > 🎬 The recorder now asks before it rolls: the whole screen, or a window/area you choose yourself.

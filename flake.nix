@@ -59,6 +59,10 @@
         mpv-music = import ./modules/pkgs/mpv-music.nix {
           pkgs = inputs.nixpkgs-music.legacyPackages.${system};
         };
+
+        nixriot = import ./modules/pkgs/nixriot.nix {
+          pkgs = inputs.nixpkgs.legacyPackages.${system};
+        };
       };
 
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-rfc-style;

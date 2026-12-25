@@ -1,5 +1,5 @@
 [Unit]
-Description=Panacea desktop shell
+Description=NixRiot desktop shell
 After=graphical-session.target
 PartOf=graphical-session.target
 StartLimitIntervalSec=60

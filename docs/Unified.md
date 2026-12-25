@@ -17,7 +17,7 @@ predictable temporary names, and dozens of separate entry points.
 
 The target state has one small, testable desktop helper binary:
 
-- **One binary, one owner.** A single Go binary named `panacea` owns user-level
+- **One binary, one owner.** A single Go binary named `nixriot` owns user-level
   desktop helper logic. The root helper stays separate as `panacea-root`.
 - **Nix owns the environment.** Nix builds the binary, wraps its PATH for
   external tools, installs units, and owns service definitions. Runtime logic
@@ -32,7 +32,7 @@ The target state has one small, testable desktop helper binary:
   stdin, a protected file, or a helper call. They are never echoed in process
   listings or debug output.
 - **State has proper locations.** Runtime state belongs in
-  `$XDG_RUNTIME_DIR/panacea`, cache in `$XDG_CACHE_HOME/panacea`. Do not create
+  `$XDG_RUNTIME_DIR/nixriot`, cache in `$XDG_CACHE_HOME/nixriot`. Do not create
   predictable files under `/tmp`.
 - **No big-bang rewrite.** One domain at a time, with old scripts removed only
   after live parity is verified.
@@ -67,60 +67,60 @@ The most common external commands found in the scripts are `jq` (62 uses),
 
 | Script | Lines | Current role | Proposed subcommand | Phase |
 |---|---:|---|---|---:|
-| `openmedia.sh` | 13 | Open media file/URL | `panacea media open` | 1 |
-| `restart.sh` | 15 | Restart shell outside service cgroup | `panacea shell restart` | 4 |
-| `capture.sh` | 17 | Key capture submap toggle | `panacea keymap capture` | 4 |
-| `genlid.sh` | 20 | Render lid switch config | `panacea config lid` | 2 |
-| `smart_close.sh` | 26 | Close Panacea overlay before window | `panacea smart-close` | 1 |
-| `captive.sh` | 28 | Captive portal probe | `panacea captive` | 1 |
-| `start.sh` | 28 | Start Quickshell session/import env | `panacea shell start` | 4 |
-| `desktop_hidden.sh` | 30 | Detect desktop hidden | `panacea desktop hidden` | 1 |
-| `power.sh` | 30 | Power profile get/set | `panacea power profile` | 1 |
-| `lock.sh` | 32 | Launch QML lock screen | `panacea shell lock` | 4 |
-| `monitors.sh` | 34 | Apply monitor config | `panacea monitors apply` | 2 |
-| `browser.sh` | 41 | Browser profile list/action | `panacea browser profiles` | 3 |
-| `genbinds.sh` | 45 | Render Hyprland binds Lua | `panacea config binds` | 2 |
-| `genmonitors.sh` | 47 | Render monitor config | `panacea config monitors` | 2 |
-| `shot.sh` | 48 | Screenshot freeze/region/save | `panacea screenshot` | 3 |
-| `props.sh` | 53 | Property dump/inspection | `panacea props` | 1 |
-| `genlook.sh` | 54 | Render look Lua | `panacea config look` | 2 |
-| `geninput.sh` | 55 | Render keyboard input config | `panacea config input` | 2 |
+| `openmedia.sh` | 13 | Open media file/URL | `nixriot media open` | 1 |
+| `restart.sh` | 15 | Restart shell outside service cgroup | `nixriot shell restart` | 4 |
+| `capture.sh` | 17 | Key capture submap toggle | `nixriot keymap capture` | 4 |
+| `genlid.sh` | 20 | Render lid switch config | `nixriot config lid` | 2 |
+| `smart_close.sh` | 26 | Close Panacea overlay before window | `nixriot smart-close` | 1 |
+| `captive.sh` | 28 | Captive portal probe | `nixriot captive` | 1 |
+| `start.sh` | 28 | Start Quickshell session/import env | `nixriot shell start` | 4 |
+| `desktop_hidden.sh` | 30 | Detect desktop hidden | `nixriot desktop hidden` | 1 |
+| `power.sh` | 30 | Power profile get/set | `nixriot power profile` | 1 |
+| `lock.sh` | 32 | Launch QML lock screen | `nixriot shell lock` | 4 |
+| `monitors.sh` | 34 | Apply monitor config | `nixriot monitors apply` | 2 |
+| `browser.sh` | 41 | Browser profile list/action | `nixriot browser profiles` | 3 |
+| `genbinds.sh` | 45 | Render Hyprland binds Lua | `nixriot config binds` | 2 |
+| `genmonitors.sh` | 47 | Render monitor config | `nixriot config monitors` | 2 |
+| `shot.sh` | 48 | Screenshot freeze/region/save | `nixriot screenshot` | 3 |
+| `props.sh` | 53 | Property dump/inspection | `nixriot props` | 1 |
+| `genlook.sh` | 54 | Render look Lua | `nixriot config look` | 2 |
+| `geninput.sh` | 55 | Render keyboard input config | `nixriot config input` | 2 |
 | `voxtype.sh` | 64 | Voice-to-text adapter | DELETE with voxtype | 0 |
-| `focusapp.sh` | 65 | Focus application window | `panacea focus-app` | 1 |
-| `vault.sh` | 66 | Encrypted vault load/save/wipe | `panacea vault` | 3 |
-| `weather.sh` | 71 | Current weather | `panacea weather current` | 1 |
-| `sysload.sh` | 73 | CPU/memory/GPU/disk poll | `panacea sysload` | 1 |
-| `nightlight.sh` | 74 | Hyprsunset night light | `panacea nightlight` | 1 |
-| `genidle.sh` | 77 | Render hypridle config | `panacea config idle` | 2 |
-| `themes.sh` | 77 | Wallpaper theme list | `panacea themes list` | 3 |
-| `thumbs.sh` | 83 | Wallpaper thumbnails | `panacea themes thumbs` | 3 |
-| `media.sh` | 86 | Media cut/metadata helper | `panacea media` | 3 |
-| `locale.sh` | 87 | System locale list/get/set | `panacea locale` | 2 |
-| `update.sh` | 87 | Panacea update adapter | `panacea update` | 3 |
-| `personaliso.sh` | 102 | Build personal NixRiot ISO | `panacea image personal` | 4 |
-| `audio_streams.sh` | 112 | Per-app audio streams | `panacea audio streams` | 1 |
-| `vibrance.sh` | 112 | Hyprland vibrance control | `panacea vibrance` | 1 |
-| `ocr.sh` | 113 | OCR selection/capture | `panacea ocr` | 3 |
-| `bootos.sh` | 126 | Boot menu OS detection/action | `panacea bootos` | 4 |
-| `agents.sh` | 147 | Agent usage summary | `panacea agents` | 3 |
-| `weather_forecast.sh` | 172 | Weather forecast/cache | `panacea weather forecast` | 1 |
-| `brightness.sh` | 174 | Backlight/ddc detect/get/set | `panacea brightness` | 1 |
-| `record.sh` | 248 | Screen recording start/stop/pause | `panacea record` | 1 |
-| `backup.sh` | 400 | Home mirror, verify, restore | `panacea backup` | 3 |
-| `wifi.sh` | 445 | NetworkManager Wi-Fi control | `panacea wifi` | 3 |
-| `files.sh` | 610 | File manager backend | `panacea files` | 3 |
+| `focusapp.sh` | 65 | Focus application window | `nixriot focus-app` | 1 |
+| `vault.sh` | 66 | Encrypted vault load/save/wipe | `nixriot vault` | 3 |
+| `weather.sh` | 71 | Current weather | `nixriot weather current` | 1 |
+| `sysload.sh` | 73 | CPU/memory/GPU/disk poll | `nixriot sysload` | 1 |
+| `nightlight.sh` | 74 | Hyprsunset night light | `nixriot nightlight` | 1 |
+| `genidle.sh` | 77 | Render hypridle config | `nixriot config idle` | 2 |
+| `themes.sh` | 77 | Wallpaper theme list | `nixriot themes list` | 3 |
+| `thumbs.sh` | 83 | Wallpaper thumbnails | `nixriot themes thumbs` | 3 |
+| `media.sh` | 86 | Media cut/metadata helper | `nixriot media` | 3 |
+| `locale.sh` | 87 | System locale list/get/set | `nixriot locale` | 2 |
+| `update.sh` | 87 | Panacea update adapter | `nixriot update` | 3 |
+| `personaliso.sh` | 102 | Build personal NixRiot ISO | `nixriot image personal` | 4 |
+| `audio_streams.sh` | 112 | Per-app audio streams | `nixriot audio streams` | 1 |
+| `vibrance.sh` | 112 | Hyprland vibrance control | `nixriot vibrance` | 1 |
+| `ocr.sh` | 113 | OCR selection/capture | `nixriot ocr` | 3 |
+| `bootos.sh` | 126 | Boot menu OS detection/action | `nixriot bootos` | 4 |
+| `agents.sh` | 147 | Agent usage summary | `nixriot agents` | 3 |
+| `weather_forecast.sh` | 172 | Weather forecast/cache | `nixriot weather forecast` | 1 |
+| `brightness.sh` | 174 | Backlight/ddc detect/get/set | `nixriot brightness` | 1 |
+| `record.sh` | 248 | Screen recording start/stop/pause | `nixriot record` | 1 |
+| `backup.sh` | 400 | Home mirror, verify, restore | `nixriot backup` | 3 |
+| `wifi.sh` | 445 | NetworkManager Wi-Fi control | `nixriot wifi` | 3 |
+| `files.sh` | 610 | File manager backend | `nixriot files` | 3 |
 
 ### 2.3 Python files
 
 | File | Lines | Current role | Proposed replacement | Phase |
 |---|---:|---|---|---:|
-| `battery-info.py` | 42 | Battery details and history | `panacea battery info` | 1 |
-| `quick-file.py` | 59 | Non-destructive file actions | `panacea files quick` | 3 |
-| `happ_control.py` | 78 | Happ tray VPN control | `panacea vpn happ` | 3 |
-| `shotcrop.py` | 161 | PPM crop and PNG encode | `panacea screenshot crop` | 3 |
-| `vpn.py` | 255 | NetworkManager/Mullvad VPN | `panacea vpn` | 3 |
-| `browser_pw.py` | 261 | Browser saved-password inventory | `panacea browser passwords` | 3 |
-| `panacea/bin/amd_s2idle.py` | 145 | AMD s2idle diagnostics | `panacea power s2idle` | 4 |
+| `battery-info.py` | 42 | Battery details and history | `nixriot battery info` | 1 |
+| `quick-file.py` | 59 | Non-destructive file actions | `nixriot files quick` | 3 |
+| `happ_control.py` | 78 | Happ tray VPN control | `nixriot vpn happ` | 3 |
+| `shotcrop.py` | 161 | PPM crop and PNG encode | `nixriot screenshot crop` | 3 |
+| `vpn.py` | 255 | NetworkManager/Mullvad VPN | `nixriot vpn` | 3 |
+| `browser_pw.py` | 261 | Browser saved-password inventory | `nixriot browser passwords` | 3 |
+| `panacea/bin/amd_s2idle.py` | 145 | AMD s2idle diagnostics | `nixriot power s2idle` | 4 |
 | `scripts/tests/test_happ_control.py` | 52 | Happ control test | Go test in VPN package | 3 |
 
 `voxtype.config.toml` is an obsolete config asset and should be removed with
@@ -130,20 +130,20 @@ voxtype.
 
 | Script | Lines | Current role | Proposed subcommand | Phase |
 |---|---:|---|---|---:|
-| `start_zen_bg.sh` | 17 | Start Zen static background | `panacea themes zen-bg` | 3 |
-| `suspend_if_away.sh` | 27 | Skip suspend when away lock active | `panacea shell suspend-if-away` | 4 |
-| `pack_workspaces.sh` | 31 | Pack workspaces | `panacea workspaces pack` | 4 |
-| `switch_theme.sh` | 133 | Wallpaper/palette switch | `panacea themes switch` | 3 |
-| `live_wallpaper.sh` | 151 | Live video wallpaper control | `panacea themes live` | 3 |
-| `palette.sh` | 250 | Palette generation from wallpaper | `panacea themes palette` | 3 |
+| `start_zen_bg.sh` | 17 | Start Zen static background | `nixriot themes zen-bg` | 3 |
+| `suspend_if_away.sh` | 27 | Skip suspend when away lock active | `nixriot shell suspend-if-away` | 4 |
+| `pack_workspaces.sh` | 31 | Pack workspaces | `nixriot workspaces pack` | 4 |
+| `switch_theme.sh` | 133 | Wallpaper/palette switch | `nixriot themes switch` | 3 |
+| `live_wallpaper.sh` | 151 | Live video wallpaper control | `nixriot themes live` | 3 |
+| `palette.sh` | 250 | Palette generation from wallpaper | `nixriot themes palette` | 3 |
 
 ### 2.5 Legacy binaries and repo scripts
 
 | File | Lines | Current role | Proposed replacement | Phase |
 |---|---:|---|---|---:|
-| `panacea/bin/battery_mode.sh` | 82 | Battery saver theme/mode | `panacea power battery-mode` | 4 |
-| `panacea/bin/smart_brightness.sh` | 11 | Relative brightness steps | `panacea brightness smart-step` | 1 |
-| `panacea/bin/smart_volume.sh` | 57 | Relative volume/mute | `panacea audio smart-step` | 1 |
+| `panacea/bin/battery_mode.sh` | 82 | Battery saver theme/mode | `nixriot power battery-mode` | 4 |
+| `panacea/bin/smart_brightness.sh` | 11 | Relative brightness steps | `nixriot brightness smart-step` | 1 |
+| `panacea/bin/smart_volume.sh` | 57 | Relative volume/mute | `nixriot audio smart-step` | 1 |
 | `scripts/update-crush.sh` | 53 | Bump pinned Crush tarball | DELETE with Crush removal | 0 |
 
 ## 3. Problems found
@@ -172,33 +172,34 @@ voxtype.
 
 ### 4.1 Binary and package
 
-Create a Go module at `tools/panacea/`:
+Create a Go module at `source/`, following OpenRiot's layout: one flat package
+per domain directly under `source/`, with `main.go` at the module root and a
+small `commands` registry. No `tools/` or `cmd/` nesting.
 
 ```text
-tools/panacea/
+source/
   go.mod
-  cmd/panacea/main.go
-  internal/
-    app/          command dispatch, output helpers, exit codes
-    settings/     settings.json schema loading and atomic writes
-    execx/        external command wrappers with timeouts and clean env
-    runtime/      XDG runtime/cache paths and locks
-    weather/      Open-Meteo ECMWF current and forecast
-    record/       wf-recorder state, audio mixing, geometry
-    sysload/      /proc, hwmon, GPU, disk
-    screenshot/   freeze frame, crop, PNG encoding
-    config/       Lua/conf renderers for Hyprland/Panacea
-    audio/        PipeWire/PulseAudio helpers
-    brightness/   backlight and ddcutil
-    power/        power profiles and battery helpers
-    vpn/          NetworkManager and Mullvad adapters
-    wifi/         NetworkManager Wi-Fi helpers
-    files/        file actions and metadata
-    backup/       mirror, verify, restore
-    themes/       wallpapers, palette, live wallpaper
-    agents/       coding-agent usage summary
-    update/       update adapter
-    vault/        GPG symmetric vault
+  main.go
+  commands/     command registry and dispatch
+  settings/     settings.json schema loading and atomic writes
+  paths/        XDG config/state/cache path helpers
+  execx/        external command wrappers with timeouts and clean env
+  weather/      Open-Meteo ECMWF current and forecast
+  record/       wf-recorder state, audio mixing, geometry
+  sysload/      /proc, hwmon, GPU, disk
+  screenshot/   freeze frame, crop, PNG encoding
+  config/       Lua/conf renderers for Hyprland/Panacea
+  audio/        PipeWire/PulseAudio helpers
+  brightness/   backlight and ddcutil
+  power/        power profiles and battery helpers
+  vpn/          NetworkManager and Mullvad adapters
+  wifi/         NetworkManager Wi-Fi helpers
+  files/        file actions and metadata
+  backup/       mirror, verify, restore
+  themes/       wallpapers, palette, live wallpaper
+  agents/       coding-agent usage summary
+  update/       update adapter
+  vault/        GPG symmetric vault
 ```
 
 Package it with `buildGoModule` (or `stdenv.mkDerivation` if the module stays
@@ -209,7 +210,7 @@ no Go, Python, `jq`, or bash interpreter dependency from this binary.
 Wrap the binary with the external tools it actually invokes:
 
 ```nix
-makeWrapper ${panacea}/bin/panacea $out/bin/panacea \
+makeWrapper ${nixriot}/bin/nixriot $out/bin/nixriot \
   --prefix PATH : ${lib.makeBinPath [
     hyprland hyprctl hyprpaper hyprsunset hypridle
     pipewire pulseaudio wireplumber
@@ -227,27 +228,27 @@ Exact package list is trimmed per command later so the wrapper stays honest.
 Use grouped subcommands:
 
 ```text
-panacea weather current
-panacea weather forecast
-panacea record start|stop|pause|status|mics
-panacea sysload
-panacea audio list|streams|smart-step|mute
-panacea brightness detect|get|set|smart-step
-panacea power profile|battery-info|battery-mode
-panacea nightlight on|off|get
-panacea vibrance get|set
-panacea screenshot [--freeze|--crop|--clipboard]
-panacea config binds|idle|input|lid|look|monitors|locale
-panacea wifi status|scan|connect|disconnect|forget
-panacea vpn list|status|toggle|geo|mullvad-info|mullvad-relays|next-relay|happ
-panacea files ...
-panacea backup mirror|verify|restore
-panacea themes list|thumbs|switch|palette|live|zen-bg
-panacea agents
-panacea update check|apply
-panacea shell start|restart|lock|suspend-if-away
-panacea bootos
-panacea image personal
+nixriot weather current
+nixriot weather forecast
+nixriot record start|stop|pause|status|mics
+nixriot sysload
+nixriot audio list|streams|smart-step|mute
+nixriot brightness detect|get|set|smart-step
+nixriot power profile|battery-info|battery-mode
+nixriot nightlight on|off|get
+nixriot vibrance get|set
+nixriot screenshot [--freeze|--crop|--clipboard]
+nixriot config binds|idle|input|lid|look|monitors|locale
+nixriot wifi status|scan|connect|disconnect|forget
+nixriot vpn list|status|toggle|geo|mullvad-info|mullvad-relays|next-relay|happ
+nixriot files ...
+nixriot backup mirror|verify|restore
+nixriot themes list|thumbs|switch|palette|live|zen-bg
+nixriot agents
+nixriot update check|apply
+nixriot shell start|restart|lock|suspend-if-away
+nixriot bootos
+nixriot image personal
 ```
 
 Rules:
@@ -266,9 +267,9 @@ Rules:
 
 ### 4.3 State, cache, and secrets
 
-- Runtime state: `$XDG_RUNTIME_DIR/panacea/<domain>.json`. Fall back to a
-  per-user directory with mode 0700, never `/tmp/panacea`.
-- Cache: `$XDG_CACHE_HOME/panacea/`. Weather cache gets a hash-based filename
+- Runtime state: `$XDG_RUNTIME_DIR/nixriot/<domain>.json`. Fall back to a
+  per-user directory with mode 0700, never `/tmp/nixriot`.
+- Cache: `$XDG_CACHE_HOME/nixriot/`. Weather cache gets a hash-based filename
   including units and language, never a raw city string.
 - File writes are atomic: write a sibling temporary file, set mode, rename.
 - Read secrets from settings or stdin; never include them in argv, logs, or
@@ -279,7 +280,7 @@ Rules:
 ### 4.4 Call sites
 
 QML should not build shell command lines. Add one shell property pointing at the
-helper, for example `root.helper = "/run/current-system/sw/bin/panacea"`, and
+helper, for example `root.helper = "/run/current-system/sw/bin/nixriot"`, and
 call `[root.helper, "weather", "current", ...]`. Hyprland binds call the binary
 with explicit subcommands. Systemd units reference the absolute store path.
 
@@ -298,7 +299,7 @@ gone. Delete a script only after its replacement has passed.
 - Remove legacy duplicate binds from `panacea/hypr/hyprland.conf` after
   verifying `hyprland.lua`/Lua keybindings are the live source.
 
-Exit criteria: binary builds, `panacea --version` works, no voxtype references,
+Exit criteria: binary builds, `nixriot --version` works, no voxtype references,
 shell starts with unchanged bindings.
 
 ### Phase 1: small hot tools
@@ -308,14 +309,14 @@ Migrate `sysload`, `weather`, `weather_forecast`, `record`, `audio_streams`,
 `captive`, `desktop_hidden`, `focusapp`, `smart_close`, `media`,
 `openmedia`, `battery-info`, `thumbs`.
 
-Exit criteria: all QML callers invoke `panacea`; old files deleted; weather
+Exit criteria: all QML callers invoke `nixriot`; old files deleted; weather
 shows Overcast for the high cloud test; record Full Screen and Selection work;
 volume and brightness keys work; CPU polling has no shell process churn.
 
 ### Phase 2: config renderers
 
 Migrate `genbinds`, `genidle`, `geninput`, `genlid`, `genlook`,
-`genmonitors`, `monitors`, and `locale` into `panacea config` / `panacea locale`
+`genmonitors`, `monitors`, and `locale` into `nixriot config` / `nixriot locale`
 with Go templates or direct string builders. Remove `jq` from these paths.
 
 Exit criteria: generated Lua/Hyprland files are byte-identical to current
@@ -339,7 +340,7 @@ Migrate `start.sh`, `restart.sh`, `lock.sh`, `bootos.sh`, `personaliso.sh`,
 `update-crush.sh` (delete with Crush), `battery_mode.sh`,
 `smart_volume.sh`, `amd_s2idle.py`.
 
-Exit criteria: systemd user unit starts shell through `panacea shell start`;
+Exit criteria: systemd user unit starts shell through `nixriot shell start`;
 restart helper still escapes the shell cgroup cleanly; personal ISO and boot
 menu workflows verified; no shell scripts left in shipped config for these
 domains.
@@ -395,7 +396,7 @@ Crush is touched in:
 
 ### 7.2 Target state
 
-- Add `panacea` package's coding-agent slot as `nixriot.opencode`, installed by
+- Add the `nixriot.opencode` option as the coding-agent slot, installed by
   default on installed hosts like Crush was.
 - Use nixpkgs `opencode` by default (cached, source-built, no custom pin
   script). If a newer upstream version becomes essential, pin the upstream
@@ -436,7 +437,7 @@ stale default claims.
   and PATH bootstrapping into `internal/`.
 - Replace remaining Python-only tests with Go tests under the corresponding
   `internal/` package.
-- Once `panacea` binary exists, delete `panacea/panacea/scripts/__pycache__`
+- Once `nixriot` binary exists, delete `panacea/panacea/scripts/__pycache__`
   tracking noise and any unused test assets.
 
 ## 9. Risks and non-goals
@@ -456,13 +457,13 @@ stale default claims.
 
 ## 10. Open decisions and tracking
 
-- [ ] Confirm helper binary name: `panacea` versus `nixriot-helper`.
+- [x] Helper binary name: `nixriot`.
 - [ ] Confirm whether old `crush` feature/key settings are mapped or ignored.
 - [ ] Confirm OpenCode source: nixpkgs `opencode` default; upstream pin only if
       version lag becomes blocking.
 - [ ] Confirm `SUPER + C` remains the OpenCode binding.
-- [ ] Remove voxtype wiring in Phase 0.
-- [ ] Add `tools/panacea` scaffold and Nix package.
+- [x] Remove voxtype wiring in Phase 0.
+- [x] Add `source/` `nixriot` scaffold and Nix package.
 - [ ] Migrate Phase 1 domains.
 - [ ] Migrate Phase 2 config renderers.
 - [ ] Migrate Phase 3 domains and Python ports.
