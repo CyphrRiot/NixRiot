@@ -47,7 +47,7 @@ let
     case "$action" in
       on|off)
         case "$feature" in
-          office|games|transmission|monero|bitcoin|claude|ssh|signal|crush) ;;
+          office|games|transmission|monero|bitcoin|claude|ssh|signal|opencode) ;;
           *) echo "unknown feature: $feature" >&2; exit 1 ;;
         esac
         ;;
@@ -66,7 +66,7 @@ let
     esac
 
     if [ ! -f "$state" ]; then
-      echo '{"office":false,"games":false,"transmission":true,"monero":false,"bitcoin":false,"claude":false,"ssh":false,"signal":false,"crush":false,"kernel":"latest","packages":[]}' > "$state"
+      echo '{"office":false,"games":false,"transmission":true,"monero":false,"bitcoin":false,"claude":false,"ssh":false,"signal":false,"opencode":false,"kernel":"latest","packages":[]}' > "$state"
     fi
 
     desired="$state.desired"
@@ -125,7 +125,7 @@ in
       games = cfg.games;
       transmission = cfg.media.transmission;
       signal = cfg.signal;
-      crush = cfg.crush;
+      opencode = cfg.opencode;
       claude = cfg.claude;
       ssh = cfg.ssh;
       kernel = cfg.kernel;
@@ -142,7 +142,7 @@ in
           cp "$defaults" "$state"
         else
           merged="$(mktemp)"
-          if out=$(${pkgs.jq}/bin/jq --argjson d "$(cat "$defaults")" '$d * .' "$state" 2>/dev/null); then
+          if out=$(${pkgs.jq}/bin/jq --argjson d "$(cat "$defaults")" '($d * .) | del(.crush) | if .opencode then .packages = ((.packages // []) - ["opencode"]) else . end' "$state" 2>/dev/null); then
             printf '%s\n' "$out" > "$merged"
             mv "$merged" "$state"
           else

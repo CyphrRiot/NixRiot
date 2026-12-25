@@ -1,6 +1,6 @@
 SHELL := bash
 
-.PHONY: check check-syntax check-qml build iso switch local sync update crush fmt test-backup test-vault bump ship release release-major do-release publish
+.PHONY: check check-syntax check-qml build iso switch local sync update fmt test-backup test-vault bump ship ship-major release release-major do-release publish
 
 VERSION_FILE = VERSION
 CHANGELOG = CHANGELOG.md
@@ -106,12 +106,12 @@ switch:
 # Build and activate the working tree on this machine. Syncs the tree into
 # /etc/nixriot first (via the sync dependency), so the feature installer and
 # any local nixos-rebuild build from the same code.
-local: check-syntax crush sync
+local: check-syntax sync
 	@set -euo pipefail; \
 	  dst=/tmp/nixriot-candidate; \
 	  rm -rf "$$dst"; \
 	  mkdir -p "$$dst"; \
-	  rsync -a --exclude .git --exclude .crush "$(CURDIR)/" "$$dst/"; \
+	  rsync -a --exclude .git "$(CURDIR)/" "$$dst/"; \
 	  cp /etc/nixriot/hosts/installed/local.nix \
 	     /etc/nixriot/hosts/installed/hardware-configuration.nix "$$dst/hosts/installed/"; \
 	  if [ -f /etc/nixriot/hosts/installed/features.nix ]; then \
@@ -119,7 +119,7 @@ local: check-syntax crush sync
 	  fi; \
 	  sudo nixos-rebuild switch --flake "$$dst#installed"; \
 	  if systemctl --user cat panacea-shell.service >/dev/null 2>&1; then \
-	    "$$HOME/.config/panacea/scripts/restart.sh" >/dev/null 2>&1 || true; \
+	    "/run/current-system/sw/bin/nixriot" shell restart >/dev/null 2>&1 || true; \
 	  fi; \
 	  for i in 1 2 3 4 5 6 7 8 9 10; do \
 	    systemctl --user is-active --quiet panacea-shell.service && break; \
@@ -142,7 +142,7 @@ local: check-syntax crush sync
 # diverges from upstream until the next release.
 sync:
 	@set -euo pipefail; \
-	  sudo rsync -a --delete --exclude .git --exclude .crush \
+	  sudo rsync -a --delete --exclude .git \
 	    --exclude hosts/installed/local.nix \
 	    --exclude hosts/installed/features.nix \
 	    --exclude hosts/installed/hardware-configuration.nix \
@@ -150,11 +150,6 @@ sync:
 
 update:
 	@set -euo pipefail; \
-	  bash scripts/update-crush.sh; \
-	  if ! git diff --quiet -- modules/pkgs/crush.nix; then \
-	    git add modules/pkgs/crush.nix CHANGELOG.md; \
-	    git commit -m "Update Crush"; \
-	  fi; \
 	  oldpkg=$$(git show HEAD:flake.lock | jq -r '.nodes.nixpkgs.locked.lastModified'); \
 	  oldhm=$$(git show HEAD:flake.lock | jq -r '.nodes."home-manager".locked.lastModified'); \
 	  nix flake update nixpkgs home-manager; \
@@ -185,10 +180,6 @@ update:
 	  echo; \
 	  echo "nixpkgs: $$prev -> $$cur"; \
 	  echo "https://github.com/NixOS/nixpkgs/compare/$$prev...$$cur"
-
-# Move the pinned Crush prebuilt to the latest upstream release.
-crush:
-	bash scripts/update-crush.sh
 
 fmt:
 	nix fmt
@@ -260,9 +251,10 @@ test-vault:
 	  chmod 700 "$$t/home/.gnupg"; \
 	  home="$$t/home"; \
 	  store="$$home/.local/share/panacea/vault.enc"; \
-	  v=panacea/panacea/scripts/vault.sh; \
+	  (cd source && CGO_ENABLED=0 go build -o "$$t/nixriot" .); \
+	  v="$$t/nixriot"; \
 	  run() { HOME="$$home" XDG_RUNTIME_DIR="$$t/run" DISPLAY= WAYLAND_DISPLAY= GPG_TTY= \
-	          PATH="$$t/fake:$$PATH" sh "$$v" "$$@"; }; \
+	          PATH="$$t/fake:$$PATH" "$$v" vault "$$@"; }; \
 	  echo "== save and load"; \
 	  printf 'pw\n[{"id":"1","label":"x"}]\n' | run save; \
 	  test "$$(printf 'pw\n' | run load)" = '[{"id":"1","label":"x"}]'; \
@@ -292,21 +284,28 @@ test-vault:
 # Bump the version, commit and tag it, so installed machines see the update,
 # without building an ISO or creating a GitHub release. 'make release' then
 # publishes that same version.
-bump: crush
+bump:
 	@$(MAKE) --no-print-directory do-release BUMP=minor PUBLISH=0
 
 # Bump and publish to installed machines without building an ISO or creating a
 # GitHub release. The version and tag are the whole change: machines compare
 # VERSION with main, so pushing both is the release.
-ship: check-syntax crush
+ship: check-syntax
 	@$(MAKE) --no-print-directory do-release BUMP=minor PUBLISH=0
 	git push origin main
 	git push origin "v$$(cat VERSION)"
 
-release: crush
+# Ship a deliberate major release without building the ISO or creating a GitHub
+# release; the tag and push are the whole update.
+ship-major: check-syntax
+	@$(MAKE) --no-print-directory do-release BUMP=major PUBLISH=0
+	git push origin main
+	git push origin "v$$(cat VERSION)"
+
+release:
 	@$(MAKE) --no-print-directory do-release BUMP=minor
 
-release-major: crush
+release-major:
 	@$(MAKE) --no-print-directory do-release BUMP=major
 
 do-release:

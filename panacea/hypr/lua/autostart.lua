@@ -34,6 +34,6 @@ hl.on("hyprland.start", function ()
   -- Restoring the last theme. The path goes through $HOME, not /home/ensi: on
   -- someone else's machine the hardcoded path silently failed, and after a
   -- reboot the theme from theme.conf, written by the installer, came back.
-  hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/switch_theme.sh --restore")
+  hl.exec_cmd("/run/current-system/sw/bin/nixriot themes restore")
   hl.exec_cmd("cliphist list | tail -n +501 | cliphist delete")
 end)

@@ -80,15 +80,6 @@ in
       '';
     };
 
-    ocr = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = ''
-        Install tesseract for the screenshot text feature. It pulls about a
-        gigabyte of language data, so it is off by default.
-      '';
-    };
-
     packages = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
@@ -138,7 +129,7 @@ in
 
     signal = lib.mkEnableOption "Signal Desktop";
 
-    crush = lib.mkEnableOption "the Crush AI assistant";
+    opencode = lib.mkEnableOption "the OpenCode coding agent";
 
     mullvad = lib.mkOption {
       type = lib.types.bool;

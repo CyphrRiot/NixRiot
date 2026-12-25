@@ -3,7 +3,7 @@
 
   // Panel styling: labels in the theme accent, values in white, separators
   // dimmed. The accent line is rewritten by
-  // hypr/scripts/switch_theme.sh -- leave the marker below alone.
+  // nixriot themes -- leave the marker below alone.
   "logo": {
     "type": "file",
     "source": "~/.config/fastfetch/logo.txt",

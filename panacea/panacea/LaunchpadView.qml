@@ -84,21 +84,7 @@ FocusScope {
         target: DesktopEntries.applications
         function onValuesChanged() { appsSettle.restart(); }
     }
-    Timer { id: appsSettle; interval: 120; onTriggered: pHidden.running = true }
-
-    property var hiddenIds: ({})
-    Process {
-        id: pHidden
-        command: ["sh", view.sys.scriptDir + "/desktop_hidden.sh"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var h = {};
-                String(text).split("\n").forEach(x => { if (x.length) h[x] = true; });
-                view.hiddenIds = h;
-                view.rebuildApps();
-            }
-        }
-    }
+    Timer { id: appsSettle; interval: 120; onTriggered: view.rebuildApps() }
 
     function rebuildApps() {
         var all = DesktopEntries.applications ? DesktopEntries.applications.values : [];
@@ -108,7 +94,6 @@ FocusScope {
             var a = all[i];
             if (!a || a.noDisplay || !a.id) continue;
             var id = String(a.id);
-            if (view.hiddenIds[id]) continue;
             var sig = String(a.name) + "\u0001" + String(a.execString || a.command || "");
             var prev = twin[sig];
             if (prev !== undefined) {
@@ -657,7 +642,7 @@ FocusScope {
     property bool revealed: false
 
     onOpenChanged: if (open) view.opened(); else { view.revealed = false; revealTimer.stop(); }
-    Component.onCompleted: { pHidden.running = true; if (open) view.opened(); }
+    Component.onCompleted: { view.rebuildApps(); if (open) view.opened(); }
 
     function opened() {
         view.revealed = false;

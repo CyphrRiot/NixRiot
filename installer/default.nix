@@ -293,7 +293,7 @@ pkgs.writeScriptBin "nixriot-install" ''
 
     printf '{\n  nixriotUser = "%s";\n  nixriot.hostName = "%s";\n}\n' "$user" "$host" > /mnt/etc/nixriot/hosts/installed/local.nix
 
-    printf '{\n  signal = false;\n  crush = false;\n  mullvad = false;\n}\n' > /mnt/etc/nixriot/hosts/installed/features.nix
+    printf '{\n  signal = false;\n  opencode = true;\n  mullvad = false;\n}\n' > /mnt/etc/nixriot/hosts/installed/features.nix
 
     flake_ref="/mnt/etc/nixriot#installed"
   fi

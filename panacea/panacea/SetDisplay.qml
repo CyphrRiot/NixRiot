@@ -12,6 +12,12 @@ ColumnLayout {
     // [{ name, desc, w, h, rr, scale, transform, vrr, x, y, modes: [] }]
     property var mons: []
 
+    readonly property int firstActiveCard: {
+        for (var i = 0; i < page.mons.length; i++)
+            if (!page.mons[i].disabled) return i;
+        return -1;
+    }
+
     // One "HH:MM" field for the schedule. Two of these side by side beat six
     // spinners, and the format is easy to validate.
     component NightTimeField: ColumnLayout {
@@ -338,7 +344,7 @@ ColumnLayout {
 
             SetSlider {
                 sys: page.sys
-                visible: card.index === 0 && !card.modelData.disabled
+                visible: !card.modelData.disabled && card.index === page.firstActiveCard
                 label: page.sys.tr("Digital vibrance")
                 from: 0; to: 100; step: 5
                 value: page.sys.cfg.vibrance

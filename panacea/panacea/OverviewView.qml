@@ -19,13 +19,12 @@ FocusScope {
         return 0;
     }
 
-    readonly property var mon: Compositor.isNiri ? Compositor.focusedMonitor : Hyprland.focusedMonitor
+    readonly property var mon: Hyprland.focusedMonitor
     readonly property real monW: mon ? mon.width : 1920
     readonly property real monH: mon ? mon.height : 1080
 
     readonly property var wsList: {
         var out = [];
-        if (Compositor.isNiri) return Compositor.workspaces;
         var all = Hyprland.workspaces ? Hyprland.workspaces.values : [];
         for (var i = 0; i < all.length; i++) {
             var w = all[i];
@@ -37,12 +36,8 @@ FocusScope {
     }
 
     Component.onCompleted: {
-        if (Compositor.isNiri) {
-            Compositor.refresh();
-        } else {
-            Hyprland.refreshWorkspaces();
-            Hyprland.refreshToplevels();
-        }
+        Hyprland.refreshWorkspaces();
+        Hyprland.refreshToplevels();
         view.currentWs = view.sys.wsId;
         view.forceActiveFocus();
     }

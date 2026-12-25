@@ -4,52 +4,31 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
-import Quickshell.Wayland
 
 //
-//
-//
+// Hyprland compositor adapter. NixRiot ships Hyprland only.
 Singleton {
     id: comp
 
-    readonly property bool isNiri:
-        String(Quickshell.env("NIRI_SOCKET") || "").length > 0 ||
-        /niri/i.test(String(Quickshell.env("XDG_CURRENT_DESKTOP") || ""))
-
     readonly property bool isHyprland:
-        !comp.isNiri && (
-            String(Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || "").length > 0 ||
-            /hyprland/i.test(String(Quickshell.env("XDG_CURRENT_DESKTOP") || ""))
-        )
-
-    readonly property string kind:
-        comp.isNiri ? "niri" : (comp.isHyprland ? "hyprland" : "unknown")
+        String(Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || "").length > 0 ||
+        /hyprland/i.test(String(Quickshell.env("XDG_CURRENT_DESKTOP") || ""))
 
     readonly property bool usingLua: comp.isHyprland && Hyprland.usingLua
 
     readonly property bool hasBlur: comp.isHyprland
     readonly property bool hasVibrance: comp.isHyprland
-    readonly property bool hasNativeOverview: comp.isNiri
 
     // [{ id, idx, name, output, focused }]
-    //
-    readonly property var workspaces:
-        comp.isNiri ? comp._niriWorkspaces : comp._hyprWorkspaces
+    readonly property var workspaces: comp._hyprWorkspaces
 
     readonly property int focusedWorkspace:
-        comp.isNiri ? comp._niriFocusedWs
-                    : (Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1)
+        Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1
 
-    readonly property var focusedMonitor:
-        comp.isNiri ? comp._niriMonitor : comp._hyprMonitor
-
-    readonly property var toplevels:
-        comp.isNiri ? comp._niriToplevels : comp._hyprToplevels
-
-    readonly property bool isFullscreen:
-        comp.isNiri ? comp._niriFullscreen : comp._hyprFullscreen
-    readonly property string activeClass:
-        comp.isNiri ? comp._niriActiveClass : comp._hyprActiveClass
+    readonly property var focusedMonitor: comp._hyprMonitor
+    readonly property var toplevels: comp._hyprToplevels
+    readonly property bool isFullscreen: comp._hyprFullscreen
+    readonly property string activeClass: comp._hyprActiveClass
 
     property string keyboardLayoutName: "English (US)"
     readonly property string keyboardLayout: comp.layoutLabel(comp.keyboardLayoutName)
@@ -73,26 +52,16 @@ Singleton {
     }
 
     // ==================================================================
-    // ==================================================================
 
     function focusWorkspace(id) {
-        if (comp.isNiri) {
-            comp._niri(["action", "focus-workspace", String(id)]);
-            return;
-        }
         if (comp.usingLua) Hyprland.dispatch("hl.dsp.focus({ workspace = " + id + " })");
         else               Hyprland.dispatch("workspace " + id);
     }
 
-    //
     Process { id: pCompFallback }
 
     function exec(cmd) {
         var s = String(cmd);
-        if (comp.isNiri) {
-            comp._niri(["action", "spawn", "--", "sh", "-c", s]);
-            return;
-        }
         if (comp.usingLua) {
             var safe = s.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
             Hyprland.dispatch("hl.dsp.exec_cmd('" + safe + "')");
@@ -106,40 +75,25 @@ Singleton {
     }
 
     function closeActive() {
-        if (comp.isNiri) { comp._niri(["action", "close-window"]); return; }
         pHyprClose.running = false;
         pHyprClose.running = true;
     }
 
     function switchLayout() {
-        if (comp.isNiri) {
-            comp._niri(["action", "switch-layout", "next"]);
-            return;
-        }
         pSwitchLayout.running = false;
         pSwitchLayout.running = true;
     }
 
     function exit() {
-        if (comp.isNiri) {
-            comp._niri(["action", "quit", "--skip-confirmation"]);
-            return;
-        }
         pHyprExit.running = false;
         pHyprExit.running = true;
     }
 
     function refresh() {
-        if (comp.isNiri) {
-            pNiriOutputs.running = false;
-            pNiriOutputs.running = true;
-            return;
-        }
         Hyprland.refreshWorkspaces();
         Hyprland.refreshToplevels();
     }
 
-    // ==================================================================
     // ==================================================================
 
     property int _hyprRevision: 0
@@ -266,295 +220,5 @@ Singleton {
                 pHyprActive.running = true;
             }
         }
-    }
-
-    // ==================================================================
-    // ==================================================================
-
-    property var _niriWs: []
-    property var _niriWins: ({})
-    property var _niriOutputs: ({})
-    property string _niriFocusedOut: ""
-    property var _niriKbNames: []
-    property int _niriKbIdx: 0
-    property bool _niriFullscreen: false
-    property string _niriActiveClass: ""
-
-    function _niri(args) {
-        niriAction.createObject(comp, { args: args });
-    }
-
-    Component {
-        id: niriAction
-        Process {
-            property var args: []
-            command: ["niri", "msg"].concat(args)
-            running: true
-            onExited: destroy()
-        }
-    }
-
-    Process {
-        id: pNiriEvents
-        command: ["niri", "msg", "--json", "event-stream"]
-        running: comp.isNiri
-        stdout: SplitParser {
-            onRead: line => comp._onNiriEvent(line)
-        }
-        onExited: if (comp.isNiri) niriRetry.restart()
-    }
-
-    Timer {
-        id: niriRetry
-        interval: 1000
-        onTriggered: pNiriEvents.running = true
-    }
-
-    function _onNiriEvent(line) {
-        var s = String(line).trim();
-        if (!s.length) return;
-        var ev;
-        try { ev = JSON.parse(s); } catch (e) { return; }
-        if (!ev || typeof ev !== "object") return;
-
-        if (ev.WorkspacesChanged) {
-            comp._niriWs = ev.WorkspacesChanged.workspaces || [];
-            comp._syncNiriFocus();
-        } else if (ev.WorkspaceActivated) {
-            var a = ev.WorkspaceActivated;
-            var ws = comp._niriWs.slice();
-            var target = null;
-            for (var i = 0; i < ws.length; i++) if (ws[i].id === a.id) target = ws[i];
-            if (target) {
-                for (var j = 0; j < ws.length; j++) {
-                    if (ws[j].output === target.output) ws[j].is_active = (ws[j].id === a.id);
-                    if (a.focused) ws[j].is_focused = (ws[j].id === a.id);
-                }
-            }
-            comp._niriWs = ws;
-            comp._syncNiriFocus();
-        } else if (ev.WindowsChanged) {
-            var map = {};
-            var wins = ev.WindowsChanged.windows || [];
-            for (var k = 0; k < wins.length; k++) {
-                map[wins[k].id] = wins[k];
-                if (wins[k].is_focused) {
-                    comp._niriActiveClass = String(wins[k].app_id || "");
-                    comp._niriFullscreen = !!wins[k].is_fullscreen;
-                }
-            }
-            comp._niriWins = map;
-        } else if (ev.WindowOpenedOrChanged) {
-            var w = ev.WindowOpenedOrChanged.window;
-            if (w) {
-                var m2 = comp._niriWins;
-                m2[w.id] = w;
-                comp._niriWins = m2;
-                comp._niriWinsRevision++;
-                if (w.is_focused) {
-                    comp._niriActiveClass = String(w.app_id || "");
-                    comp._niriFullscreen = !!w.is_fullscreen;
-                }
-            }
-        } else if (ev.WindowClosed) {
-            var m3 = comp._niriWins;
-            delete m3[ev.WindowClosed.id];
-            comp._niriWins = m3;
-            comp._niriWinsRevision++;
-        } else if (ev.WindowFocusChanged) {
-            var focId = ev.WindowFocusChanged.id;
-            if (focId !== null && focId !== undefined && comp._niriWins[focId]) {
-                comp._niriActiveClass = String(comp._niriWins[focId].app_id || "");
-                comp._niriFullscreen = !!comp._niriWins[focId].is_fullscreen;
-            } else {
-                comp._niriActiveClass = "";
-                comp._niriFullscreen = false;
-            }
-        } else if (ev.WindowLayoutsChanged) {
-            var ch = ev.WindowLayoutsChanged.changes || [];
-            var m4 = comp._niriWins;
-            for (var n = 0; n < ch.length; n++) {
-                var cid = ch[n][0], lay = ch[n][1];
-                if (m4[cid]) m4[cid].layout = lay;
-            }
-            comp._niriWins = m4;
-            comp._niriWinsRevision++;
-        } else if (ev.KeyboardLayoutsChanged) {
-            var kl = ev.KeyboardLayoutsChanged.keyboard_layouts || {};
-            comp._niriKbNames = kl.names || [];
-            comp._niriKbIdx = kl.current_idx || 0;
-            comp._syncNiriLayout();
-        } else if (ev.KeyboardLayoutSwitched) {
-            comp._niriKbIdx = ev.KeyboardLayoutSwitched.idx || 0;
-            comp._syncNiriLayout();
-        } else if (ev.ConfigLoaded) {
-            pNiriOutputs.running = false;
-            pNiriOutputs.running = true;
-        }
-    }
-
-    property int _niriWinsRevision: 0
-
-    function _syncNiriLayout() {
-        var n = comp._niriKbNames;
-        var i = comp._niriKbIdx;
-        if (!n || i < 0 || i >= n.length) return;
-        comp.keyboardLayoutName = String(n[i]);
-    }
-
-    function _syncNiriFocus() {
-        var ws = comp._niriWs;
-        for (var i = 0; i < ws.length; i++) {
-            if (!ws[i].is_focused) continue;
-            var out = String(ws[i].output || "");
-            if (out !== comp._niriFocusedOut) {
-                comp._niriFocusedOut = out;
-                pNiriOutputs.running = false;
-                pNiriOutputs.running = true;
-            }
-            return;
-        }
-    }
-
-    Process {
-        id: pNiriOutputs
-        command: ["niri", "msg", "--json", "outputs"]
-        running: comp.isNiri
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try { comp._niriOutputs = JSON.parse(text) || ({}); }
-                catch (e) {}
-            }
-        }
-    }
-
-    Process {
-        id: pNiriKb
-        command: ["niri", "msg", "--json", "keyboard-layouts"]
-        running: comp.isNiri
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    var kl = JSON.parse(text);
-                    if (kl) {
-                        comp._niriKbNames = kl.names || [];
-                        comp._niriKbIdx = kl.current_idx || 0;
-                        comp._syncNiriLayout();
-                    }
-                } catch (e) {}
-            }
-        }
-    }
-
-    Process {
-        id: pNiriFocusedWin
-        command: ["niri", "msg", "--json", "focused-window"]
-        running: comp.isNiri
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    var win = JSON.parse(text);
-                    if (win) {
-                        comp._niriActiveClass = String(win.app_id || "");
-                        comp._niriFullscreen = !!win.is_fullscreen;
-                    }
-                } catch (e) {}
-            }
-        }
-    }
-
-    readonly property var _niriMonitor: {
-        if (!comp.isNiri) return null;
-        var name = comp._niriFocusedOut;
-        var o = name ? comp._niriOutputs[name] : null;
-        if (!o || !o.logical) return null;
-        var screen = null;
-        var all = Quickshell.screens;
-        for (var i = 0; i < all.length; i++)
-            if (all[i].name === name) { screen = all[i]; break; }
-        return {
-            name: name,
-            x: o.logical.x, y: o.logical.y,
-            width: o.logical.width, height: o.logical.height,
-            screen: screen
-        };
-    }
-
-    readonly property var _niriWorkspaces: {
-        var out = [];
-        if (!comp.isNiri) return out;
-        var ws = comp._niriWs;
-        var targetOut = comp._niriFocusedOut;
-        if (!targetOut && ws.length > 0) {
-            for (var f = 0; f < ws.length; f++) {
-                if (ws[f] && ws[f].is_focused) { targetOut = String(ws[f].output || ""); break; }
-            }
-            if (!targetOut) targetOut = String(ws[0].output || "");
-        }
-        for (var i = 0; i < ws.length; i++) {
-            var w = ws[i];
-            if (!w) continue;
-            if (targetOut && String(w.output || "") !== targetOut) continue;
-            out.push({
-                id: w.idx, idx: w.idx,
-                name: String(w.name || w.idx || ""),
-                output: String(w.output || ""),
-                focused: !!w.is_focused,
-                nid: w.id
-            });
-        }
-        out.sort(function (a, b) { return a.idx - b.idx; });
-        return out;
-    }
-
-    readonly property int _niriFocusedWs: {
-        var ws = comp._niriWs;
-        for (var i = 0; i < ws.length; i++)
-            if (ws[i] && ws[i].is_focused) return ws[i].idx;
-        return 1;
-    }
-
-    readonly property var _niriToplevels: {
-        var out = [];
-        if (!comp.isNiri) return out;
-        comp._niriWinsRevision;
-
-        var handles = ToplevelManager.toplevels ? ToplevelManager.toplevels.values : [];
-        var byKey = {};
-        for (var i = 0; i < handles.length; i++) {
-            var h = handles[i];
-            if (!h) continue;
-            byKey[String(h.appId || "") + " " + String(h.title || "")] = h;
-        }
-
-        var mon = comp._niriMonitor;
-        var ox = mon ? mon.x : 0, oy = mon ? mon.y : 0;
-
-        for (var id in comp._niriWins) {
-            var w = comp._niriWins[id];
-            if (!w || !w.layout) continue;
-            var lay = w.layout;
-            if (!lay.tile_pos_in_workspace_view) continue;
-            var off = lay.window_offset_in_tile || [0, 0];
-            var size = lay.window_size || [0, 0];
-            if (!size[0] || !size[1]) continue;
-
-            var wsIdx = -1;
-            for (var j = 0; j < comp._niriWs.length; j++)
-                if (comp._niriWs[j].id === w.workspace_id) { wsIdx = comp._niriWs[j].idx; break; }
-            if (wsIdx < 0) continue;
-
-            out.push({
-                wayland: byKey[String(w.app_id || "") + " " + String(w.title || "")] || null,
-                geo: {
-                    x: ox + lay.tile_pos_in_workspace_view[0] + off[0],
-                    y: oy + lay.tile_pos_in_workspace_view[1] + off[1],
-                    w: size[0], h: size[1],
-                    ws: wsIdx,
-                    cls: String(w.app_id || "")
-                }
-            });
-        }
-        return out;
     }
 }

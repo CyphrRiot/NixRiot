@@ -27,7 +27,6 @@ in
     user = "nixos";
     desktop.enable = false;
     apps = false;
-    ocr = false;
   };
 
   users.users.nixos = {

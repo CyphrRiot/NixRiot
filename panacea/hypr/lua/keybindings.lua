@@ -48,7 +48,7 @@ B("pillUpdate",   mainMod .. " + U",             hl.dsp.exec_cmd(QS .. "update")
 
 -- Basic binds
 -- Letters are case-insensitive in Hyprland: SUPER+f == SUPER+F
-local CLOSE = os.getenv("HOME") .. "/.config/panacea/scripts/smart_close.sh"
+local CLOSE = "/run/current-system/sw/bin/nixriot smart-close"
 -- Spawn the terminal and then focus it, so it is live without a click.
 B("terminal", mainMod .. " + Return", function()
     hl.dispatch(hl.dsp.exec_cmd(p.terminal))
@@ -83,7 +83,7 @@ B("fileManager",  mainMod .. " + F",         hl.dsp.exec_cmd(QS .. "files"))
 B("fileManagerAlt", mainMod .. " + E",       hl.dsp.exec_cmd(QS .. "files"))
 B("toggleSplit",  mainMod .. " + J",         hl.dsp.layout("togglesplit"))
 B("notes",        mainMod .. " + O",         hl.dsp.exec_cmd(p.editor))
-B("crush",        mainMod .. " + C",         hl.dsp.exec_cmd(p.crush))
+B("opencode",    mainMod .. " + C",         hl.dsp.exec_cmd(p.opencode))
 B("calculator",   mainMod .. " + equal",     hl.dsp.exec_cmd("gnome-calculator"))
 B("music",        mainMod .. " + SHIFT + K", hl.dsp.exec_cmd(p.music))
 B("mail",         mainMod .. " + M",         hl.dsp.exec_cmd(p.mail))
@@ -215,11 +215,11 @@ B("resizeWindowMouse", mainMod .. " + mouse:273", hl.dsp.window.resize(), { mous
 -- Media
 B("micMute", "XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true, repeating = true })
 local HOME = os.getenv("HOME")
-B("volumeUp", "XF86AudioRaiseVolume", hl.dsp.exec_cmd(HOME .. "/.local/bin/smart_volume.sh up"), { locked = true, repeating = true })
-B("volumeDown", "XF86AudioLowerVolume", hl.dsp.exec_cmd(HOME .. "/.local/bin/smart_volume.sh down"), { locked = true, repeating = true })
-B("volumeMute", "XF86AudioMute", hl.dsp.exec_cmd(HOME .. "/.local/bin/smart_volume.sh mute"), { locked = true })
-B("brightnessUp", "XF86MonBrightnessUp", hl.dsp.exec_cmd(HOME .. "/.local/bin/smart_brightness.sh up"), { locked = true, repeating = true })
-B("brightnessDown", "XF86MonBrightnessDown", hl.dsp.exec_cmd(HOME .. "/.local/bin/smart_brightness.sh down"), { locked = true, repeating = true })
+B("volumeUp", "XF86AudioRaiseVolume", hl.dsp.exec_cmd("/run/current-system/sw/bin/nixriot audio smart-step up"), { locked = true, repeating = true })
+B("volumeDown", "XF86AudioLowerVolume", hl.dsp.exec_cmd("/run/current-system/sw/bin/nixriot audio smart-step down"), { locked = true, repeating = true })
+B("volumeMute", "XF86AudioMute", hl.dsp.exec_cmd("/run/current-system/sw/bin/nixriot audio smart-step mute"), { locked = true })
+B("brightnessUp", "XF86MonBrightnessUp", hl.dsp.exec_cmd("/run/current-system/sw/bin/nixriot brightness up"), { locked = true, repeating = true })
+B("brightnessDown", "XF86MonBrightnessDown", hl.dsp.exec_cmd("/run/current-system/sw/bin/nixriot brightness down"), { locked = true, repeating = true })
 B("mediaNextAlt", mainMod .. " + XF86AudioRaiseVolume", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 B("mediaPreviousAlt", mainMod .. " + XF86AudioLowerVolume", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
@@ -238,5 +238,5 @@ B("mediaPrevious", "XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { loc
 hl.define_submap("capture", function()
     -- emergency exit, in case the panel somehow fails to restore normal mode
     hl.bind("SUPER + SHIFT + Escape",
-        hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/panacea/scripts/capture.sh off"))
+        hl.dsp.exec_cmd("/run/current-system/sw/bin/nixriot keymap capture off"))
 end)

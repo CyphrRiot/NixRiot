@@ -11,7 +11,8 @@ let
     // lib.optionalAttrs (features ? transmission) { media.transmission = features.transmission; }
     // lib.optionalAttrs (features ? ssh) { ssh = features.ssh; }
     // lib.optionalAttrs (features ? signal) { signal = features.signal; }
-    // lib.optionalAttrs (features ? crush) { crush = features.crush; }
+    // lib.optionalAttrs (features ? opencode) { opencode = features.opencode; }
+    // lib.optionalAttrs (!(features ? opencode) && features ? crush) { opencode = features.crush; }
     // lib.optionalAttrs (features ? kernel) { kernel = features.kernel; }
     // lib.optionalAttrs
          (features ? monero || features ? bitcoin)
@@ -45,7 +46,7 @@ in
     autologin = lib.mkDefault true;
     media.transmission = lib.mkDefault false;
     signal = lib.mkDefault true;
-    crush = lib.mkDefault true;
+    opencode = lib.mkDefault true;
     mullvad = lib.mkDefault true;
   } // (local.nixriot or { }) // featureConfig;
 

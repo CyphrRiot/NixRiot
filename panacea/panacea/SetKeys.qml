@@ -107,8 +107,8 @@ ColumnLayout {
     Process { id: pCapture }
     function grabKeys(on) {
         pCapture.running = false;
-        pCapture.command = ["sh", "-c",
-            page.sys.scriptDir + "/capture.sh " + (on ? "on" : "off")];
+        pCapture.command = ["/run/current-system/sw/bin/nixriot", "keymap", "capture",
+                            on ? "on" : "off"];
         pCapture.running = true;
     }
 
@@ -471,7 +471,7 @@ ColumnLayout {
             BindRow { bindId: "processViewer";  label: page.sys.tr("Process viewer") }
             BindRow { bindId: "browser";        label: page.sys.tr("Browser") }
             BindRow { bindId: "notes";          label: page.sys.tr("Text editor") }
-            BindRow { bindId: "crush";          label: page.sys.tr("Crush") }
+            BindRow { bindId: "opencode";       label: page.sys.tr("OpenCode") }
             BindRow { bindId: "calculator";     label: page.sys.tr("Calculator") }
             BindRow { bindId: "music";          label: page.sys.tr("Music player") }
             BindRow { bindId: "mail";           label: page.sys.tr("Proton Mail") }
@@ -532,6 +532,15 @@ ColumnLayout {
         spacing: 12
 
         Item { Layout.fillWidth: true }
+
+        SetButton {
+            sys: page.sys
+            text: page.sys.tr("Close")
+            onClicked: {
+                if (page.capturingKey.length) page.stopCapture();
+                page.sys.keysWindowOpen = false;
+            }
+        }
 
         SetButton {
             sys: page.sys

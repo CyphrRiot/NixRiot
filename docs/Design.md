@@ -35,7 +35,7 @@ installer and the update path are all the same pinned inputs.
 |---|---|
 | **NixOS** (unstable, pinned in `flake.lock`) | Base system, package set, kernel, bootloader, installer tooling |
 | **Panacea** | Desktop shell: Hyprland, Quickshell pill, wallpapers, keybindings, palette |
-| **OpenRiot** | Feature list, visual language, fish/Helix/Crush defaults, crypto and media tooling, XDG layout |
+| **OpenRiot** | Feature list, visual language, fish/Helix/OpenCode defaults, crypto and media tooling, XDG layout |
 
 Panacea's config trees are carried under `panacea/` and every deliberate
 difference is recorded in `panacea/LOCAL-CHANGES.md`. Upstream is the reference,
@@ -64,7 +64,7 @@ asset is carried. "Optional" means it ships as an opt-in module, off by default.
 | fish + prompt | **Port** | Own `fish_prompt` in `home/fish.nix`, coloured from the palette |
 | Helix | **Reuse** | nixpkgs `helix` |
 | tmux | **Reuse** | nixpkgs `tmux`, with a status-less config |
-| Crush | **Port** | nixpkgs `crush`; **Optional** (`nixriot.crush`) |
+| OpenCode | **Port** | nixpkgs `opencode`; **Optional** (`nixriot.opencode`) |
 | fastfetch + motd | **Reuse** | Home Manager, with the NixRiot mark and the local address |
 | Bibata cursor, Kora icons | **Reuse** | Packaged assets |
 | Nerd Fonts | **Reuse** | nixpkgs fonts |
@@ -95,7 +95,7 @@ NixRiot also has things OpenRiot did not: a password vault unlocked through PAM,
 signed release updates with the update pill, package installs from Settings, a
 what's-new window after a release, an installer that builds the target system
 from the same flake, per-machine display and monitor configuration, a personal
-image built from your own settings, optional OCR, and fingerprint support that
+image built from your own settings, and fingerprint support that
 is off until you ask for it.
 
 ## Dropped, and why

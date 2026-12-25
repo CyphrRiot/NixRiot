@@ -85,6 +85,12 @@ func (r *Registry) Dispatch(name string, args []string) int {
 		return -1
 	}
 	if err := cmd.Run(args); err != nil {
+		if ec, ok := err.(interface{ ExitCode() int }); ok {
+			if err.Error() != "" {
+				fmt.Fprintln(os.Stderr, err.Error())
+			}
+			return ec.ExitCode()
+		}
 		fmt.Fprintf(os.Stderr, "nixriot %s: %v\n", cmd.Name, err)
 		return 1
 	}

@@ -25,8 +25,6 @@ Item {
     implicitHeight: stack.implicitHeight
 
     readonly property string clockMode: (view.sys && view.sys.cfg && view.sys.cfg.widgetClockMode) || "digital"
-    readonly property string rightMode: (view.sys && view.sys.cfg && view.sys.cfg.widgetRightMode) || "weather"
-    readonly property string progressMode: (view.sys && view.sys.cfg && view.sys.cfg.widgetProgressMode) || "day"
     readonly property bool hasWeather: Boolean(view.sys && view.sys.cfg && String(view.sys.cfg.weatherCity || "").trim().length > 0)
     readonly property string rainChance: {
         var f = view.sys ? view.sys.weatherForecastData : null;

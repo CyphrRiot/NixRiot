@@ -94,10 +94,8 @@ PanelWindow {
 
             // ---------------------------------------------- Clock & Date
             property bool   clockSeconds: false
-            property bool   clockWeekday: true
             // "auto" means region and time zone come from the system
             property string clockTz: "auto"
-            property string clockDateFmt: "d MMMM"
 
             // ---------------------------------------------- Appearance
             // Palette theme. "nothing" is the main look
@@ -247,8 +245,6 @@ PanelWindow {
             // an update.
             property bool   featWidgets: true
             property string widgetClockMode: "digital"
-            property string widgetRightMode: "weather"
-            property string widgetProgressMode: "day"
             property bool   widgetMusic: true
             property bool   widgetScratchpad: true
             // JSON string: {"Turkish":"TR","Russian":"RU"}
@@ -296,7 +292,7 @@ PanelWindow {
         fileManagerTui: "SUPER + SHIFT + E",
         toggleSplit:    "SUPER + J",
         notes:          "SUPER + O",
-        crush:          "SUPER + C",
+        opencode:       "SUPER + C",
         calculator:     "SUPER + equal",
         music:          "SUPER + SHIFT + K",
         mail:           "SUPER + M",
@@ -381,6 +377,7 @@ PanelWindow {
         path: Quickshell.env("HOME") + "/.config/alarms.json"
         blockLoading: true
         atomicWrites: true
+        printErrors: false
     }
     property var alarmsData: []
     function saveAlarms(list) {
@@ -423,8 +420,8 @@ PanelWindow {
         notchMode: false, notchFlare: 12, collapsedW: 260, expandedH: 620,
         islandGap: 12, islandRadius: 12, glassAlpha: 0.96,
         reduceMotion: false, animMove: 230, animFade: 200, animHover: 150, animBounce: 0,
-        clock12: true, clockSeconds: false, clockWeekday: true,
-        clockTz: "auto", clockDateFmt: "d MMMM",
+        clock12: true, clockSeconds: false,
+        clockTz: "auto",
         notifDnd: false, notifTimeout: 5000, notifCritTimeout: 0, notifPreview: true,
         lockBlur: 32, lockHint: "", lockMinutes: 15, blankScreen: true,
         ccLayout: "", filesWindow: false, filesHidden: true, filesMode: "list",
@@ -443,7 +440,7 @@ PanelWindow {
         weatherCity: "", weatherUnits: "metric",
         nightLight: false, nightTemp: 4000, nightAuto: false, nightStart: "22:00", nightEnd: "07:00",
         weatherOnIsland: true, systemLoadOnIsland: true, keyboardLayoutMap: "", featWidgets: true,
-        widgetClockMode: "digital", widgetRightMode: "weather", widgetProgressMode: "day",
+        widgetClockMode: "digital",
         widgetMusic: true,
         widgetScratchpad: true,
         termAlpha: 0.90,
@@ -571,8 +568,7 @@ PanelWindow {
         id: genMonTimer
         interval: 400
         onTriggered: {
-            pGenMon.command = ["sh", "-c",
-                Quickshell.env("HOME") + "/.config/panacea/scripts/genmonitors.sh"];
+            pGenMon.command = ["/run/current-system/sw/bin/nixriot", "config", "monitors"];
             pGenMon.running = false;
             pGenMon.running = true;
         }
@@ -587,9 +583,7 @@ PanelWindow {
         id: idleApplyTimer
         interval: 600
         onTriggered: {
-            pGenIdle.command = ["sh", "-c",
-                Quickshell.env("HOME") + "/.config/panacea/scripts/genidle.sh; "
-                + "pkill -x hypridle; hyprctl dispatch 'hl.dsp.exec_cmd(\"hypridle\")'"];
+            pGenIdle.command = ["/run/current-system/sw/bin/nixriot", "config", "idle", "--reload"];
             pGenIdle.running = false;
             pGenIdle.running = true;
         }
@@ -619,8 +613,7 @@ PanelWindow {
         id: lookGenTimer
         interval: 400
         onTriggered: {
-            pGenLook.command = ["sh", "-c",
-                Quickshell.env("HOME") + "/.config/panacea/scripts/genlook.sh"];
+            pGenLook.command = ["/run/current-system/sw/bin/nixriot", "config", "look"];
             pGenLook.running = false;
             pGenLook.running = true;
         }
@@ -629,8 +622,7 @@ PanelWindow {
     function setLidSuspend(v) {
         cfg.lidSuspend = v;
         saveCfg();
-        pGenLid.command = ["sh", "-c",
-            Quickshell.env("HOME") + "/.config/panacea/scripts/genlid.sh"];
+        pGenLid.command = ["/run/current-system/sw/bin/nixriot", "config", "lid"];
         pGenLid.running = false;
         pGenLid.running = true;
     }
@@ -674,9 +666,8 @@ PanelWindow {
     }
 
     // ------------------------------------------- digital vibrance
-    // A separate script does the counting and the applying: the shader itself
-    // lives there, along with the knowledge of how to talk to the compositor.
-    // Here we only remember the value.
+    // nixriot vibrance owns the shader and the compositor call. Here we only
+    // remember the value.
     Process { id: pVibrance }
 
     // The slider sends a value on every mouse movement, and every call means
@@ -688,9 +679,8 @@ PanelWindow {
         id: vibranceFlush
         interval: 160
         onTriggered: {
-            pVibrance.command = ["sh", "-c",
-                Quickshell.env("HOME") + "/.config/panacea/scripts/vibrance.sh set "
-                + root.cfg.vibrance];
+            pVibrance.command = ["/run/current-system/sw/bin/nixriot", "vibrance", "set",
+                String(root.cfg.vibrance)];
             pVibrance.running = false;
             pVibrance.running = true;
             root.saveCfg();
@@ -706,41 +696,6 @@ PanelWindow {
     // Through hyprctl eval for the same reason as the monitor settings: the
     // non-legacy parser rejects keyword silently, exiting with status zero.
     Process { id: pInput; property string args: ""; command: ["sh", "-c", pInput.args] }
-    Process {
-        id: pGenInput
-        command: ["bash", root.scriptDir + "/geninput.sh"]
-        stderr: StdioCollector {
-            onStreamFinished: {
-                var message = String(text).trim();
-                if (message.length) root.keyboardInputError = message;
-            }
-        }
-    }
-    property bool keyboardInputPending: false
-    property string keyboardInputError: ""
-    function applyKeyboardLayouts(layouts, variants, options) {
-        var l = String(layouts).replace(/\s+/g, "");
-        var v = String(variants).replace(/\s+/g, "");
-        var o = String(options).replace(/\s+/g, "");
-        if (!/^[A-Za-z0-9_,+-]+$/.test(l) || l[0] === "," || l[l.length - 1] === "," || l.indexOf(",,") >= 0
-                || !/^[A-Za-z0-9_,+-]*$/.test(v) || !/^[A-Za-z0-9_,:+-]*$/.test(o)) {
-            root.keyboardInputError = root.tr("Invalid layout codes or switching options");
-            return false;
-        }
-        var count = l.split(",").length;
-        if (/^,*$/.test(v)) v = Array(count).join(",");
-        if (v.split(",").length !== count) {
-            root.keyboardInputError = root.tr("The number of variants must match the number of layouts");
-            return false;
-        }
-        root.keyboardInputError = "";
-        root.cfg.keyboardLayouts = l;
-        root.cfg.keyboardVariants = v;
-        root.cfg.keyboardOptions = o;
-        root.keyboardInputPending = true;
-        root.saveCfg();
-        return true;
-    }
     function applyInput() {
         var lua = "hl.config({ input = { sensitivity = "
                 + Number(root.cfg.mouseSens).toFixed(3)
@@ -933,7 +888,7 @@ PanelWindow {
     Process {
         id: pLocaleGet
         running: true
-        command: ["sh", "-c", Quickshell.env("HOME") + "/.config/panacea/scripts/locale.sh get"]
+        command: ["/run/current-system/sw/bin/nixriot", "locale", "get"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var s = text.trim().split("\n").pop().trim();
@@ -1278,14 +1233,14 @@ PanelWindow {
 
     Process {
         id: pUpdCheck
-        command: [root.scriptDir + "/update.sh", "check"]
+        command: ["/run/current-system/sw/bin/nixriot", "update", "check"]
         stdout: StdioCollector { onStreamFinished: root.updParse(text, true) }
         onExited: root.updChecking = false
     }
 
     Process {
         id: pUpdApply
-        command: [root.scriptDir + "/update.sh", "apply"]
+        command: ["/run/current-system/sw/bin/nixriot", "update", "apply"]
         //
         //
         stdout: SplitParser {
@@ -1474,7 +1429,7 @@ PanelWindow {
     readonly property bool whatsNewOpen: whatsNew.length > 0
 
     // The updater's Home Manager activation reloads the shell mid-update, which
-    // kills the Process running update.sh before it can write a "what's new"
+    // kills the Process running nixriot update before it can write a "what's new"
     // marker. The shell therefore decides for itself: the system service leaves
     // the notes in /var/lib/nixriot/release-notes.txt, and a marker records the
     // version whose notes have already been shown.
@@ -1651,8 +1606,7 @@ PanelWindow {
         if (!root.bindsPending) return;
         root.bindsPending = false;
         bindsFallback.stop();
-        pGenBinds.command = ["sh", "-c",
-            Quickshell.env("HOME") + "/.config/panacea/scripts/genbinds.sh"];
+        pGenBinds.command = ["/run/current-system/sw/bin/nixriot", "config", "binds"];
         pGenBinds.running = true;
     }
     Timer { id: bindsFallback; interval: 700; onTriggered: root.runGenBinds() }
@@ -1660,17 +1614,12 @@ PanelWindow {
     Process {
         id: pBindsHeal
         running: true
-        command: ["sh", "-c", "$HOME/.config/panacea/scripts/genbinds.sh"]
+        command: ["/run/current-system/sw/bin/nixriot", "config", "binds"]
     }
     Connections {
         target: cfgFile
         function onSaved() {
             root.runGenBinds();
-            if (root.keyboardInputPending) {
-                root.keyboardInputPending = false;
-                pGenInput.running = false;
-                pGenInput.running = true;
-            }
         }
     }
 
@@ -1792,10 +1741,10 @@ PanelWindow {
     function togglePreferredVpn() {
         if (vpnBusy) return;
         if (cfg.vpnPreferredClient) {
-            vpnQuick.command = ["python3", root.scriptDir + "/vpn.py", "client-toggle", cfg.vpnPreferredClient];
+            vpnQuick.command = ["/run/current-system/sw/bin/nixriot", "vpn", "client-toggle", cfg.vpnPreferredClient];
         } else if (cfg.vpnPreferred) {
             vpnQuickAction = vpnActiveIds.indexOf(cfg.vpnPreferred) >= 0 ? "down" : "up";
-            vpnQuick.command = ["python3", root.scriptDir + "/vpn.py", vpnQuickAction, cfg.vpnPreferred];
+            vpnQuick.command = ["/run/current-system/sw/bin/nixriot", "vpn", vpnQuickAction, cfg.vpnPreferred];
         } else { page = "vpn"; expanded = true; holdOpen = true; return; }
         vpnQuick.running = true;
     }
@@ -1811,7 +1760,9 @@ PanelWindow {
     }
     Process {
         id: vpnStatus
-        command: root.cfg.vpnPreferredClient ? ["python3", root.scriptDir + "/vpn.py", "client-status", root.cfg.vpnPreferredClient] : ["python3", root.scriptDir + "/vpn.py", "list"]
+        command: root.cfg.vpnPreferredClient
+                 ? ["/run/current-system/sw/bin/nixriot", "vpn", "client-status", root.cfg.vpnPreferredClient]
+                 : ["/run/current-system/sw/bin/nixriot", "vpn", "list"]
         stdout: StdioCollector { onStreamFinished: { try {
             var d = JSON.parse(text);
             if (vpnQuick.running) return;
@@ -1821,7 +1772,7 @@ PanelWindow {
     }
     Process {
         id: vpnGeo
-        command: ["python3", root.scriptDir + "/vpn.py", "geo"]
+        command: ["/run/current-system/sw/bin/nixriot", "vpn", "geo"]
         stdout: StdioCollector { onStreamFinished: {
             var d = {}; try { d = JSON.parse(text); } catch(e) {}
             if (d.country) { root.vpnCountry = d.country; root.vpnCountryName = d.name || ""; root.vpnCity = d.city || ""; }
@@ -1851,34 +1802,6 @@ PanelWindow {
     Timer { interval: root.cfg.vpnPreferredClient ? 4000 : (root.vpnEmpty ? 300000 : (root.expanded ? 4000 : 60000)); running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refreshVpnStatus() }
     Timer { interval: 180000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refreshVpnGeo() }
     property string page: "main"
-    property string quickFilePath: ""
-    property var quickFilePaths: []
-    property bool fileOverIsland: false
-    property real fileAbsorb: 0
-    SequentialAnimation {
-        id: fileAbsorbAnimation
-        NumberAnimation { target: root; property: "fileAbsorb"; to: 1; duration: root.noMotion ? 0 : 130; easing.type: Easing.InQuad }
-        NumberAnimation { target: root; property: "fileAbsorb"; to: 0; duration: root.noMotion ? 0 : 260; easing.type: Easing.OutBack }
-    }
-    Timer {
-        id: quickFileOpenTimer
-        interval: root.noMotion ? 1 : 170
-        onTriggered: { pageResetTimer.stop(); root.page = "quickfile"; root.expanded = true; root.holdOpen = true; }
-    }
-    function openDroppedFile(urls) {
-        if (!urls || !urls.length) return;
-        var paths = [];
-        for (var i = 0; i < urls.length; i++) {
-            var url = String(urls[i]);
-            if (url.indexOf("file:///") !== 0) { sayToast(tr("Files"), tr("Only local files are supported")); return; }
-            try { paths.push(decodeURIComponent(url.substring(7))); }
-            catch (e) { sayToast(tr("Files"), tr("Cannot read the path")); return; }
-        }
-        quickFilePaths = paths; quickFilePath = paths[0];
-        fileOverIsland = false;
-        fileAbsorbAnimation.restart();
-        quickFileOpenTimer.restart();
-    }
 
     property string mediaPath: ""
     readonly property int mediaStageH: Math.round((screen ? screen.height : 1080) * 0.58)
@@ -1910,24 +1833,24 @@ PanelWindow {
         root.holdOpen = true;
     }
 
-    property bool fullscreenActive: Compositor.isNiri ? Compositor.isFullscreen : false
+    property bool fullscreenActive: false
 
     Process {
         id: pFullscreen
-        running: !Compositor.isNiri
+        running: true
         command: ["sh", "-c",
             "hyprctl activewindow -j 2>/dev/null | grep -o '\"fullscreen\": *[0-9]*' | grep -o '[0-9]*$'"]
         stdout: StdioCollector {
             onStreamFinished: {
-                if (!Compositor.isNiri) root.fullscreenActive = parseInt(text.trim()) > 0;
+                root.fullscreenActive = parseInt(text.trim()) > 0;
             }
         }
     }
-    Timer { id: fsProbe; interval: 120; onTriggered: if (!Compositor.isNiri) pFullscreen.running = true }
+    Timer { id: fsProbe; interval: 120; onTriggered: pFullscreen.running = true }
 
     Connections {
         target: Hyprland
-        enabled: !Compositor.isNiri
+        enabled: true
         function onRawEvent(event) {
             var n = String(event.name);
             if (n === "fullscreen" || n === "activewindow" || n === "activewindowv2"
@@ -1976,9 +1899,8 @@ PanelWindow {
         onTriggered: {
             root.monReplay();
             root.applyInput();
-            pVibrance.command = ["sh", "-c",
-                Quickshell.env("HOME") + "/.config/panacea/scripts/vibrance.sh set "
-                + root.cfg.vibrance];
+            pVibrance.command = ["/run/current-system/sw/bin/nixriot", "vibrance", "set",
+                String(root.cfg.vibrance)];
             pVibrance.running = false;
             pVibrance.running = true;
         }
@@ -2000,20 +1922,14 @@ PanelWindow {
 
     property bool overviewOpen: false
     function openOverview() {
-        if (Compositor.isNiri) {
-            Compositor.refresh();
-        } else {
-            Hyprland.refreshWorkspaces();
-            Hyprland.refreshToplevels();
-        }
+        Hyprland.refreshWorkspaces();
+        Hyprland.refreshToplevels();
         root.overviewOpen = true;
     }
     function closeOverview() { root.overviewOpen = false; }
 
     function gotoWorkspace(id) {
-        if (Compositor.isNiri) {
-            Compositor.focusWorkspace(id);
-        } else if (Hyprland.usingLua) {
+        if (Hyprland.usingLua) {
             Hyprland.dispatch("hl.dsp.focus({ workspace = " + id + " })");
         } else {
             Hyprland.dispatch("workspace " + id);
@@ -2077,7 +1993,7 @@ PanelWindow {
 
     Process {
         id: pWallList
-        command: ["sh", "-c", root.scriptDir + "/themes.sh list"]
+        command: ["/run/current-system/sw/bin/nixriot", "themes", "list"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var rows = [];
@@ -2117,15 +2033,13 @@ PanelWindow {
 
     Process {
         id: pLiveDir
-        command: ["bash", Quickshell.env("HOME")
-                          + "/.config/hypr/scripts/live_wallpaper.sh", "dir"]
+        command: ["/run/current-system/sw/bin/nixriot", "themes", "live", "dir"]
         running: true
         stdout: StdioCollector { onStreamFinished: root.liveDir = text.trim() }
     }
     Process {
         id: pLiveList
-        command: ["bash", Quickshell.env("HOME")
-                          + "/.config/hypr/scripts/live_wallpaper.sh", "list"]
+        command: ["/run/current-system/sw/bin/nixriot", "themes", "live", "list"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var rows = [];
@@ -2167,7 +2081,6 @@ PanelWindow {
     readonly property var overviewToplevels: {
         var out = [];
         if (!root.overviewOpen) return out;
-        if (Compositor.isNiri) return Compositor.toplevels;
         var all = Hyprland.toplevels ? Hyprland.toplevels.values : [];
         for (var i = 0; i < all.length; i++) {
             var t = all[i];
@@ -2290,12 +2203,6 @@ PanelWindow {
     function closeLauncher() { if (root.centerLauncherOpen) { root.centerLauncherOpen = false; return; } collapse(); }
     function toggleLauncher() {
         if (root.centerLauncherOpen) closeLauncher(); else openLauncher();
-    }
-
-    property int agentsEpoch: 0
-    function openAgents() {
-        root.agentsEpoch++;
-        togglePage("agents");
     }
 
     property string freezeShot: ""
@@ -2472,7 +2379,7 @@ PanelWindow {
     Process {
         id: pMachine
         running: true
-        command: ["sh", "-c", Quickshell.env("HOME") + "/.config/panacea/scripts/brightness.sh detect"]
+        command: ["/run/current-system/sw/bin/nixriot", "brightness", "detect"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var t = text.slice(text.lastIndexOf("backend="));
@@ -2685,7 +2592,7 @@ PanelWindow {
 
     Process {
         id: pBrightList
-        command: ["sh", "-c", Quickshell.env("HOME") + "/.config/panacea/scripts/brightness.sh list"]
+        command: ["/run/current-system/sw/bin/nixriot", "brightness", "list"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var out = [];
@@ -2705,9 +2612,8 @@ PanelWindow {
     function brightRefresh(rescan) {
         if (root.brightBackend === "none") return;
         root.brightBusy = true;
-        pBrightList.command = ["sh", "-c",
-            Quickshell.env("HOME") + "/.config/panacea/scripts/brightness.sh "
-            + (rescan ? "rescan" : "list")];
+        pBrightList.command = ["/run/current-system/sw/bin/nixriot", "brightness",
+            rescan ? "rescan" : "list"];
         pBrightList.running = false;
         pBrightList.running = true;
     }
@@ -2722,9 +2628,8 @@ PanelWindow {
         repeat: false
         onTriggered: {
             if (root.brightPendingPct < 0) return;
-            pBrightSet.command = ["sh", "-c",
-                Quickshell.env("HOME") + "/.config/panacea/scripts/brightness.sh set "
-                + root.brightPendingId + " " + root.brightPendingPct];
+            pBrightSet.command = ["/run/current-system/sw/bin/nixriot", "brightness", "set",
+                String(root.brightPendingId), String(root.brightPendingPct)];
             pBrightSet.running = false;
             pBrightSet.running = true;
             root.brightPendingPct = -1;
@@ -2746,7 +2651,7 @@ PanelWindow {
     property var batteryDetails: ({})
     Process {
         id: batteryInfoProcess
-        command: ["python3", root.scriptDir + "/battery-info.py"]
+        command: ["/run/current-system/sw/bin/nixriot", "battery", "info"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try { root.batteryDetails = JSON.parse(text); }
@@ -2847,7 +2752,7 @@ PanelWindow {
     }
 
     // ------------------------------------------------------------ night light
-    // The shell owns the state and the schedule. scripts/nightlight.sh owns the
+    // The shell owns the state and the schedule. nixriot nightlight owns the
     // filter, which on Hyprland is hyprsunset through CTM.
     readonly property bool nightLight: root.cfg.nightLight
     readonly property int  nightTemp:  root.cfg.nightTemp
@@ -2882,8 +2787,10 @@ PanelWindow {
     }
     function applyNightState(on, silent) {
         pNight.running = false;
-        pNight.command = ["sh", "-c", root.scriptDir + "/nightlight.sh "
-                          + (on ? "on " + String(root.cfg.nightTemp) : "off")];
+        pNight.command = on
+            ? ["/run/current-system/sw/bin/nixriot", "nightlight", "on",
+               String(root.cfg.nightTemp)]
+            : ["/run/current-system/sw/bin/nixriot", "nightlight", "off"];
         pNight.running = true;
         if (!silent) root.showOsd("night", on ? 1 : 0, false);
     }
@@ -2985,8 +2892,7 @@ PanelWindow {
 
     Process {
         running: true
-        command: ["sh", "-c", Quickshell.env("HOME")
-                  + "/.config/panacea/scripts/thumbs.sh all"]
+        command: ["/run/current-system/sw/bin/nixriot", "themes", "thumbs", "all"]
     }
 
     readonly property var trayItems: SystemTray.items
@@ -3013,8 +2919,7 @@ PanelWindow {
         var h = String(hint || "").trim();
         if (h.length === 0) return;
         pFocusApp.running = false;
-        pFocusApp.command = ["sh", "-c",
-            root.scriptDir + "/focusapp.sh \"$1\"", "_", h];
+        pFocusApp.command = ["/run/current-system/sw/bin/nixriot", "focus-app", h];
         pFocusApp.running = true;
     }
 
@@ -3328,8 +3233,7 @@ PanelWindow {
         }
     }
     function vaultLoad() {
-        pVaultLoad.command = ["sh", "-c",
-            Quickshell.env("HOME") + "/.config/panacea/scripts/vault.sh load"];
+        pVaultLoad.command = ["/run/current-system/sw/bin/nixriot", "vault", "load"];
         pVaultLoad.running = true;
         pVaultLoad.write(root.vaultKey + "\n");
         pVaultLoad.stdinEnabled = false;
@@ -3362,8 +3266,7 @@ PanelWindow {
         if (pVaultSave.running) { vaultSaveTimer.restart(); return; }
         root.vaultDirty = false;
         pVaultSave.stdinEnabled = true;
-        pVaultSave.command = ["sh", "-c",
-            Quickshell.env("HOME") + "/.config/panacea/scripts/vault.sh save"];
+        pVaultSave.command = ["/run/current-system/sw/bin/nixriot", "vault", "save"];
         pVaultSave.running = true;
         pVaultSave.write(root.vaultKey + "\n" + JSON.stringify(root.vaultEntries));
         pVaultSave.stdinEnabled = false;
@@ -3401,66 +3304,6 @@ PanelWindow {
         for (var i = 0; i < root.vaultEntries.length; i++)
             if (root.vaultEntries[i].pw === pw) return true;
         return false;
-    }
-
-    property var    browserFound: []      // [{url, login, pw, browser}]
-    property bool   browserScanning: false
-    property bool   browserScanned: false
-    property string browserError: ""
-
-    function browserScan() {
-        if (!root.vaultUnlocked || root.browserScanning) return;
-        root.browserError = "";
-        root.browserFound = [];
-        root.browserScanning = true;
-        pBrowserScan.running = true;
-    }
-
-    Process {
-        id: pBrowserScan
-        command: ["python3", root.scriptDir + "/browser_pw.py"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var a = [];
-                try { a = JSON.parse(text); } catch (e) { a = []; }
-                root.browserFound = a.filter(function (e) {
-                    return String(e.pw || "").length > 0 && !root.vaultHas(String(e.pw));
-                });
-                root.browserScanning = false;
-                root.browserScanned = true;
-                root.touchVault();
-            }
-        }
-        stderr: StdioCollector {
-            onStreamFinished: if (text.trim().length) root.browserError = text.trim()
-        }
-        onExited: (code, status) => {
-            root.browserScanning = false;
-            root.browserScanned = true;
-            if (code !== 0 && root.browserError.length === 0)
-                root.browserError = root.tr("Could not read the browsers");
-        }
-    }
-
-    function browserImport(item) {
-        if (!root.vaultUnlocked || !item) return;
-        root.vaultAdd(String(item.url || item.browser || root.tr("From a browser")),
-                      String(item.login || ""), String(item.pw || ""));
-        root.browserFound = root.browserFound.filter(function (e) {
-            return !(e.pw === item.pw && e.login === item.login && e.url === item.url);
-        });
-    }
-
-    function browserImportAll() {
-        if (!root.vaultUnlocked) return;
-        var list = root.browserFound.slice();
-        for (var i = 0; i < list.length; i++) {
-            var e = list[i];
-            if (root.vaultHas(String(e.pw))) continue;
-            root.vaultAdd(String(e.url || e.browser || root.tr("From a browser")),
-                          String(e.login || ""), String(e.pw || ""));
-        }
-        root.browserFound = [];
     }
 
     property var backupStatus: ({})
@@ -3750,9 +3593,7 @@ PanelWindow {
     Process {
         id: pVaultWhere
         command: ["sh", "-c",
-            "if [ -n \"$NIRI_SOCKET\" ] || [ \"${XDG_CURRENT_DESKTOP,,}\" = \"niri\" ]; then "
-            + "niri msg --json focused-window 2>/dev/null | jq -r '.app_id // \"\"'; "
-            + "else hyprctl activewindow -j 2>/dev/null | jq -r '.initialClass // .class // \"\"'; fi"]
+            "hyprctl activewindow -j 2>/dev/null | jq -r '.initialClass // .class // \"\"'"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var c = text.trim();
@@ -3844,15 +3685,12 @@ PanelWindow {
         }
     }
 
-    readonly property string powerScript:
-        Quickshell.env("HOME") + "/.config/panacea/scripts/power.sh"
-
     // "power-saver" | "balanced" | "performance"
     property string powerProfile: "balanced"
 
     Process {
         id: pPowerGet
-        command: ["sh", "-c", root.powerScript + " get"]
+        command: ["/run/current-system/sw/bin/nixriot", "power", "profile", "get"]
         running: true
         stdout: SplitParser {
             onRead: line => {
@@ -3878,23 +3716,16 @@ PanelWindow {
 
     function setPowerProfile(name) {
         if (pPowerSet.running) return;
-        pPowerSet.command = ["bash", root.powerScript, "set", name];
+        pPowerSet.command = ["/run/current-system/sw/bin/nixriot", "power", "profile", "set",
+            String(name)];
         pPowerSet.running = true;
     }
 
     readonly property int wsId:
-        Compositor.isNiri ? Compositor.focusedWorkspace
-                          : (Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1)
+        Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1
 
     readonly property var wsRaw: {
         var out = [];
-        if (Compositor.isNiri) {
-            var nws = Compositor.workspaces;
-            for (var k = 0; k < nws.length; k++)
-                if (nws[k] && nws[k].id > 0) out.push(nws[k].id);
-            out.sort(function (a, b) { return a - b; });
-            return out;
-        }
         var all = Hyprland.workspaces ? Hyprland.workspaces.values : [];
         for (var i = 0; i < all.length; i++)
             if (all[i] && all[i].id > 0) out.push(all[i].id);
@@ -3920,7 +3751,7 @@ PanelWindow {
         id: pKbLayout
         command: ["sh", "-c",
             "hyprctl devices -j | jq -r '.keyboards[]|select(.main==true)|.active_keymap' | head -1"]
-        running: !Compositor.isNiri
+        running: true
         stdout: SplitParser {
             onRead: line => {
                 var s = line.trim();
@@ -3931,7 +3762,7 @@ PanelWindow {
     }
     Connections {
         target: Hyprland
-        enabled: !Compositor.isNiri
+        enabled: true
         function onRawEvent(ev) {
             if (ev.name === "activelayout") pKbLayout.running = true;
         }
@@ -3967,8 +3798,8 @@ PanelWindow {
                 : Qt.formatDateTime(d, "HH:mm" + (root.cfg.clockSeconds ? ":ss" : ""));
             root.secText = Qt.formatDateTime(d, "ss");
             var dateLocale = Qt.locale(root.cfg.lang === "en" ? "en_US" : root.cfg.lang === "tr" ? "tr_TR" : root.cfg.lang);
-            root.dateLong = (root.cfg.clockWeekday ? d.toLocaleDateString(dateLocale, "dddd") + ", " : "")
-                + d.toLocaleDateString(dateLocale, root.cfg.clockDateFmt || "d MMMM");
+            root.dateLong = d.toLocaleDateString(dateLocale, "dddd") + ", "
+                + d.toLocaleDateString(dateLocale, "d MMMM");
             root.dayText = dateLocale.dayName(d.getDay(), Locale.ShortFormat);
             root.dayNum = String(d.getDate());
             root.weekend = d.getDay() === 0 || d.getDay() === 6;
@@ -4027,7 +3858,7 @@ PanelWindow {
 
     function checkCaptive(ssid) {
         pCaptive.running = false;
-        pCaptive.command = ["sh", "-c", root.scriptDir + "/captive.sh \"$1\"", "_", ssid];
+        pCaptive.command = ["/run/current-system/sw/bin/nixriot", "captive", ssid];
         pCaptive.environment = {
             PANACEA_CAPTIVE_TITLE: root.tr("Network sign-in required"),
             PANACEA_CAPTIVE_BODY: root.tr("Open the sign-in page to get internet access"),
@@ -4260,8 +4091,6 @@ PanelWindow {
         return h > 0 ? h + ":" + mm + ":" + ss : mm + ":" + ss;
     }
 
-    readonly property string recScript: root.scriptDir + "/record.sh"
-
     //
     property string busyLabel: ""
     property int    busyProgress: -1
@@ -4432,7 +4261,7 @@ PanelWindow {
 
     Process {
         id: pRecStatus
-        command: ["sh", "-c", root.recScript + " status"]
+        command: ["/run/current-system/sw/bin/nixriot", "record", "status"]
         running: true
         stdout: SplitParser {
             onRead: line => {
@@ -4515,8 +4344,7 @@ PanelWindow {
     }
     function startRecordOn(output, geom) {
         root.recError = "";
-        pRecCmd.command = ["sh", "-c",
-            root.recScript + " start \"$1\" \"$2\" \"$3\" \"$4\" \"$5\" \"$6\" \"$7\" \"$8\"", "_",
+        pRecCmd.command = ["/run/current-system/sw/bin/nixriot", "record", "start",
             String(root.cfg.recFps), String(root.cfg.recDir),
             root.cfg.recSysAudio ? "1" : "0",
             root.cfg.recMic ? "1" : "0",
@@ -4589,12 +4417,12 @@ PanelWindow {
     }
     function stopRecord() {
         if (!root.recActive) return;
-        pRecCmd.command = ["sh", "-c", root.recScript + " stop"];
+        pRecCmd.command = ["/run/current-system/sw/bin/nixriot", "record", "stop"];
         pRecCmd.running = true;
     }
     function pauseRecord() {
         if (!root.recActive) return;
-        pRecCmd.command = ["sh", "-c", root.recScript + " pause"];
+        pRecCmd.command = ["/run/current-system/sw/bin/nixriot", "record", "pause"];
         pRecCmd.running = true;
     }
     function toggleRecord() { if (root.recActive) stopRecord(); else root.togglePage("record"); }
@@ -4603,7 +4431,7 @@ PanelWindow {
     readonly property var recMics: micModel
     Process {
         id: pRecMics
-        command: ["sh", "-c", root.recScript + " mics"]
+        command: ["/run/current-system/sw/bin/nixriot", "record", "mics"]
         stdout: SplitParser {
             onRead: line => {
                 var p = line.trim().split("|");
@@ -4622,7 +4450,7 @@ PanelWindow {
     function openRecordDir() {
         var d = String(root.cfg.recDir);
         if (d.indexOf("~") === 0) d = Quickshell.env("HOME") + d.slice(1);
-        pMkRecDir.command = ["sh", "-c", "mkdir -p \"$1\"", "_", d];
+        pMkRecDir.command = ["/run/current-system/sw/bin/nixriot", "record", "ensure-dir", d];
         pMkRecDir.running = true;
         root.filesDir = d;
         root.togglePage("files");
@@ -4878,7 +4706,6 @@ PanelWindow {
         function files(): void { root.togglePage("files"); }
         function filesAt(path: string): void { root.openFilesAt(path); }
         function passwords(): void { root.togglePage("vault"); }
-        function agents(): void { root.openAgents(); }
         function media(path: string): void { root.openMedia(path); }
         function mediaCrop(): void { root.mediaCropToggle(); }
         function recordToggle(): void { root.toggleRecord(); }
@@ -4916,10 +4743,6 @@ PanelWindow {
             for (var i = 0; i < all.length; i++)
                 if (all[i].name === want) return all[i];
         }
-        if (Compositor.isNiri) {
-            var nm = Compositor.focusedMonitor;
-            return (nm && nm.screen) ? nm.screen : null;
-        }
         var fm = Hyprland.focusedMonitor;
         return (fm && fm.screen) ? fm.screen : null;
     }
@@ -4942,9 +4765,7 @@ PanelWindow {
     Process {
         id: pCloseWin
         command: ["sh", "-c",
-            "if [ -n \"$NIRI_SOCKET\" ] || [ \"${XDG_CURRENT_DESKTOP,,}\" = \"niri\" ]; then "
-            + "niri msg action close-window >/dev/null 2>&1; "
-            + "else out=$(hyprctl dispatch 'hl.dsp.window.close()' 2>&1); case \"$out\" in ok*) ;; *) hyprctl dispatch killactive ;; esac; fi"]
+            "out=$(hyprctl dispatch 'hl.dsp.window.close()' 2>&1); case \"$out\" in ok*) ;; *) hyprctl dispatch killactive ;; esac"]
     }
     function closeActiveWindow(): void {
         pCloseWin.running = false;
@@ -5055,7 +4876,7 @@ PanelWindow {
     }
 
     // Invisible trace of the collapsed pill while it expands. A wide pill
-    // (Nothing theme, with mascot, weather and load) can be wider than the
+    // (Nothing theme, with weather and load) can be wider than the
     // panel: on expanding it slides out from under a stationary cursor, the
     // hover handler loses it, the panel collapses, and the pill is under the
     // cursor again. That is an endless "bar <=> control centre" flicker. So the
@@ -5096,78 +4917,6 @@ PanelWindow {
 
     Rectangle {
         id: capsule
-        scale: 1 - root.fileAbsorb * 0.05
-        Behavior on scale { NumberAnimation { duration: root.noMotion ? 0 : 150; easing.type: Easing.OutCubic } }
-        Rectangle {
-            anchors.fill: parent
-            z: 499
-            visible: (root.fileOverIsland || fileAbsorbAnimation.running) && !root.expanded
-            color: root.colBg
-            radius: Math.min(18, height / 2)
-            Shape {
-                id: dropOutline
-                anchors.fill: parent; anchors.margins: 6
-                opacity: 0.65; antialiasing: true
-                readonly property real corner: Math.min(14, Math.max(0, height / 2 - 1))
-                ShapePath {
-                    strokeColor: root.colOn; strokeWidth: 1.2
-                    strokeStyle: ShapePath.DashLine; dashPattern: [4, 4]
-                    capStyle: ShapePath.RoundCap; fillColor: "transparent"
-                    startX: dropOutline.corner; startY: 0.6
-                    PathLine { x: dropOutline.width - dropOutline.corner; y: 0.6 }
-                    PathQuad { x: dropOutline.width - 0.6; y: dropOutline.corner; controlX: dropOutline.width - 0.6; controlY: 0.6 }
-                    PathLine { x: dropOutline.width - 0.6; y: dropOutline.height - dropOutline.corner }
-                    PathQuad { x: dropOutline.width - dropOutline.corner; y: dropOutline.height - 0.6; controlX: dropOutline.width - 0.6; controlY: dropOutline.height - 0.6 }
-                    PathLine { x: dropOutline.corner; y: dropOutline.height - 0.6 }
-                    PathQuad { x: 0.6; y: dropOutline.height - dropOutline.corner; controlX: 0.6; controlY: dropOutline.height - 0.6 }
-                    PathLine { x: 0.6; y: dropOutline.corner }
-                    PathQuad { x: dropOutline.corner; y: 0.6; controlX: 0.6; controlY: 0.6 }
-                }
-            }
-            RowLayout {
-                anchors.centerIn: parent
-                spacing: 10
-                Rectangle {
-                    Layout.preferredWidth: 34; Layout.preferredHeight: 34; radius: 12
-                    color: Qt.rgba(root.colOn.r, root.colOn.g, root.colOn.b, 0.15)
-                    Text {
-                        anchors.centerIn: parent
-                        text: "󰈙"
-                        color: root.colOn
-                        font { family: root.fontFam; pixelSize: 17 }
-                        scale: Math.max(0.25, 1 - root.fileAbsorb * 0.75)
-                        opacity: Math.max(0.3, 1 - root.fileAbsorb * 0.7)
-                    }
-                }
-                ColumnLayout {
-                    spacing: 1
-                    Text {
-                        text: root.tr("Drop file here")
-                        color: root.colFg
-                        font { family: root.fontFam; pixelSize: 12; bold: true }
-                    }
-                    Text {
-                        text: root.tr("Quick actions")
-                        color: root.colMuted
-                        font { family: root.fontFam; pixelSize: 10 }
-                    }
-                }
-            }
-        }
-        DropArea {
-            anchors.fill: parent
-            z: 500
-            visible: !root.expanded
-            keys: ["text/uri-list"]
-            onEntered: drag => {
-                drag.accepted = drag.hasUrls;
-                root.fileOverIsland = drag.hasUrls;
-                if (drag.hasUrls) { expandTimer.stop(); collapseTimer.stop(); }
-            }
-            onExited: root.fileOverIsland = false
-            onDropped: drop => { root.fileOverIsland = false; if (drop.hasUrls) { drop.accept(Qt.CopyAction); root.openDroppedFile(drop.urls); } }
-        }
-
         anchors.top:    root.pillAtTop    ? parent.top    : undefined
         anchors.bottom: root.pillAtBottom ? parent.bottom : undefined
         anchors.left:   root.pillAtLeft   ? parent.left   : undefined
@@ -5205,9 +4954,7 @@ PanelWindow {
         //
         function evenUp(v) { return Math.round(v / 2) * 2; }
 
-        readonly property real idleLen: root.fileOverIsland || fileAbsorbAnimation.running
-                    ? capsule.evenUp(Math.max(300, capsule.collapsedMin))
-                : root.btToastActive
+        readonly property real idleLen: root.btToastActive
                     ? capsule.evenUp(Math.max(btCapsule.implicitWidth + 48, 240))
                 : root.wifiToastActive
                     ? capsule.evenUp(Math.max(wifiCapsule.implicitWidth + 48, 240))
@@ -5219,10 +4966,9 @@ PanelWindow {
                                                    : osdCapsule.implicitWidth) + 32)
                 : root.pillSide  ? capsule.evenUp(Math.max(vertCapsule.implicitHeight + 30,
                                                            capsule.collapsedMin))
-                : Math.min(root.panelW, capsule.evenUp(Math.max(nothingCapsule.implicitWidth + (root.cfg.mascotEnabled ? 140 : 28),
+                : Math.min(root.panelW, capsule.evenUp(Math.max(nothingCapsule.implicitWidth + 28,
                                                                capsule.collapsedMin)))
-        readonly property real idleThick: (root.fileOverIsland || fileAbsorbAnimation.running) ? 58
-                : (root.btToastActive || root.wifiToastActive || root.acToastActive
+        readonly property real idleThick: (root.btToastActive || root.wifiToastActive || root.acToastActive
                     || root.recPickActive)
                 ? root.pillH
                 : root.toastActive
@@ -5388,7 +5134,7 @@ PanelWindow {
         Timer {
             id: expandTimer; interval: 0
             onTriggered: {
-                if (!capsuleHover.hovered || root.launcherOpen || root.fileOverIsland || root.fileDragActive) return;
+                if (!capsuleHover.hovered || root.launcherOpen || root.fileDragActive) return;
                 if (!root.hoverExpandArmed) return;
                 if (root.toastActive || root.btToastActive || root.wifiToastActive || root.acToastActive || root.recPickActive) return;
                 if (root.cfg.pillAutoHide) return;
@@ -5443,8 +5189,6 @@ PanelWindow {
             cursorShape: Qt.PointingHandCursor
             onClicked: if (root.notifCurrent) root.activateNotification(root.notifCurrent)
         }
-
-        Mascot { id: mascot; sys: root; anchors.centerIn: parent; z: 10; visible: active && !root.pillSide }
 
         RowLayout {
             id: toastCapsule
@@ -6210,8 +5954,8 @@ PanelWindow {
             DotText {
                 id: nClock
                 anchors.centerIn: parent
-                anchors.horizontalCenterOffset: mascot.active ? -80
-                    : Math.round((nLeft.implicitWidth - nRight.implicitWidth) / 2)
+                anchors.horizontalCenterOffset:
+                    Math.round((nLeft.implicitWidth - nRight.implicitWidth) / 2)
                 Behavior on anchors.horizontalCenterOffset { enabled: !root.expanded && capsule.height <= root.pillH + 2; NumberAnimation { duration: root.animMs; easing.type: Easing.InOutCubic } }
                 value: root.timeText
                 size: root.dotHClock
@@ -7034,11 +6778,9 @@ PanelWindow {
                            : root.page === "record"   ? recordComp
                            : root.page === "files"    ? filesComp
                            : root.page === "media"    ? mediaComp
-                           : root.page === "quickfile" ? quickFileComp
                            : root.page === "auth"     ? authComp
                            : root.page === "vault"    ? vaultComp
                            : root.page === "vaultsave" ? vaultSaveComp
-                           : root.page === "agents"   ? agentsComp
                                                       : controlsComp
         }
 
@@ -7054,11 +6796,9 @@ PanelWindow {
         Component { id: recordComp;   RecordView { sys: root } }
         Component { id: filesComp;    FilesView { sys: root } }
         Component { id: mediaComp;    MediaView { sys: root } }
-        Component { id: quickFileComp; QuickFileView { sys: root } }
         Component { id: authComp;     AuthView { sys: root } }
         Component { id: vaultComp;     VaultView { sys: root } }
         Component { id: vaultSaveComp; VaultSaveView { sys: root } }
-        Component { id: agentsComp;    AgentsView { sys: root } }
     }
 
     Rectangle {
@@ -7248,6 +6988,39 @@ PanelWindow {
          : root.pillAtBottom ? parent.height - height : 0
         opacity: root.cornersOn ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: root.animFast } }
+    }
+
+    // The NixRiot character pill sits beside the main island in the root
+    // window so cursor gaze coordinates match the compositor screen.
+    Rectangle {
+        id: mascotPill
+        visible: root.cfg.mascotEnabled && !root.fullscreenActive
+        z: 45
+        readonly property real gap: root.cfg.islandGap > 0 ? root.cfg.islandGap : 10
+        width: 64
+        height: root.cfg.pillH
+        x: Math.min(root.width - width - gap,
+                    capsule.x + root.dragDX + capsule.width + gap)
+        y: root.pillSide
+           ? Math.max(gap, Math.min(root.height - height - gap,
+                                    capsule.y + root.dragDY + (capsule.height - height) / 2))
+           : root.pillAtBottom
+             ? capsule.y + root.dragDY + capsule.height - root.cfg.pillH
+               + (root.cfg.pillH - height) / 2
+             : capsule.y + root.dragDY + (root.cfg.pillH - height) / 2
+        radius: root.cfg.islandRadius > 0 && !root.cfg.notchMode
+                ? root.cfg.islandRadius : root.cfg.pillH / 2
+        color: root.colGlass
+        border.width: 1
+        border.color: root.colPillBorder
+
+        Mascot {
+            id: mascot
+            sys: root
+            anchors.centerIn: parent
+            width: 46
+            height: root.cfg.pillH
+        }
     }
 }
 

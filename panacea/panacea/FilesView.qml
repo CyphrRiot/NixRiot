@@ -741,7 +741,7 @@ Item {
         closeMenu();
         view.propsPath = path;
         view.propsData = ({});
-        pProps.command = ["sh", "-c", view.sys.scriptDir + "/props.sh \"$1\"", "_", path];
+        pProps.command = ["/run/current-system/sw/bin/nixriot", "props", path];
         pProps.running = true;
         view.propsOpen = true;
     }

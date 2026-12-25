@@ -49,8 +49,6 @@ FocusScope {
         else view.loadPlaylist();
     }
 
-    readonly property string script: sys.scriptDir + "/media.sh"
-
     Process {
         id: pProbe
         stdout: SplitParser {
@@ -65,7 +63,7 @@ FocusScope {
         }
     }
     function probe() {
-        pProbe.command = ["sh", "-c", view.script + " probe \"$1\"", "_", view.path];
+        pProbe.command = ["/run/current-system/sw/bin/nixriot", "media", "probe", view.path];
         pProbe.running = false;
         pProbe.running = true;
     }
@@ -136,12 +134,10 @@ FocusScope {
         view.busyText = view.sys.tr("Cutting…");
         var r = view.cropRegion();
         pSave.command = r
-            ? ["sh", "-c",
-               view.script + " cut \"$1\" \"$2\" \"$3\" \"$4\" \"$5\" \"$6\" \"$7\" \"$8\"", "_",
+            ? ["/run/current-system/sw/bin/nixriot", "media", "cut",
                view.path, view.trimIn.toFixed(2), view.trimOut.toFixed(2), view.saveDir,
                String(r.x), String(r.y), String(r.w), String(r.h)]
-            : ["sh", "-c",
-               view.script + " cut \"$1\" \"$2\" \"$3\" \"$4\"", "_",
+            : ["/run/current-system/sw/bin/nixriot", "media", "cut",
                view.path, view.trimIn.toFixed(2), view.trimOut.toFixed(2), view.saveDir];
         pSave.running = true;
     }
@@ -171,52 +167,9 @@ FocusScope {
         if (!r) return;
 
         view.busyText = view.sys.tr("Cutting…");
-        pSave.command = ["sh", "-c",
-            view.script + " crop \"$1\" \"$2\" \"$3\" \"$4\" \"$5\" \"$6\"", "_",
+        pSave.command = ["/run/current-system/sw/bin/nixriot", "media", "crop",
             view.path, String(r.x), String(r.y), String(r.w), String(r.h), view.saveDir];
         pSave.running = true;
-    }
-
-    property string recognizedText: ""
-    property bool ocrRunning: false
-    Process {
-        id: pMediaOcr
-        stdout: StdioCollector {
-            onStreamFinished: {
-                view.ocrRunning = false;
-                var txt = (text || "").trim();
-                if (txt.indexOf("ERROR_NOT_INSTALLED") === 0) {
-                    view.busyText = view.sys.tr("Install tesseract");
-                } else if (txt.length === 0) {
-                    view.busyText = view.sys.tr("No text found");
-                } else {
-                    view.recognizedText = txt;
-                    view.busyText = "";
-                }
-                busyTimer.restart();
-            }
-        }
-    }
-    Timer {
-        id: busyTimer
-        interval: 2500
-        onTriggered: view.busyText = ""
-    }
-
-    function copyOcrText() {
-        if (view.isVideo || view.ocrRunning) return;
-        view.ocrRunning = true;
-        view.busyText = view.sys.tr("Recognizing text…");
-
-        var r = (view.cropMode && cropRect.valid) ? view.cropRegion() : null;
-        if (r) {
-            pMediaOcr.command = ["bash", view.sys.scriptDir + "/ocr.sh",
-                                 view.path, String(r.x), String(r.y), String(r.w), String(r.h)];
-        } else {
-            pMediaOcr.command = ["bash", view.sys.scriptDir + "/ocr.sh", view.path];
-        }
-        pMediaOcr.running = false;
-        pMediaOcr.running = true;
     }
 
     Keys.onEscapePressed: {
@@ -642,30 +595,6 @@ FocusScope {
             }
         }
 
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: Math.min(180, recognizedEdit.implicitHeight + 24)
-            visible: view.recognizedText.length > 0 && !view.isVideo
-            color: Qt.rgba(1, 1, 1, 0.06)
-            radius: 12
-            border.color: view.sys.colLine
-            clip: true
-            ScrollView {
-                anchors.fill: parent
-                anchors.margins: 10
-                TextArea {
-                    id: recognizedEdit
-                    text: view.recognizedText
-                    readOnly: true
-                    selectByMouse: true
-                    wrapMode: TextEdit.Wrap
-                    color: view.sys.colFg
-                    font { family: view.sys.fontFam; pixelSize: view.sys.fontSize }
-                    background: null
-                }
-            }
-        }
-
         ColumnLayout {
             Layout.fillWidth: true
             visible: view.isVideo
@@ -840,50 +769,6 @@ FocusScope {
             }
 
             Item { Layout.fillWidth: true }
-
-            Rectangle {
-                Layout.preferredWidth: ocrText.implicitWidth + 34
-                Layout.preferredHeight: 40
-                radius: 14
-                visible: !view.isVideo
-                enabled: !view.ocrRunning
-                opacity: enabled ? 1 : 0.4
-                color: ocrMa.containsMouse
-                       ? Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.34)
-                       : Qt.rgba(1, 1, 1, 0.08)
-                border.color: Qt.rgba(view.sys.colOn.r, view.sys.colOn.g, view.sys.colOn.b, 0.4)
-                border.width: 1
-                Behavior on color { ColorAnimation { duration: 150 } }
-
-                RowLayout {
-                    anchors.centerIn: parent
-                    spacing: 8
-                    Text {
-                        text: "󰚞"
-                        color: view.sys.colOn
-                        font { family: view.sys.fontFam; pixelSize: 15 }
-                    }
-                    Text {
-                        id: ocrText
-                        text: view.ocrRunning
-                              ? view.sys.tr("Recognizing…")
-                              : (view.cropMode && cropRect.valid
-                                 ? view.sys.tr("Text from selection")
-                                 : view.sys.tr("Recognize text"))
-                        color: view.sys.colFg
-                        font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 2; bold: true }
-                    }
-                }
-
-                MouseArea {
-                    id: ocrMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    enabled: parent.enabled
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: view.copyOcrText()
-                }
-            }
 
             Rectangle {
                 Layout.preferredWidth: saveText.implicitWidth + 34

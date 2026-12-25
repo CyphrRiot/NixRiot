@@ -14,17 +14,17 @@ programs.terminalFloat = "footclient --app-id nixriot-float-term"
 -- timer, that is exactly 60 frames, whatever the monitor: on 144 Hz the island
 -- unfolding looks stepped. Threaded takes its tick from vsync and runs at the
 -- screen rate (6.94 ms per frame at 144 Hz).
-programs.bar = os.getenv("HOME") .. "/.config/panacea/scripts/start.sh"   -- the pill
+programs.bar = "/run/current-system/sw/bin/nixriot shell start"   -- the pill
 -- Region screenshot from a freeze frame: the script freezes the screen into an
 -- image and the selection runs against that. Otherwise menus and hints close
 -- before you can draw a box around them. Absolute path: exec without a shell
 -- does not expand a tilde.
-programs.screenshot = os.getenv("HOME") .. "/.config/panacea/scripts/shot.sh"
+programs.screenshot = "/run/current-system/sw/bin/nixriot screenshot"
 programs.browser = "firefox"
-programs.lock = os.getenv("HOME") .. "/.config/panacea/scripts/lock.sh"
+programs.lock = "/run/current-system/sw/bin/nixriot shell lock"
 programs.editor = "env GSK_RENDERER=cairo gnome-text-editor"
 programs.processViewer = "foot -e btop"
-programs.crush = "foot -e crush"
+programs.opencode = "foot -e opencode"
 programs.music = "lollypop"
 programs.mail = "firefox https://mail.proton.me/inbox"
 

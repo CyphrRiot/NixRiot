@@ -222,7 +222,6 @@ FocusScope {
         if (view.mathResult.length > 0) { copyResult(); return; }
         var app = results[index];
         if (!app) return;
-        if (app.builtin === "agents") { rememberApp(app); sys.openAgents(); return; }
         if (app.builtin === "bootos") { bootInto(app); return; }
         if (app.builtin === "web") { webSearch(); return; }
         var already = view.appAlreadyRunning(app);

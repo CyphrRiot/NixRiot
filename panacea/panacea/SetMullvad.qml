@@ -47,7 +47,7 @@ ColumnLayout {
 
     Process {
         id: pInfo
-        command: ["python3", page.sys.scriptDir + "/vpn.py", "mullvad-info"]
+        command: ["/run/current-system/sw/bin/nixriot", "vpn", "mullvad-info"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -65,7 +65,7 @@ ColumnLayout {
     }
     Process {
         id: pRelays
-        command: ["python3", page.sys.scriptDir + "/vpn.py", "mullvad-relays"]
+        command: ["/run/current-system/sw/bin/nixriot", "vpn", "mullvad-relays"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try { page.countries = (JSON.parse(text).countries) || []; } catch (e) {}
@@ -115,7 +115,7 @@ ColumnLayout {
 
     Process {
         id: pReveal
-        command: ["python3", page.sys.scriptDir + "/vpn.py", "mullvad-account"]
+        command: ["/run/current-system/sw/bin/nixriot", "vpn", "mullvad-account"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -370,7 +370,7 @@ ColumnLayout {
                         if (page.busy) return;
                         page.reloading = true;
                         page.runCommand(
-                            ["python3", page.sys.scriptDir + "/vpn.py", "mullvad-next-relay"],
+                            ["/run/current-system/sw/bin/nixriot", "vpn", "mullvad-next-relay"],
                             page.sys.tr("Reloading relay…"));
                     }
                 }

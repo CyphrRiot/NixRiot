@@ -2,7 +2,7 @@
 # Lays the single palette (~/.config/hypr/palette.conf) out across applications:
 # fastfetch, foot, fish, zed, btop, neovim, obsidian and the login screen.
 #
-# switch_theme.sh used to do this, and colours changed along with the wallpaper.
+# Wallpaper switching used to do this, and colours changed along with the picture.
 # Now the palette is one: this script is needed by the installer and after
 # editing palette.conf by hand. Changing the wallpaper does not call it.
 

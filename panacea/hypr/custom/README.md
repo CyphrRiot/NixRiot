@@ -5,7 +5,7 @@ This directory (`~/.config/hypr/custom/`) is dedicated to your personal Hyprland
 ---
 
 ### 🛡️ Safe from Updates
-Everything inside `~/.config/hypr/custom/` is **preserved during dotfiles updates and re-installations**. You can safely tweak and expand your configuration without fear of merge conflicts or losing changes after running `update.sh`.
+Everything inside `~/.config/hypr/custom/` is **preserved during updates and re-installations**. You can safely tweak and expand your configuration without fear of merge conflicts or losing changes after running an update.
 
 ---
 

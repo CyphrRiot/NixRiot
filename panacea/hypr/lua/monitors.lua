@@ -1,7 +1,7 @@
 -- Displays.
 --
 -- Saved settings arrive here from settings.json through
--- panacea/scripts/genmonitors.sh, the same way the key bindings do. No file
+-- nixriot config monitors, the same way the key bindings do. No file
 -- (first install, someone else's machine) means "preferred" stays and
 -- everything works as before.
 --

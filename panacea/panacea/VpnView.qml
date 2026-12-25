@@ -12,14 +12,13 @@ Item {
     property var apps: []
     property string error: ""
     readonly property string selectedClient: sys.cfg.vpnPreferredClient || ""
-    readonly property bool directControl: !selectedClient || selectedClient.toLowerCase().endsWith("/happ.desktop")
-        || selectedClient.toLowerCase().indexOf("mullvad") >= 0
+    readonly property bool directControl: !selectedClient || selectedClient.toLowerCase().indexOf("mullvad") >= 0
     function refresh() { if (!listProc.running) listProc.running = true; }
     function chooseClient(path) { sys.cfg.vpnPreferredClient = path; sys.cfg.vpnPreferred = ""; sys.saveCfg(); sys.refreshVpnStatus(); }
     function chooseProfile(id) { sys.cfg.vpnPreferredClient = ""; sys.cfg.vpnPreferred = id; sys.saveCfg(); sys.refreshVpnStatus(); }
     Process {
         id: listProc
-        command: ["python3", view.sys.scriptDir + "/vpn.py", "list"]
+        command: ["/run/current-system/sw/bin/nixriot", "vpn", "list"]
         stdout: StdioCollector { onStreamFinished: {
             try { var d = JSON.parse(text); view.profiles = d.profiles || []; view.apps = d.apps || []; view.error = d.error || ""; }
             catch(e) { view.error = String(e); }
@@ -116,7 +115,7 @@ Item {
                     mark: modelData.name.substring(0, 2).toUpperCase()
                     chosen: view.selectedClient === modelData.desktop
                     subtitle: modelData.desktop.toLowerCase().indexOf("mullvad") >= 0 ? view.sys.tr("Controlled from Settings → Mullvad")
-                              : modelData.desktop.toLowerCase().endsWith("/happ.desktop") ? view.sys.tr("Connection controlled through Happ") : view.sys.tr("Manage in the client application")
+                              : view.sys.tr("Manage in the client application")
                     onPicked: view.chooseClient(modelData.desktop)
                 }
             }

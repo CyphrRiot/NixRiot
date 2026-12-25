@@ -15,10 +15,7 @@ Item {
     property real monitorY: 0
     property bool blinking: false
 
-    property bool active: sys.cfg.mascotEnabled && !sys.expanded
-                          && !sys.toastActive && !sys.osdActive && !sys.btToastActive
-                          && !sys.wifiToastActive && !sys.acToastActive
-                          && !sys.recPickActive && !sys.fileOverIsland
+    property bool active: sys.cfg.mascotEnabled && !sys.fullscreenActive
     property int sleepDuration: 120000 + Math.floor(Math.random() * 240000)
     width: 46
     height: sys.pillH
@@ -90,7 +87,7 @@ Item {
     }
     Timer {
         interval: 60; repeat: true
-        running: mascot.active && mascot.showing && !sys.noMotion && !Compositor.isNiri
+        running: mascot.active && mascot.showing && !sys.noMotion
         triggeredOnStart: true
         onTriggered: if (!cursorQuery.running) cursorQuery.running = true
     }

@@ -12,7 +12,7 @@ ColumnLayout {
     property var localeOptions: [{ id: "en", text: "English" }, { id: "tr", text: "Türkçe" }]
 
     Process {
-        command: [page.sys.scriptDir + "/locale.sh", "list"]
+        command: ["/run/current-system/sw/bin/nixriot", "locale", "list"]
         running: true
         stdout: StdioCollector {
             onStreamFinished: {
@@ -75,7 +75,7 @@ ColumnLayout {
         SetToggle {
             sys: page.sys
             label: page.sys.tr("Desktop widgets")
-            sub: page.sys.tr("Cards on the wallpaper: date, clock, weather, system monitor, and a progress bar. Click the cards to switch modes.")
+            sub: page.sys.tr("Cards on the wallpaper: date, clock, weather, alarms, Pomodoro, music and a scratchpad. Click the cards to switch modes.")
             on: page.sys.cfg.featWidgets
             onToggled: v => { page.sys.cfg.featWidgets = v; page.sys.saveCfg(); }
         }
@@ -92,23 +92,11 @@ ColumnLayout {
             onPicked: id => { page.sys.cfg.widgetClockMode = id; page.sys.saveCfg(); }
         }
 
-        SetSelect {
-            visible: page.sys.cfg.featWidgets && page.detailsOpen
-            sys: page.sys
-            label: page.sys.tr("Info card")
-            options: [
-                { id: "weather", text: page.sys.tr("Weather (wind & humidity)") },
-                { id: "system", text: page.sys.tr("System (RAM & SSD)") }
-            ]
-            value: page.sys.cfg.widgetRightMode || "weather"
-            onPicked: id => { page.sys.cfg.widgetRightMode = id; page.sys.saveCfg(); }
-        }
-
         SetToggle {
             visible: page.sys.cfg.featWidgets && page.detailsOpen
             sys: page.sys
             label: page.sys.tr("Pomodoro timer")
-            sub: page.sys.tr("A 25 minute focus timer with a 5 minute break, in place of the day progress bar.")
+            sub: page.sys.tr("A 25 minute focus timer with a 5 minute break on the wallpaper.")
             on: page.sys.cfg.featPomodoro !== false
             onToggled: v => { page.sys.cfg.featPomodoro = v; page.sys.saveCfg(); }
         }
@@ -117,7 +105,7 @@ ColumnLayout {
             visible: page.sys.cfg.featWidgets && page.detailsOpen
             sys: page.sys
             label: page.sys.tr("Music widget")
-            sub: page.sys.tr("A player with a spinning vinyl and playback controls right on the desktop.")
+            sub: page.sys.tr("A player with a spinning vinyl on the desktop; click the record to play or pause.")
             on: page.sys.cfg.widgetMusic !== false
             onToggled: v => { page.sys.cfg.widgetMusic = v; page.sys.saveCfg(); }
         }
@@ -281,7 +269,7 @@ ColumnLayout {
         SetToggle {
             sys: page.sys
             label: page.sys.tr("System sound effects")
-            sub: page.sys.tr("Charging, Bluetooth, screenshots, voice input")
+            sub: page.sys.tr("Charging, Bluetooth, screenshots")
             on: page.sys.cfg.uiSounds !== false
             onToggled: value => {
                 page.sys.cfg.uiSounds = value;
@@ -301,8 +289,7 @@ ColumnLayout {
                     { id: "charge",      label: page.sys.tr("Charging"),     icon: "󰂄" },
                     { id: "connect",     label: "Bluetooth",               icon: "󰂯" },
                     { id: "disconnect",  label: page.sys.tr("Disconnect"),  icon: "󰂲" },
-                    { id: "screenshot",  label: page.sys.tr("Screenshot"),    icon: "󰄀" },
-                    { id: "voice_start", label: page.sys.tr("Voice"),       icon: "󰍬" }
+                    { id: "screenshot",  label: page.sys.tr("Screenshot"),    icon: "󰄀" }
                 ]
 
                 Rectangle {

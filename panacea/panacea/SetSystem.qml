@@ -40,12 +40,7 @@ ColumnLayout {
     Process {
         id: pInfo
         command: ["sh", "-c",
-            "wm_ver=\"\"; " +
-            "if [ -n \"$NIRI_SOCKET\" ] || [ \"${XDG_CURRENT_DESKTOP,,}\" = \"niri\" ]; then " +
-            "  wm_ver=\"niri $(niri --version 2>/dev/null | awk '{print $2}')\"; " +
-            "else " +
-            "  wm_ver=\"${XDG_CURRENT_DESKTOP:-Hyprland} $(hyprctl version -j 2>/dev/null | sed -n 's/.*\\\"tag\\\": *\\\"\\([^\\\"]*\\)\\\".*/\\1/p')\"; " +
-            "fi; " +
+            "wm_ver=\"${XDG_CURRENT_DESKTOP:-Hyprland} $(hyprctl version -j 2>/dev/null | sed -n 's/.*\\\"tag\\\": *\\\"\\([^\\\"]*\\)\\\".*/\\1/p')\"; " +
             "printf '%s\\n' \"$(. /etc/os-release 2>/dev/null; echo $PRETTY_NAME)\" " +
             "\"$(uname -r)\" \"$wm_ver\" " +
             "\"$(sed -n 's/^model name[ \\t]*: //p' /proc/cpuinfo | head -1)\" " +
@@ -272,23 +267,34 @@ ColumnLayout {
     Process {
         id: pBrowsers
         running: true
-        command: ["sh", "-c", page.sys.scriptDir + "/browser.sh list; echo '--'; "
-                              + page.sys.scriptDir + "/browser.sh get"]
+        command: ["/run/current-system/sw/bin/nixriot", "browser", "profiles"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var parts = String(text).split("--\n");
                 var list = [];
-                var lines = (parts[0] || "").split("\n");
+                var lines = String(text).split("\n");
                 for (var i = 0; i < lines.length; i++) {
                     var p = lines[i].split("|");
                     if (p.length >= 2) list.push({ id: p[0], text: p[1] });
                 }
                 page.browsers = list;
-                page.browserCur = String(parts[1] || "").trim();
             }
         }
     }
-    Process { id: pBrowserSet; onRunningChanged: if (!running) { pBrowsers.running = false; pBrowsers.running = true; } }
+    Process {
+        id: pBrowserGet
+        running: true
+        command: ["/run/current-system/sw/bin/nixriot", "browser", "get"]
+        stdout: StdioCollector {
+            onStreamFinished: page.browserCur = String(text).trim()
+        }
+    }
+    Process {
+        id: pBrowserSet
+        onRunningChanged: if (!running) {
+            pBrowsers.running = false; pBrowsers.running = true;
+            pBrowserGet.running = false; pBrowserGet.running = true;
+        }
+    }
 
     SetCard {
         sys: page.sys
@@ -302,7 +308,7 @@ ColumnLayout {
             value: page.browserCur
             onPicked: id => {
                 page.browserCur = id;
-                pBrowserSet.command = ["sh", "-c", page.sys.scriptDir + "/browser.sh set \"$1\"", "_", id];
+                pBrowserSet.command = ["/run/current-system/sw/bin/nixriot", "browser", "set", id];
                 pBrowserSet.running = true;
             }
         }

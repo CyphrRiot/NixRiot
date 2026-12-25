@@ -17,7 +17,7 @@ let
   # once at first login and never again. What is not ours to ship is excluded:
   # hypr/custom/ is the override layer Panacea sources last, settings.json is
   # written by the pill, and wallpaper.conf and hyprpaper.conf are the wallpaper
-  # state that switch_theme.sh writes at run time.
+  # state that nixriot themes writes at run time.
   #
   # rsync by absolute path: activation should not depend on what happens to be in
   # PATH.
@@ -28,7 +28,7 @@ let
     run chmod -R u+w "$HOME/.config/${name}"
   '';
 
-  # First launch needs a wallpaper before the pill or switch_theme.sh has
+  # First launch needs a wallpaper before the pill or nixriot themes has
   # written the state files. These are copied only when absent, so a chosen
   # wallpaper still survives every rebuild.
   expandHome = builtins.replaceStrings [ "~" ] [ config.home.homeDirectory ];
@@ -127,31 +127,32 @@ in
     fi
 
     run mkdir -p "$HOME/.local/bin"
-    run cp -r ${patchedPanacea}/bin/. "$HOME/.local/bin/"
-    run chmod -R u+w "$HOME/.local/bin"
-    run chmod -R u+x "$HOME/.local/bin"
+    run rm -f "$HOME/.local/bin/smart_brightness.sh" "$HOME/.local/bin/battery_mode.sh" "$HOME/.local/bin/amd_s2idle.py" "$HOME/.local/bin/notify" "$HOME/.local/bin/smart_volume.sh"
 
     run mkdir -p "$HOME/.config/quickshell"
     if [ ! -e "$HOME/.config/quickshell/panacea" ]; then
       run ln -sfn "$HOME/.config/panacea" "$HOME/.config/quickshell/panacea"
     fi
 
-    if [ -x "$HOME/.config/panacea/scripts/genmonitors.sh" ] && [ -f "$HOME/.config/panacea/settings.json" ]; then
-      run "$HOME/.config/panacea/scripts/genmonitors.sh" >/dev/null 2>&1 || true
+    if [ -x /run/current-system/sw/bin/nixriot ] && [ -f "$HOME/.config/panacea/settings.json" ]; then
+      run /run/current-system/sw/bin/nixriot config monitors >/dev/null 2>&1 || true
     fi
-    if [ -x "$HOME/.config/panacea/scripts/genbinds.sh" ] && [ -f "$HOME/.config/panacea/settings.json" ]; then
-      run "$HOME/.config/panacea/scripts/genbinds.sh" >/dev/null 2>&1 || true
+    if [ -x /run/current-system/sw/bin/nixriot ] && [ -f "$HOME/.config/panacea/settings.json" ]; then
+      run /run/current-system/sw/bin/nixriot config binds >/dev/null 2>&1 || true
     fi
-    if [ -x "$HOME/.config/panacea/scripts/geninput.sh" ] && [ -f "$HOME/.config/panacea/settings.json" ]; then
-      run "$HOME/.config/panacea/scripts/geninput.sh" >/dev/null 2>&1 || true
+    if [ -x /run/current-system/sw/bin/nixriot ] && [ -f "$HOME/.config/panacea/settings.json" ]; then
+      run /run/current-system/sw/bin/nixriot config input >/dev/null 2>&1 || true
     fi
-    if [ -x "$HOME/.config/panacea/scripts/genidle.sh" ] && [ -f "$HOME/.config/panacea/settings.json" ]; then
-      run "$HOME/.config/panacea/scripts/genidle.sh" >/dev/null 2>&1 || true
+    if [ -x /run/current-system/sw/bin/nixriot ] && [ -f "$HOME/.config/panacea/settings.json" ]; then
+      run /run/current-system/sw/bin/nixriot config idle >/dev/null 2>&1 || true
     fi
 
-    if [ -x "$HOME/.config/panacea/scripts/genlid.sh" ] && [ -f "$HOME/.config/panacea/settings.json" ]; then
-      run "$HOME/.config/panacea/scripts/genlid.sh" >/dev/null 2>&1 || true
+    if [ -x /run/current-system/sw/bin/nixriot ] && [ -f "$HOME/.config/panacea/settings.json" ]; then
+      run /run/current-system/sw/bin/nixriot config lid >/dev/null 2>&1 || true
     fi
+
+    run mkdir -p "$HOME/.config/systemd/user"
+    run cp "$HOME/.config/panacea/panacea-shell.service" "$HOME/.config/systemd/user/panacea-shell.service"
 
     if [ -x "$HOME/.config/hypr/scripts/palette.sh" ]; then
       run mkdir -p "$HOME/.cache/panacea"
@@ -162,6 +163,9 @@ in
   home.activation.restartPanaceaShell = lib.hm.dag.entryAfter [ "panaceaConfig" ] ''
     uid=$(id -u)
     if [ -S "/run/user/$uid/systemd/private" ]; then
+      run env XDG_RUNTIME_DIR="/run/user/$uid" \
+          DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+          ${pkgs.systemd}/bin/systemctl --user daemon-reload || true
       run env XDG_RUNTIME_DIR="/run/user/$uid" \
           DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
           ${pkgs.systemd}/bin/systemctl --user restart panacea-shell.service || true

@@ -2,126 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 
-//
-// Keyboard layouts are stored in settings.json and generated into Hyprland's
-// configuration so they survive shell updates.
 ColumnLayout {
     id: page
 
     property var sys
-    property bool applied: false
 
     Layout.fillWidth: true
     spacing: 12
-
-    SetCard {
-        sys: page.sys
-        SetLabel { sys: page.sys; text: page.sys.tr("VPN") }
-        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: page.sys.colMuted; text: page.sys.tr("Choose a VPN profile in the island to save it for quick connection.") }
-        SetButton { sys: page.sys; text: page.sys.tr("Choose VPN"); onClicked: { page.sys.page = "vpn"; page.sys.holdOpen = true; } }
-    }
-
-    SetCard {
-        sys: page.sys
-        visible: Compositor.isHyprland
-
-        SetLabel { sys: page.sys; text: page.sys.tr("Keyboard layouts") }
-        Text {
-            Layout.fillWidth: true
-            text: page.sys.tr("Comma-separated XKB codes, for example us,tr. Change shortcuts separately with Super+/.")
-            color: page.sys.colMuted
-            wrapMode: Text.WordWrap
-            font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 4 }
-        }
-        TextField {
-            id: layoutsField
-            activeFocusOnTab: true
-            Layout.fillWidth: true
-            placeholderText: "us,tr"
-            text: page.sys.cfg.keyboardLayouts
-            color: page.sys.colFg
-            placeholderTextColor: page.sys.colMuted
-            font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 2 }
-            leftPadding: 12; rightPadding: 12; topPadding: 9; bottomPadding: 9
-            selectByMouse: true
-            selectionColor: page.sys.colOn
-            background: Rectangle {
-                radius: 10
-                color: Qt.rgba(1, 1, 1, 0.06)
-                border.width: 1
-                border.color: parent.activeFocus ? page.sys.colOn : page.sys.colLine
-            }
-            onAccepted: page.sys.applyKeyboardLayouts(layoutsField.text, variantsField.text, optionsField.text)
-        }
-        TextField {
-            id: variantsField
-            activeFocusOnTab: true
-            Layout.fillWidth: true
-            placeholderText: page.sys.tr("Variants (empty uses defaults)")
-            text: page.sys.cfg.keyboardVariants
-            color: page.sys.colFg
-            placeholderTextColor: page.sys.colMuted
-            font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 2 }
-            leftPadding: 12; rightPadding: 12; topPadding: 9; bottomPadding: 9
-            selectByMouse: true
-            selectionColor: page.sys.colOn
-            background: Rectangle {
-                radius: 10
-                color: Qt.rgba(1, 1, 1, 0.06)
-                border.width: 1
-                border.color: parent.activeFocus ? page.sys.colOn : page.sys.colLine
-            }
-            onAccepted: page.sys.applyKeyboardLayouts(layoutsField.text, variantsField.text, optionsField.text)
-        }
-        TextField {
-            id: optionsField
-            activeFocusOnTab: true
-            Layout.fillWidth: true
-            placeholderText: "grp:alt_shift_toggle"
-            text: page.sys.cfg.keyboardOptions
-            color: page.sys.colFg
-            placeholderTextColor: page.sys.colMuted
-            font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 2 }
-            leftPadding: 12; rightPadding: 12; topPadding: 9; bottomPadding: 9
-            selectByMouse: true
-            selectionColor: page.sys.colOn
-            background: Rectangle {
-                radius: 10
-                color: Qt.rgba(1, 1, 1, 0.06)
-                border.width: 1
-                border.color: parent.activeFocus ? page.sys.colOn : page.sys.colLine
-            }
-            onAccepted: page.sys.applyKeyboardLayouts(layoutsField.text, variantsField.text, optionsField.text)
-        }
-        Text {
-            Layout.fillWidth: true
-            visible: page.sys.keyboardInputError.length > 0
-            text: page.sys.keyboardInputError
-            color: page.sys.colCrit
-            wrapMode: Text.WordWrap
-            font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 4 }
-        }
-        SetButton {
-            sys: page.sys
-            text: page.sys.tr("Apply layouts")
-            onClicked: page.applied = page.sys.applyKeyboardLayouts(layoutsField.text, variantsField.text, optionsField.text)
-        }
-        Text {
-            visible: page.applied && page.sys.keyboardInputError.length === 0
-            text: page.sys.tr("Layouts applied")
-            color: page.sys.colOn
-            font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 4 }
-        }
-    }
-
-    Text {
-        Layout.fillWidth: true
-        visible: Compositor.isNiri
-        text: page.sys.tr("On Niri, set layouts in ~/.config/niri/config.kdl; this file survives updates.")
-        color: page.sys.colMuted
-        wrapMode: Text.WordWrap
-        font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 4 }
-    }
 
     SetCard {
         sys: page.sys

@@ -82,7 +82,7 @@
     "bind_specialWorkspace": "SUPER + S",
     "bind_terminal": "SUPER + Return",
     "bind_processViewer": "SUPER + T",
-    "bind_crush": "SUPER + C",
+    "bind_opencode": "SUPER + C",
     "bind_music": "SUPER + SHIFT + K",
     "bind_mail": "SUPER + M",
     "bind_mailKey": "XF86Mail",

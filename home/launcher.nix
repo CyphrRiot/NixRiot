@@ -61,10 +61,10 @@ in
       categories = "System;FileManager;";
     };
   }
-  // lib.optionalAttrs osConfig.nixriot.crush {
-    "applications/crush.desktop" = appFile {
-      name = "Crush AI";
-      exec = "footclient -e crush";
+  // lib.optionalAttrs osConfig.nixriot.opencode {
+    "applications/opencode.desktop" = appFile {
+      name = "OpenCode";
+      exec = "footclient -e opencode";
       categories = "Utility;Development;";
     };
   }

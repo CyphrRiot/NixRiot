@@ -16,7 +16,7 @@ ColumnLayout {
         SetToggle {
             sys: page.sys
             label: page.sys.tr("NixRiot character")
-            sub: page.sys.tr("Always visible in the island, and wakes up for 2.5 minutes from time to time.")
+            sub: page.sys.tr("A small pill beside the island; it wakes up for 2.5 minutes from time to time.")
             on: page.sys.cfg.mascotEnabled
             onToggled: value => { page.sys.cfg.mascotEnabled = value; page.sys.saveCfg(); }
         }

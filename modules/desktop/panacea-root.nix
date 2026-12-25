@@ -1,10 +1,13 @@
 { config, lib, pkgs, panaceaSrc, ... }:
 let
+  nixriot = import ../pkgs/nixriot.nix { inherit pkgs; };
+
   binPath = lib.makeBinPath [
     pkgs.coreutils
     pkgs.diffutils
     pkgs.efibootmgr
     pkgs.gawk
+    pkgs.glibc
     pkgs.gnugrep
     pkgs.gnused
     pkgs.systemd
@@ -15,10 +18,10 @@ let
   } ''
     mkdir -p $out/bin
     install -m755 ${panaceaSrc}/panacea/root/panacea-root $out/bin/panacea-root
-    install -m755 ${panaceaSrc}/panacea/scripts/locale.sh $out/bin/locale.sh
+    substituteInPlace $out/bin/panacea-root --replace-fail '@NIXRIOT@' '${nixriot}/bin/nixriot'
     install -m755 ${panaceaSrc}/panacea/scripts/bootos.sh $out/bin/bootos.sh
     patchShebangs $out/bin
-    for f in panacea-root locale.sh bootos.sh; do
+    for f in panacea-root bootos.sh; do
       wrapProgram $out/bin/$f --prefix PATH : ${binPath}
     done
   '';

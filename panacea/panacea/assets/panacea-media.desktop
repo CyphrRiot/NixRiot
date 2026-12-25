@@ -2,7 +2,7 @@
 Type=Application
 Name=NixRiot Media
 Comment=Open images and video in the NixRiot pill
-Exec=sh -c 'exec "$HOME/.config/panacea/scripts/openmedia.sh" "$1"' _ %f
+Exec=/run/current-system/sw/bin/nixriot media open %f
 Terminal=false
 NoDisplay=true
 MimeType=image/png;image/jpeg;image/gif;image/webp;image/bmp;image/tiff;image/svg+xml;video/mp4;video/x-matroska;video/webm;video/quicktime;video/x-msvideo;video/mpeg;

@@ -28,7 +28,7 @@ Item {
 
     Process {
         id: pStreams
-        command: ["sh", "-c", Quickshell.env("HOME") + "/.config/panacea/scripts/audio_streams.sh list"]
+        command: ["/run/current-system/sw/bin/nixriot", "audio", "streams", "list"]
         stdout: SplitParser {
             onRead: data => {
                 if (view.isUserDragging) return;
@@ -57,16 +57,14 @@ Item {
     }
 
     function setAppVolume(streamId, pct) {
-        pStreamAction.command = ["sh", "-c", Quickshell.env("HOME")
-                                 + "/.config/panacea/scripts/audio_streams.sh set-volume "
-                                 + streamId + " " + pct];
+        pStreamAction.command = ["/run/current-system/sw/bin/nixriot", "audio", "streams",
+                                 "set-volume", String(streamId), String(pct)];
         pStreamAction.running = true;
     }
 
     function toggleAppMute(streamId) {
-        pStreamAction.command = ["sh", "-c", Quickshell.env("HOME")
-                                 + "/.config/panacea/scripts/audio_streams.sh toggle-mute "
-                                 + streamId];
+        pStreamAction.command = ["/run/current-system/sw/bin/nixriot", "audio", "streams",
+                                 "toggle-mute", String(streamId)];
         pStreamAction.running = true;
         quickRefresh.restart();
     }

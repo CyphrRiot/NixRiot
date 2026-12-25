@@ -89,27 +89,6 @@ ColumnLayout {
             on: page.sys.cfg.clockSeconds
             onToggled: v => { page.sys.cfg.clockSeconds = v; page.sys.saveCfg(); }
         }
-
-        SetToggle {
-            sys: page.sys
-            label: page.sys.tr("Weekday next to the date")
-            on: page.sys.cfg.clockWeekday
-            onToggled: v => { page.sys.cfg.clockWeekday = v; page.sys.saveCfg(); }
-        }
-
-        SetPick {
-            sys: page.sys
-            label: page.sys.tr("Date format")
-            options: [
-                { id: "d MMMM",      text: Qt.formatDate(new Date(), "d MMMM") },
-                { id: "d MMM",       text: Qt.formatDate(new Date(), "d MMM") },
-                { id: "dd.MM.yyyy",  text: Qt.formatDate(new Date(), "dd.MM.yyyy") },
-                { id: "yyyy-MM-dd",  text: Qt.formatDate(new Date(), "yyyy-MM-dd") },
-                { id: "MMM d, yyyy", text: Qt.formatDate(new Date(), "MMM d, yyyy") }
-            ]
-            value: page.sys.cfg.clockDateFmt
-            onPicked: id => { page.sys.cfg.clockDateFmt = id; page.sys.saveCfg(); }
-        }
     }
 
     SetCard {

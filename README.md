@@ -3,7 +3,7 @@
 ![NixRiot](docs/img/banner.webp)
 
 ![Status](https://img.shields.io/badge/status-release-9a2eef?labelColor=1b2b34)
-![Version](https://img.shields.io/badge/version-4.44-9a2eef?labelColor=1b2b34)
+![Version](https://img.shields.io/badge/version-5.0-9a2eef?labelColor=1b2b34)
 ![Platform](https://img.shields.io/badge/platform-NixOS-9a2eef?logo=nixos&logoColor=white&labelColor=1b2b34)
 ![Shell](https://img.shields.io/badge/shell-Hyprland-9a2eef?logo=hyprland&logoColor=9a2eef&labelColor=1b2b34)
 ![UI](https://img.shields.io/badge/UI-Quickshell-9a2eef?labelColor=1b2b34)
@@ -33,6 +33,14 @@ desktop, fish and Helix do the terminal, and Nix owns installs, updates and
 rollbacks. The ISO and the machine it installs are built from the same pinned
 flake, so you are not handed a mystery image that disagrees with itself.
 
+The 5.0 desktop runs most of its glue through one small Go binary, `nixriot`:
+recording, audio, brightness, power, night light, vibrance, VPN and browser
+handling, screenshots, the vault, updates, config rendering, the shell
+lifecycle, wallpapers and live wallpapers all answer to it now. Crush has
+retired; OpenCode is the coding agent behind `SUPER + C`. Niri is gone too:
+Hyprland only, with fewer branches and fewer ghosts. A few old scripts are
+still on light duties, and the Turing police have been given a list.
+
 The current generation runs kernel 7.x by default, with LTS 6.18 a switch away.
 The shell updates itself in place without logging you out. Widgets stack in a
 sane order, the weather hides until you give it a city, alarms repeat weekly
@@ -60,7 +68,7 @@ This file is the manual. The reasoning is in
 - [Release Overview](#release-overview) · [Theme song](#theme-song) · [Philosophy of NixRiot](#philosophy-of-nixriot)
 - [The usual free software warning](#the-usual-free-software-warning) · [What you get](#what-you-get)
 - **Install:** [Download](#download) · [Install](#install) · [Requirements](#requirements) · [Supported hardware](#supported-hardware) · [First boot](#first-boot)
-- **Desktop:** [Keybindings](#keybindings) · [What is installed](#what-is-installed) · [Shell aliases and quick reference](#shell-aliases-and-quick-reference) · [Control center](#control-center) · [Settings](#settings) · [Desktop widgets](#desktop-widgets) · [Wallpapers](#wallpapers) · [Displays](#displays) · [Night light](#night-light)
+- **Desktop:** [Keybindings](#keybindings) · [What is installed](#what-is-installed) · [Shell aliases and quick reference](#shell-aliases-and-quick-reference) · [The nixriot helper](#the-nixriot-helper) · [Control center](#control-center) · [Settings](#settings) · [Desktop widgets](#desktop-widgets) · [Wallpapers](#wallpapers) · [Displays](#displays) · [Night light](#night-light)
 - **Apps & tools:** [Password vault](#password-vault) · [Screen recording](#screen-recording) · [Weather](#weather) · [Blockchain](#blockchain) · [VPN](#vpn) · [Browser and moving from OpenRiot](#browser-and-moving-from-openriot) · [Games](#games)
 - **Maintenance:** [Updating](#updating) · [Backup and restore](#backup-and-restore) · [Personal image](#personal-image) · [Advanced: build your own image](#advanced-build-your-own-image) · [Troubleshooting](#troubleshooting)
 - [Final Words](#final-words) · [Donations](#donations) · [Licence and credits](#licence-and-credits)
@@ -127,8 +135,12 @@ Curated to be correct. No config drama, no package fights, no Linux copium.
 - **🐟 fish** with a prompt of its own (hostname, directory, git branch, exit
   status), plus the OpenRiot aliases and functions.
 - **📝 Helix** (the default editor) in the NixRiot Tokyo Night theme, on a deep
-  `#0a0a0a` canvas that matches the terminal, plus Crush and a plain text
+  `#0a0a0a` canvas that matches the terminal, plus OpenCode and a plain text
   editor.
+- **🧰 One helper binary**: `nixriot` owns the desktop's recordings, sound,
+  brightness, wallpapers, VPN checks, vault, updates and shell lifecycle. It is
+  built from `source/`, tested with `go test ./...`, and keeps its runtime state
+  under `$XDG_RUNTIME_DIR/nixriot`.
 - **🦊 Firefox** opens PDFs too, with the Matte Black theme installed for every
   profile. LibreOffice is optional: **Settings → Installs**, or
   `nixriot.office = true;` in `/etc/nixriot/hosts/installed/local.nix` and
@@ -407,7 +419,7 @@ another application land in the same view.
 | `SUPER + F` | NixRiot Files |
 | `SUPER + E` | NixRiot Files (alternate) |
 | `SUPER + O` | Text editor |
-| `SUPER + C` | Crush |
+| `SUPER + C` | OpenCode |
 | `SUPER + =` | Calculator (floating, centered) |
 | `SUPER + SHIFT + K` | Music player (Gapless) |
 | `SUPER + Q` | Close window |
@@ -476,14 +488,17 @@ full set.
 | Module | Packages |
 |---|---|
 | `apps/shell.nix` | fish, ripgrep, fd, btop, fastfetch, lsd, bat, pv, jq, signal-desktop |
-| `apps/editors.nix` | helix, gnome-text-editor, git, crush |
+| `apps/editors.nix` | helix, gnome-text-editor, git, opencode |
 | `apps/media.nix` | mpv, gapless, ffmpeg, ffmpegthumbnailer, cava, transmission (optional) |
 | `apps/office.nix` | firefox with the Matte Black theme, file-roller, GNOME Calculator, GNOME Disks, libreoffice (optional) |
-| `desktop/panacea.nix` | hyprland, quickshell, hyprpaper, hyprsunset, hypridle, foot, grim, slurp, wl-clipboard, cliphist, wf-recorder, swappy, mpvpaper, mullvad, and the rest of the shell's runtime (tesseract with `nixriot.ocr`) |
+| `desktop/panacea.nix` | hyprland, quickshell, hyprpaper, hyprsunset, hypridle, foot, grim, slurp, wl-clipboard, cliphist, wf-recorder, swappy, mpvpaper, mullvad, and the rest of the shell's runtime |
 | `desktop/theme.nix` | JetBrains Mono Nerd Font, Material Design icons, Noto fonts, Bibata cursors, Kora icons |
 | `crypto/*` | monero-gui, bitcoin and bitcoind, glyphriot, wireguard-tools |
 | `security/*` | firewall, opt-in SSH, sysctl hardening |
 | `apps/games.nix` | optional, off by default |
+
+The unified helper, `nixriot`, is built from `source/` and installs in the
+system path alongside these packages; this table lists the NixOS modules.
 
 ---
 
@@ -507,6 +522,25 @@ for NixOS.
 The prompt shows hostname, working directory, git branch, and a non-zero exit
 code, with the Linux glyph in the accent colour driven by the NixRiot palette.
 
+## The nixriot helper
+
+Most of the desktop's small helpers now live in one static Go binary. A few
+useful commands:
+
+| Command | Does |
+|---|---|
+| `nixriot screenshot` | Freeze, select and copy a region screenshot |
+| `nixriot themes live set <video>` | Use a video as the live wallpaper |
+| `nixriot themes set <path>` | Switch the still wallpaper |
+| `nixriot audio smart-step up` | Step the volume up with held-key acceleration |
+| `nixriot shell lock` | Lock the screen through the QML lock greeter |
+| `nixriot vault load` | Read the encrypted vault from stdin |
+| `nixriot update check` | Ask whether a newer release exists |
+
+Run `nixriot` with no arguments to list every command. Backup and restore,
+the file manager backend, Wi-Fi, boot menu selection, the personal image
+builder and the palette generator still run from their scripts for now.
+
 ## Control center
 
 NixRiot's settings live in the pill. `SUPER + I` opens them; every section is
@@ -524,8 +558,8 @@ placement opens its panels above the capsule instead of below it.
 ### Installs
 
 Optional applications live in **Settings → Installs**: LibreOffice, Transmission,
-Monero GUI, Bitcoin Core, Claude Code, Signal, Crush AI and the games
-collection. Signal and Crush AI are installed by default and can be removed
+Monero GUI, Bitcoin Core, Claude Code, Signal, OpenCode and the games
+collection. Signal and OpenCode are installed by default and can be removed
 here; LibreOffice, Transmission, Monero GUI, Bitcoin Core, Claude Code and the
 games collection start off.
 The search box matches package names from the pinned nixpkgs, so a package that
@@ -534,7 +568,7 @@ Install and Remove run a rebuild in the background; the button shows what it is
 doing. Your selection is kept in `/etc/nixriot/hosts/installed/features.nix`,
 which an update preserves, and the same switches exist in `local.nix`
 (`nixriot.office`, `nixriot.games`, `nixriot.media.transmission`,
-`nixriot.signal`, `nixriot.crush`,
+`nixriot.signal`, `nixriot.opencode`,
 `nixriot.crypto.monero`, `nixriot.crypto.bitcoin`, `nixriot.claude`) if you
 prefer to edit there. LibreOffice is about 1 GB.
 
@@ -552,8 +586,7 @@ it. Claude Code, for example:
 
 Then run `rebuild`. Names are nixpkgs attribute names, so `"kdePackages.kate"`
 works, and a name that does not exist fails the build and tells you which one.
-Claude Code is unfree; NixRiot allows unfree packages, the same as it does for
-Crush.
+Claude Code is unfree; NixRiot allows unfree packages.
 
 ## Settings
 
@@ -628,7 +661,9 @@ removes the switch.
 
 ## Desktop widgets
 
-The wallpaper carries a stack of cards, in this order:
+A small NixRiot character pill sits beside the island, tracking the cursor,
+blinking and sleeping from time to time, and hiding in fullscreen. The
+wallpaper carries a stack of cards, in this order:
 
 1. **Date and clock.** Matching dot sizes; `NIXRIOT` and the running version,
    read from `/etc/nixriot-version`, sit in the clock's top corner, AM/PM or
@@ -728,9 +763,8 @@ lose. The vault locks itself after fifteen minutes without use.
 If the key does nothing, the feature is off: turn on **Password manager** in
 **Settings → Controls → Launcher**.
 
-The same store is reachable from a terminal through
-`~/.config/panacea/scripts/vault.sh load`, `save` and `wipe`; `load` and `save`
-read the password on stdin.
+The same store is reachable from a terminal through `nixriot vault load`,
+`save` and `wipe`; `load` and `save` read the password on stdin.
 
 ---
 
@@ -856,8 +890,8 @@ Moving from OpenRiot:
   Export Logins. Import it the same way on the new machine. Delete the export
   file afterwards; it is plain text.
 - **Default browser**: NixRiot sets Firefox for `http`, `https`, and
-  `text/html` in `home/xdg.nix`. To change it, edit
-  `xdg.mimeApps.defaultApplications` there.
+  `text/html` in `home/xdg.nix`. Use **Settings → System → Default browser**
+  to change it, or edit `xdg.mimeApps.defaultApplications` there.
 
 Brave, Chromium, and other browsers are not installed by default.
 
@@ -979,7 +1013,8 @@ of claiming success. Verify runs that comparison alone. Restore always shows
 what would change first, then copies back into `$HOME` without `--delete`, so
 restoring never deletes anything you have locally.
 
-The same script is available in a terminal:
+The same backup script is available in a terminal while it waits for its Go
+port:
 
 ```sh
 ~/.config/panacea/scripts/backup.sh status
@@ -1010,8 +1045,10 @@ up with the next update, run from **Settings → Maintenance → Update** or wit
 Never install or upgrade system packages with `nix profile` or `nix-env`. They
 land outside the flake, survive updates unpredictably, and cannot be reproduced.
 
-Panacea's own updater is replaced by an adapter that drives `nixriot-update`;
-the upstream one rewrote the config tree and would fight the flake.
+`nixriot update check` and `nixriot update apply` drive the update pill and
+`nixriot-update.service`; the root service still owns the tree replacement and
+rebuild. The upstream Panacea updater rewrote the config tree and would fight
+the flake.
 
 ---
 
@@ -1043,7 +1080,7 @@ password: the baked username and hostname are reused. Set `NIXRIOT_USER` or
 `NIXRIOT_DISK`, `NIXRIOT_PASSPHRASE` and `NIXRIOT_PASSWORD` for an unattended
 install as usual.
 
-The same build from a terminal:
+The same build from a terminal while it waits for its Go port:
 
 ```sh
 ~/.config/panacea/scripts/personaliso.sh start

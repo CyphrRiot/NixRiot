@@ -25,12 +25,10 @@ Item {
           accent: view.sys.tint("#38bdf8") },
         { id: "lock", instant: true, icon: String.fromCodePoint(0xF033E),
           label: view.sys.tr("Lock"),
-          cmd: "$HOME/.config/panacea/scripts/lock.sh",
+          cmd: "/run/current-system/sw/bin/nixriot shell lock",
           accent: view.sys.tint("#a78bfa") },  // md-lock
         { id: "logout", instant: true, icon: String.fromCodePoint(0xF0343), label: view.sys.tr("Log out"),
-          cmd: "if [ -n \"$NIRI_SOCKET\" ] || [ \"${XDG_CURRENT_DESKTOP,,}\" = \"niri\" ]; then "
-             + "niri msg action quit --skip-confirmation; "
-             + "else out=$(hyprctl dispatch 'hl.dsp.exit()' 2>&1); case \"$out\" in ok*) ;; *) hyprctl dispatch exit ;; esac; fi",
+          cmd: "out=$(hyprctl dispatch 'hl.dsp.exit()' 2>&1); case \"$out\" in ok*) ;; *) hyprctl dispatch exit ;; esac",
           accent: view.sys.colWarn },  // md-logout
         { id: "reboot", icon: String.fromCodePoint(0xF0709), label: view.sys.tr("Restart"),
           cmd: "systemctl reboot -i || systemctl reboot || loginctl reboot",

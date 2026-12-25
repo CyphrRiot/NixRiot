@@ -52,7 +52,7 @@ ColumnLayout {
                               + "(Claude, LibreOffice, games and the rest), and the NixRiot "
                               + "look, bindings and Installs state. Not carried: hardware, "
                               + "passwords, SSH keys, the vault, application data, or the "
-                              + "weather and AI API keys, which are removed from the settings "
+                              + "or stored API keys, which are removed from the settings "
                               + "before the image is built.")
             color: page.sys.colMuted
             font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 3 }

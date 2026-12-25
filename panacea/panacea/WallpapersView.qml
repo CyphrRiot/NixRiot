@@ -108,7 +108,7 @@ Item {
 
     Process {
         id: pWarm
-        command: ["sh", "-c", view.sys.scriptDir + "/themes.sh warm"]
+        command: ["/run/current-system/sw/bin/nixriot", "themes", "warm"]
         onRunningChanged: {
             if (running) warmPoll.restart();
             else { warmPoll.stop(); view.sys.refreshWalls(); }
@@ -129,8 +129,7 @@ Item {
 
     Process {
         id: pLiveWarm
-        command: ["bash", Quickshell.env("HOME")
-                          + "/.config/hypr/scripts/live_wallpaper.sh", "warm"]
+        command: ["/run/current-system/sw/bin/nixriot", "themes", "live", "warm"]
         onRunningChanged: if (!running) view.sys.refreshLiveWalls()
     }
     Timer {
@@ -175,9 +174,8 @@ Item {
         view.flying = path;
         view.sys.startThemeFade();
         pSet.command = view.live
-            ? ["bash", Quickshell.env("HOME") + "/.config/hypr/scripts/live_wallpaper.sh",
-               "set", path]
-            : ["sh", "-c", view.sys.scriptDir + "/themes.sh set \"$1\"", "_", path];
+            ? ["/run/current-system/sw/bin/nixriot", "themes", "live", "set", path]
+            : ["/run/current-system/sw/bin/nixriot", "themes", "set", path];
         pSet.running = true;
     }
 
@@ -665,8 +663,7 @@ Item {
 
     Process { id: pDel }
     function removeWall(name) {
-        pDel.command = ["sh", "-c",
-            view.sys.scriptDir + "/themes.sh del \"$1\"", "_", name];
+        pDel.command = ["/run/current-system/sw/bin/nixriot", "themes", "del", name];
         pDel.running = true;
         delTimer.restart();
     }
@@ -683,8 +680,7 @@ Item {
     onVisibleChanged: if (visible) view.takePick()
     function takePick() {
         if (view.sys.wallpaperPick.length === 0) return;
-        pAdd.command = ["sh", "-c",
-            view.sys.scriptDir + "/themes.sh add \"$1\"", "_", view.sys.wallpaperPick];
+        pAdd.command = ["/run/current-system/sw/bin/nixriot", "themes", "add", view.sys.wallpaperPick];
         pAdd.running = true;
     }
     Connections {

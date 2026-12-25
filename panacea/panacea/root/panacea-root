@@ -40,7 +40,7 @@ case "${1:-}" in
         timedatectl set-time "$2"
         ;;
     locale)
-        exec "$LIB/locale.sh" set "${2:?}"
+        exec @NIXRIOT@ locale set "${2:?}"
         ;;
     boot)
         exec "$LIB/bootos.sh" boot "${2:?}"

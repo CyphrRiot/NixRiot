@@ -85,6 +85,7 @@
       brightnessctl
       playerctl
       pavucontrol
+      pulseaudio
       networkmanagerapplet
       bluez
       bluez-tools
@@ -113,8 +114,7 @@
       udisks2
       udiskie
       gvfs
-    ] ++ lib.optionals config.nixriot.ocr [ tesseract ]
-      ++ lib.optionals config.nixriot.apps [ mpvpaper ];
+    ] ++ lib.optionals config.nixriot.apps [ mpvpaper ];
 
     systemd.user.services.bt-agent = {
       description = "Bluetooth pairing agent";

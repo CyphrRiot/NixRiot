@@ -13,7 +13,7 @@ Environment=QT_PLUGIN_PATH=/run/current-system/sw/lib/qt-6/plugins
 Environment=QML2_IMPORT_PATH=/run/current-system/sw/lib/qt-6/qml
 Environment=QML_IMPORT_PATH=/run/current-system/sw/lib/qt-6/qml
 ExecStartPre=-/run/current-system/sw/bin/pkill -f 'udevadm monitor --udev --subsystem-match=block'
-ExecStart=%h/.config/panacea/scripts/start.sh
+ExecStart=/run/current-system/sw/bin/nixriot shell start
 Restart=always
 RestartSec=2
 TimeoutStopSec=10

@@ -48,9 +48,10 @@ Last updated: 2026-11-24.
    video in `mpv` with `mpvScripts.mpris` and uosc; audio MIME types are left
    unset so Gapless wins from its own desktop entry. Media Player uses the
    "Media Player" desktop entry shadowing mpv's upstream one.
-10. **Mullvad ships with its GUI.** The pill's VPN panel (`vpn.py`) only
-    *reports*: it lists NetworkManager profiles and detects tunnel interfaces
-    (`wg*`, `tun*`, names starting with `mullvad`, ...). It never connects.
+10. **Mullvad ships with its CLI.** The pill's VPN panel (`nixriot vpn`)
+    reports NetworkManager profiles and detects tunnel interfaces (`wg*`,
+    `tun*`, names starting with `mullvad`, ...), controls Mullvad directly,
+    and lists other clients for launching.
 11. **Lock and the password vault need PAM `swaylock`.**
     `security.pam.services.swaylock` is set in `modules/desktop/panacea.nix`;
     `lock.qml` and `shell.qml` both use `PamContext { config: "swaylock" }`.
@@ -63,11 +64,11 @@ Last updated: 2026-11-24.
     (`pam` is superseded by the runtime marker).
 14. **Zed is not installed.** If it is wanted, it is a one-line option plus a
     writable `~/.config/zed/settings.json` so Panacea's `palette.sh` can theme
-    it. Helix and Crush are the defaults.
+    it. Helix and OpenCode are the defaults.
 15. **The screen locks itself after fifteen minutes idle.** Upstream Panacea
     ships a manual lock only; this is OpenRiot's behaviour restored
     (`xautolock -time 10`), raised to 15 minutes.
-    `panacea/hypr/hypridle.conf` locks through Panacea's own `lock.sh` at
+    `panacea/hypr/hypridle.conf` locks through `nixriot shell lock` at
     900s, `hypr/lua/autostart.lua` starts `hypridle`, and Coffee mode still
     wins: it holds a `systemd-inhibit` for `idle`, which hypridle honours at
     its default `ignore_systemd_inhibit`.
@@ -82,8 +83,9 @@ Last updated: 2026-11-24.
     default change cannot alter it. The lock happens on the way into suspend,
     from hypridle's `before_sleep_cmd`.
 17. **Night light is a hyprsunset toggle, off by default.** Ported from upstream
-    `2d68047`. `panacea/scripts/nightlight.sh` owns the filter (`on [K]`,
-    `off` -> `identity`, 4000K like OpenRiot); `shell.qml` owns the state, the
+    `2d68047`. `nixriot nightlight` (`source/nightlight`) owns the filter
+    (`on [K]`, `off` -> `identity`, `status`, `reapply` after sleep, 4000K like
+    OpenRiot); `shell.qml` owns the state, the
     schedule and the settings; `SetDisplay.qml` and `ControlsView.qml` expose
     it, and `SUPER+N` toggles it. The daemon starts bare at 6000K
     (`hypr/hyprsunset.conf`) instead of being forced to 5000K at boot, so the
@@ -128,7 +130,7 @@ Last updated: 2026-11-24.
     what it says. What is not ours to ship is excluded: `hypr/custom/` (the
     override layer Panacea sources last, and where a user's own changes belong),
     `settings.json`, `clipboard_pins.json` and `.whatsnew` under `panacea/`, and
-    `wallpaper.conf` and `hyprpaper.conf`, which `switch_theme.sh` writes as the
+    `wallpaper.conf` and `hyprpaper.conf`, which `nixriot themes` writes as the
     wallpaper state. `foot/` and `fastfetch/` are refreshed whole because
     `palette.sh` regenerates their theming later in the same activation. rsync is
     called by store path so activation does not depend on PATH.
@@ -150,7 +152,7 @@ Last updated: 2026-11-24.
     set, and a wrong field name makes that comparison silently fail: every load
     then looks like a change and forces a modeset, which is the black frame at
     the end of every update.
-22. **The vault store is authenticated.** `panacea/scripts/vault.sh` writes
+22. **The vault store is authenticated.** `nixriot vault` writes
     `~/.local/share/panacea/vault.enc` with GPG symmetric AES-256, so the MDC
     rejects a modified file instead of decrypting attacker-chosen JSON. The
     password arrives through a 600-mode temp file (`--passphrase-file`), never
@@ -178,7 +180,7 @@ Checked against nixpkgs. Do not re-add removed packages, and use these names.
 | `noto-fonts-emoji` | **renamed**: `noto-fonts-color-emoji` |
 | `noto-fonts-extra` | **gone**: use `noto-fonts-lgc-plus` |
 | `gnome-disks` | **renamed**: `gnome-disk-utility` |
-| `crush` | present, 0.101.0, `fsl11Mit` (unfree; `allowUnfree` is set) |
+| `opencode` | present, 2.5.1, MIT |
 | `gurk-rs` | present, 0.10.2; the `signal` alias, no launcher entry |
 | `quickshell` | present, 0.3.2 |
 | `zeroad`, `frozen-bubble` | **removed from nixpkgs** |
@@ -245,9 +247,9 @@ Checked against nixpkgs. Do not re-add removed packages, and use these names.
   a path input, which has no `self.rev`. On the ISO,
   `environment.etc."nixriot-image-revision"` carries the build-time revision and
   the installer copies it into place.
-- `panacea/scripts/update.sh` is the adapter between Panacea's update UI and
-  `nixriot-update`: `check` answers in key=value from the status file, `apply`
-  starts the service and writes `~/.config/panacea/.whatsnew`.
+- `nixriot update check|apply` is the adapter between Panacea's update UI and
+  `nixriot-update`: `check` fetches VERSION and the changelog directly, and
+  `apply` starts the service and reports its progress.
 
 ## Releases
 
@@ -269,10 +271,10 @@ Checked against nixpkgs. Do not re-add removed packages, and use these names.
   version's entry.
 - The notes a machine shows are the changelog sections *above* its own version,
   sliced by `nixriot-update apply` and written to
-  `/var/lib/nixriot/release-notes.txt`. `panacea/scripts/update.sh` turns that
-  into `~/.config/panacea/.whatsnew`, with the version as the first line. If the
-  changelog is missing or the installed version is unknown, the notes fall back
-  to commit subjects from the clone.
+  `/var/lib/nixriot/release-notes.txt`. The shell reads that file and tracks
+  what it has shown in `~/.config/panacea/.whatsnew-seen`, so a reload mid-update
+  cannot lose the notes. If the changelog is missing or the installed version
+  is unknown, the notes fall back to commit subjects from the clone.
 - Release tags are signed, with `git tag -s` and `gpg.format=ssh`, so the key is
   an SSH one and no GPG or agent is involved. `make` uses `SIGNKEY`, which
   defaults to `~/.ssh/nixriot.pub`. `allowed_signers` in the tree holds the
@@ -293,14 +295,12 @@ Checked against nixpkgs. Do not re-add removed packages, and use these names.
    `ship`, or on its own for everything. On an already-tagged version it
    resumes by publishing instead of bumping.
 
-`bump`, `ship`, `release` and `release-major` each run `make crush` first, so
-the Crush pin moves to the latest upstream release in the same commit.
 `make publish` re-runs only the ISO build and upload.
 
 ## Root helper
 
-- `modules/desktop/panacea-root.nix` builds `panacea-root`, `locale.sh` and
-  `bootos.sh` into one package and puts it in `systemPackages`, so the helper is
+- `modules/desktop/panacea-root.nix` builds `panacea-root` and `bootos.sh`
+  into one package and puts it in `systemPackages`, so the helper is
   root-owned, in the store, and reachable at
   `/run/current-system/sw/bin/panacea-root`. Nothing privileged runs from
   `$HOME` any more.
@@ -310,9 +310,10 @@ the Crush pin moves to the latest upstream release in the same commit.
   path and the annotate always agree whichever way polkit compares them.
 - `panacea-root` derives `LIB` from its own path instead of the hardcoded
   `/usr/local/lib/panacea`, so one file serves both this system and upstream.
-- Locale is deliberately not covered: `locale.sh` writes `/etc/locale.conf` and
-  calls `locale-gen`, and on NixOS the first is a store symlink and the second
-  does not exist.
+- Locale setting goes through `panacea-root` to the packaged
+  `nixriot locale set`; on NixOS `/etc/locale.conf` is a store symlink and
+  `locale-gen` does not exist, so system-locale changes remain limited to
+  locales already available, while the shell language setting is independent.
 
 ## Testing in QEMU
 

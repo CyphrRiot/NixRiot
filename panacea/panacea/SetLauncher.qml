@@ -91,10 +91,10 @@ ColumnLayout {
     SetCard {
         sys: page.sys
 
-        SetLabel { sys: page.sys; text: page.sys.tr("Web search and AI") }
+        SetLabel { sys: page.sys; text: page.sys.tr("Web search") }
         Text {
             Layout.fillWidth: true
-            text: page.sys.tr("Any query can go to a search engine via the last row of the list. If you connect an AI, a query starting with “?” goes to it and a short answer appears right in the launcher.")
+            text: page.sys.tr("Any query can go to a search engine via the last row of the list.")
             color: page.sys.colMuted
             wrapMode: Text.WordWrap
             font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 4 }

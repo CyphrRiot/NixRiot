@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+## 5.0
+
+> 🕶️ The script rack has been unplugged and wheeled into the Matrix. One small binary walked out wearing all their badges, and the Turing police are still checking its papers.
+
+- NixRiot 5.0 consolidates the desktop helpers into one Go binary, `nixriot`, moves the coding agent from Crush to OpenCode, and clears out the dead feature attic.
+
+- `nixriot` now owns recording, app volume and stepped volume keys, brightness, power profiles, night light, vibrance, file and media properties, captive portals, window focusing and smart close, battery history, VPN and Mullvad control, browser profiles, screenshots, the vault, updates, locale, config rendering, key capture, idle suspend, the shell lifecycle, wallpapers and live wallpapers. The shell calls it with argument arrays, runtime and cache state live under the XDG directories, and the Go packages ship with tests.
+
+- Crush is gone and OpenCode is the coding agent under `SUPER + C`. OpenCode comes from nixpkgs through `nixriot.opencode`, the launcher and Installs page know it, old Crush feature and keybinding choices migrate to OpenCode, and the custom tarball, update script and `make crush` hooks have left the building.
+
+- Dead weight is gone: the never-working island quick-file drop panel, the Agents page and its scanner, the OCR button and `nixriot.ocr` option, the browser password scanner, Happ VPN control, unused helpers (`pack_workspaces.sh`, `start_zen_bg.sh`, `battery_mode.sh`, `amd_s2idle.py`, `notify`), migrated forwarders and stale Python caches. Activation prunes the old `~/.local/bin` copies too.
+
+- The shell lifecycle now belongs to `nixriot shell start|restart|lock|suspend-if-away`. The service unit refreshes on rebuild, the lock screen keeps its own wallpaper background and duplicate-lock check, idle suspend reads battery, AC and Hyprland monitor state directly, and key capture resets the Hyprland submap and cancels the pill.
+
+- Wallpapers are all Go now: `nixriot themes` lists and warms thumbnails, adds, deduplicates and deletes custom images, writes old and new `hyprpaper.conf` formats, refreshes the SDDM background, and runs live video wallpapers per monitor with cached posters. Lock backgrounds use the quoted ffmpeg scale filter, so their commas stay where they belong.
+
+- Sound, power and display helpers got the same treatment: recording, app streams, brightness, power profiles, night light, vibrance, battery history and media trim/crop/probe call the binary directly. `pactl` now ships with the desktop, so app streams and the recorder microphone picker actually show what is playing, and the vibrance slider follows the first enabled monitor instead of card zero.
+
+- Security and network plumbing moved to Go without changing the locks: the vault still uses GPG AES-256 with the legacy openssl fallback and atomic saves, the passphrase crosses a 0600 file under the runtime directory, updates check GitHub and drive systemd directly, and VPN handling speaks to NetworkManager and Mullvad without Python. Screenshots freeze, crop and write PNGs in Go, locale updates call `locale` directly, and browser selection now finds Firefox through `XDG_DATA_DIRS`.
+
+- Config rendering and settings got a mop: binds, idle, input, lid, look and monitor files render from Go, legacy bind keys migrate, input has only pointer speed, raw input and reset, Clock lost the two dead date formats, the orphaned Info, raw Keyboard and old VPN controls are gone, and the Niri branches are deleted because NixRiot is Hyprland only.
+
+- The NixRiot character now has its own small pill beside the island, with cursor gaze, blinking, sleep and fullscreen hiding. The Launchpad dropped its hidden-entry scan, and a fresh machine no longer prints a missing alarms file warning.
+
+- Six scripts remain on the payroll for now: backup, the file manager backend, Wi-Fi, boot menu, personal image and palette. Everything else answers to `nixriot`. The Matrix offered a subscription; we kept the source and the receipts.
+
 ## 4.44
 
 > 🛠️ One binary walked out of the server room. The retired shell scripts left a forwarding address; Panacea kept the credit line.
@@ -15,8 +41,6 @@
 - The collapsed pill is a rounded rectangle by default at 12 px instead of a 19 px capsule, with a one-time migration for stored 0 values. CPU, memory and GPU percentages are padded to three digits so 8% to 10% no longer nudges the glyphs or clock.
 
 - User-facing Panacea labels now say NixRiot: notification app names, app menu entries, SDDM theme, polkit prompts, fastfetch, the file manager title and Settings labels and translations. Panacea and EnsixD keep the About/Update attribution, credits, code paths, service names and panacea-root unchanged.
-
-- docs/Unified.md records the script-to-binary cleanup plan, the voxtype removal and the Crush to OpenCode migration.
 
 ## 4.43
 
