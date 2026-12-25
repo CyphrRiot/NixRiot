@@ -38,7 +38,7 @@
 
     "break",
 
-    { "type": "terminal", "key": "󰆍 Terminal", "keyColor": "white", "format": "{pretty-name}" },
+    { "type": "terminal", "key": "󰆍 Terminal", "keyColor": "white", "format": "{pretty-name} {version}" },
     { "type": "shell",    "key": "󰈺 CLI     ", "keyColor": "red",    "format": "{pretty-name} {version}" },
     {
       "type": "command",

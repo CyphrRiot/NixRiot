@@ -55,44 +55,6 @@ FocusScope {
     //
     readonly property var builtins: []
 
-    //
-    property var systems: []
-
-    Process {
-        id: pSystems
-        command: ["sh", view.sys.scriptDir + "/bootos.sh", "list"]
-        running: true
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var out = [];
-                var lines = String(text).trim().split("\n");
-                for (var i = 0; i < lines.length; i++) {
-                    var p = lines[i].split("|");
-                    if (p.length < 3) continue;
-                    out.push({
-                        builtin: "bootos",
-                        bootId: p[0],
-                        id: "panacea:bootos:" + p[0],
-                        glyph: view.osGlyph(p[2]),
-                        name: p[1],
-                        genericName: view.sys.tr("Restart into this system"),
-                        keys: "reboot restart boot " + p[1].toLowerCase() + " " + p[2]
-                    });
-                }
-                view.systems = out;
-            }
-        }
-    }
-
-    function osGlyph(kind) {
-        switch (String(kind)) {
-        case "windows": return String.fromCodePoint(0xF05B3);   // md-microsoft_windows
-        case "linux":   return String.fromCodePoint(0xF033D);   // md-linux
-        case "mac":     return String.fromCodePoint(0xF0035);   // md-apple
-        }
-        return String.fromCodePoint(0xF02CA);                   // md-harddisk
-    }
-
     function normApp(s) {
         return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     }
@@ -113,13 +75,7 @@ FocusScope {
         return false;
     }
 
-    function bootInto(app) {
-        //
-        sys.bootIntoSystem(app.bootId);
-        sys.closeLauncher();
-    }
-
-    readonly property var extras: view.builtins.concat(view.systems)
+    readonly property var extras: view.builtins
 
     function builtinMatches(b, q) {
         if (q.length === 0) return false;
@@ -135,7 +91,7 @@ FocusScope {
         for (var b = 0; b < view.extras.length; b++) {
             var bi = view.extras[b];
             //
-            if (q.length === 0) { if (bi.builtin !== "bootos") starts.push(bi); }
+            if (q.length === 0) starts.push(bi);
             else if (view.builtinMatches(bi, q)) pinned.push(bi);
         }
         for (var i = 0; i < all.length; i++) {
@@ -222,7 +178,6 @@ FocusScope {
         if (view.mathResult.length > 0) { copyResult(); return; }
         var app = results[index];
         if (!app) return;
-        if (app.builtin === "bootos") { bootInto(app); return; }
         if (app.builtin === "web") { webSearch(); return; }
         var already = view.appAlreadyRunning(app);
         rememberApp(app);

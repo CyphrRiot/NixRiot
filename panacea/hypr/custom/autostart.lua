@@ -1,6 +1,0 @@
--- Custom Autostart Programs & Daemons (Lua)
---
--- API: hl.exec_cmd(command) inside the "hyprland.start" event
---
--- hypridle, hyprpaper, hyprsunset and the clipboard watcher are already
--- started by lua/autostart.lua; do not start them here again.

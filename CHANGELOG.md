@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 5.03
+
+- The launcher no longer offers to reboot into other operating systems: `bootos.sh` and its root helper subcommand are gone, since NixRiot owns the disk and boots systemd-boot.
+
 ## 5.02
 
 > 🥄 There is no spoon, and there is no files.sh. The file manager's helper walked straight into the Go binary, clipboard in hand, while the Turing police closed one more shell.

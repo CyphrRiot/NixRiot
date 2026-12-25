@@ -3,7 +3,7 @@
 ![NixRiot](docs/img/banner.webp)
 
 ![Status](https://img.shields.io/badge/status-release-9a2eef?labelColor=1b2b34)
-![Version](https://img.shields.io/badge/version-5.02-9a2eef?labelColor=1b2b34)
+![Version](https://img.shields.io/badge/version-5.03-9a2eef?labelColor=1b2b34)
 ![Platform](https://img.shields.io/badge/platform-NixOS-9a2eef?logo=nixos&logoColor=white&labelColor=1b2b34)
 ![Shell](https://img.shields.io/badge/shell-Hyprland-9a2eef?logo=hyprland&logoColor=9a2eef&labelColor=1b2b34)
 ![UI](https://img.shields.io/badge/UI-Quickshell-9a2eef?labelColor=1b2b34)
@@ -538,8 +538,8 @@ useful commands:
 | `nixriot update check` | Ask whether a newer release exists |
 
 Run `nixriot` with no arguments to list every command. Backup and restore,
-Wi-Fi, boot menu selection, the personal image builder and the palette
-generator still run from their scripts for now.
+Wi-Fi, the personal image builder and the palette generator still run from
+their scripts for now.
 
 ## Control center
 

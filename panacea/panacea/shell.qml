@@ -947,22 +947,6 @@ PanelWindow {
 
     //
     //
-    Process {
-        id: pBootOs
-        stderr: StdioCollector {
-            onStreamFinished: {
-                var t = String(text).trim();
-                if (t.length === 0) return;
-                console.warn("bootos:", t);
-                pBootOsSay.command = ["notify-send", "-u", "critical",
-                                      root.tr("Could not restart"), t];
-                pBootOsSay.running = false;
-                pBootOsSay.running = true;
-            }
-        }
-    }
-    Process { id: pBootOsSay }
-
     Process { id: pOpenWith }
     function openFileWith(path, desktopFile) {
         if (!path) return;
@@ -988,13 +972,6 @@ PanelWindow {
     }
     function rootCmd(args) {
         return root.rootHelper !== "" ? ["pkexec", root.rootHelper].concat(args) : ["false"];
-    }
-
-    function bootIntoSystem(id) {
-        if (!id) return;
-        pBootOs.command = root.rootCmd(["boot", String(id)]);
-        pBootOs.running = false;
-        pBootOs.running = true;
     }
 
     readonly property string version: "1.0.24"

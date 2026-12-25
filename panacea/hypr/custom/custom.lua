@@ -1,9 +1,0 @@
--- ==============================================================================
--- Custom User Configurations (Lua)
--- ==============================================================================
--- This file is kept across updates and never overwritten.
--- Add any of your own binds, rules, autostart entries and settings here.
---
--- Examples:
--- hl.bind("SUPER + B", hl.dsp.exec_cmd("brave"))
--- hl.bind("SUPER + Return", hl.dsp.exec_cmd("foot"))

@@ -3,20 +3,6 @@ local programs = require("lua.programs")
 hl.on("hyprland.start", function ()
   hl.exec_cmd("foot --server")
 
-  local zenBgRule = hl.window_rule({
-      name = "zen-background-startup",
-      match = { class = "zen" },
-      workspace = "special:zenbg silent"
-  })
-
-  hl.timer(function()
-      -- zen-browser is not installed
-      -- hl.exec_cmd("zen-browser")
-      hl.timer(function()
-          zenBgRule:set_enabled(false)
-      end, { timeout = 5000, type = "oneshot" })
-  end, { timeout = 2000, type = "oneshot" })
-
   hl.exec_cmd("hyprpaper")
   hl.exec_cmd(programs.bar)
   hl.exec_cmd("wl-paste --type text --watch cliphist store")

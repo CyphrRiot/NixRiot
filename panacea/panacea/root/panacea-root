@@ -4,7 +4,6 @@
 #
 #   panacea-root settime 'Y-m-d H:M:S'
 set -u
-LIB="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 [ "$(id -u)" = 0 ] || { echo "must run as root" >&2; exit 1; }
 
 case "${1:-}" in
@@ -42,9 +41,6 @@ case "${1:-}" in
     locale)
         exec @NIXRIOT@ locale set "${2:?}"
         ;;
-    boot)
-        exec "$LIB/bootos.sh" boot "${2:?}"
-        ;;
     fingerprint)
         case "${2:-}" in
             on)
@@ -59,7 +55,7 @@ case "${1:-}" in
         esac
         ;;
     *)
-        echo "usage: panacea-root charge-threshold|timezone|ntp|settime|locale|boot|fingerprint ..." >&2
+        echo "usage: panacea-root charge-threshold|timezone|ntp|settime|locale|fingerprint ..." >&2
         exit 1
         ;;
 esac
