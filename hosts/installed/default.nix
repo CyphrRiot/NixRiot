@@ -42,7 +42,7 @@ in
     hostName = lib.mkDefault "nixriot";
     desktop.enable = lib.mkDefault true;
     apps = lib.mkDefault true;
-    plymouth = lib.mkDefault false;
+    plymouth = lib.mkDefault true;
     autologin = lib.mkDefault true;
     media.transmission = lib.mkDefault false;
     signal = lib.mkDefault true;

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 5.04
+
+> 🔐 The construct finished loading before the door asked for the key. This time the keypad is actually on the screen.
+
+- The boot splash is enabled by default again with a standalone Plymouth theme: the full-screen NixRiot artwork stays visible and the lock, entry box, and password bullets are drawn below it instead of inside Plymouth's stock dialog.
+
+- The initrd now starts Plymouth and its ask-password agent before `systemd-cryptsetup` asks for the LUKS passphrase, so the prompt appears on the splash without pressing Escape; the console prompt remains the fallback if Plymouth fails to start.
+
 ## 5.03
 
 - The launcher no longer offers to reboot into other operating systems: `bootos.sh` and its root helper subcommand are gone, since NixRiot owns the disk and boots systemd-boot.
