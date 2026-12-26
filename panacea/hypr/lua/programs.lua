@@ -25,7 +25,7 @@ programs.lock = "/run/current-system/sw/bin/nixriot shell lock"
 programs.editor = "env GSK_RENDERER=cairo gnome-text-editor"
 programs.processViewer = "foot -e btop"
 programs.opencode = "foot -e opencode"
-programs.music = "lollypop"
+programs.music = "g4music"
 programs.mail = "firefox https://mail.proton.me/inbox"
 
 return programs

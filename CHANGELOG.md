@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 5.12
+
+> 📼 Tracking adjusted. The picture stopped rolling at the split, and the tape label finally points at the player that is actually installed.
+
+- Gapless lines up under the NixRiot GTK4 theme again: both top bars share one height and blend into the blurred album backdrop, and the album view no longer sits inside a black rectangle with a visible seam.
+
+- SUPER + SHIFT + K opens Gapless again. The music shortcut was still pointing at Lollypop, which left the desktop in an earlier release.
+
 ## 5.11
 
 > 🏍️ The opening line finally escaped the CHANGELOG and rode into the Update dialog on a red motorcycle. The change bullets trail behind it, exactly where they belong.

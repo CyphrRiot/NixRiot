@@ -68,3 +68,14 @@ textview, textview text, .view {
     background-color: #000000;
     color: #e5d1c5;
 }
+
+window headerbar.flat {
+    background-color: transparent;
+    border-bottom: none;
+    min-height: 46px;
+    padding: 0 6px;
+}
+
+gridview.navigation-sidebar {
+    background-color: transparent;
+}
