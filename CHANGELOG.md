@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 5.10
+
+> 📖 The Hitchhiker's Guide remembers the opening line now. The Update dialog stopped throwing the epigraph overboard, so the first clever sentence arrives with the changes.
+
+- The Update dialog now includes the release epigraph, with the leading `>` marker stripped, so the opening line appears above the change bullets instead of being skipped.
+
 ## 5.09
 
 > 🖖 Red alert is for photon torpedoes, not Saturday. The date card can finally spell the weekend's name, in a calmer colour.

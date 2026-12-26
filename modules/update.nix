@@ -155,7 +155,7 @@ let
             /^## / { if ($0 == stop) exit; started = 1; next }
             !started { next }
             /^$/ { next }
-            /^>/ { next }
+            /^>/ { sub(/^> ?/, ""); print; next }
             /^###/ { next }
             { sub(/^- /, ""); gsub(/\*\*/, ""); print }
           ' /etc/nixriot/CHANGELOG.md > "$notes" 2>/dev/null || true
