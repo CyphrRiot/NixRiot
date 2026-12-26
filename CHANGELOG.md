@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 5.05
+
+> 🎚️ The equalizer has left the stage. Every song now plays as recorded, without the bonus bass that broke a few of them on the way out.
+
+- mpv no longer applies the tone-curve equalizer by default, so tracks that choked on the filter play cleanly; the `a` EQ toggle in `mpv-music` is gone too. A Media Player or `mpv-music` session that was already open needs one restart to drop the old filter.
+
 ## 5.04
 
 > 🔐 The construct finished loading before the door asked for the key. This time the keypad is actually on the screen.
