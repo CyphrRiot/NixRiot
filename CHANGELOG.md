@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 5.08
+
+> 🧁 The Enrichment Center reminds you that the installer now brings its own crates. The cake was never on crates.io anyway.
+
+- The installer ISO pre-seeds mpv-music in its store, so a fresh install no longer builds it or fetches crates from static.crates.io; a slow or blocked crates.io connection can no longer stop the install.
+
 ## 5.07
 
 > 🕹️ A strange game. The live image picked 7.3.9 and got EIO. The only winning move is 6.18.

@@ -97,6 +97,11 @@ in
     pkgs.quickshell
     pkgs.transmission_4-gtk
     pkgs.mpv
+    # mpv-music is built locally and is not on cache.nixos.org, so the
+    # installer must not have to fetch its crates from the network.
+    (import ../modules/pkgs/mpv-music.nix {
+      pkgs = inputs.nixpkgs-music.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+    })
     pkgs.gnome-text-editor
     pkgs.foot
     pkgs.fish

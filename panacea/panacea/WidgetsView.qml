@@ -83,7 +83,6 @@ Item {
         if (month === 11 && wd === 4 && day >= 22 && day <= 28) return String.fromCodePoint(0xF171B); // turkey
         if (month === 12 && day === 24) return String.fromCodePoint(0xF010A); // candycane
         if (month === 12 && day === 25) return String.fromCodePoint(0xF0E44); // gift
-        if (month === 12 && day === 26) return String.fromCodePoint(0xF010A); // candycane
         if (month === 12 && day === 31) return String.fromCodePoint(0xF0356); // glass-cocktail
 
         var easter = easterDate(now.getFullYear());

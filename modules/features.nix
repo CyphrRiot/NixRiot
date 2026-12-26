@@ -129,14 +129,15 @@ in
     # Fill in only the keys the state file is missing, so a real choice made in
     # the panel is never overwritten. jq here is gojq, whose -s slurps per file,
     # so the defaults are passed as --argjson instead.
-    system.activationScripts.nixriotFeaturesState = ''
+    system.activationScripts.nixriotFeaturesState = lib.stringAfter [ "etc" ] ''
       state="${stateFile}"
       defaults="/etc/nixriot-features-state.json"
+      install -m 0755 -d "${stateDir}"
       if [ -r "$defaults" ]; then
         if [ ! -f "$state" ]; then
           cp "$defaults" "$state"
         else
-          merged="$(mktemp)"
+          merged="$state.tmp"
           if out=$(${pkgs.jq}/bin/jq --argjson d "$(cat "$defaults")" '($d * .) | del(.crush, .kernel) | if .opencode then .packages = ((.packages // []) - ["opencode"]) else . end' "$state" 2>/dev/null); then
             printf '%s\n' "$out" > "$merged"
             mv "$merged" "$state"

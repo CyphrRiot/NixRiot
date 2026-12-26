@@ -193,7 +193,7 @@ in
     nixpkgs.flake.setFlakeRegistry = false;
     nixpkgs.flake.setNixPath = false;
 
-    system.activationScripts.binbash = ''
+    system.activationScripts.binbash = lib.stringAfter [ "binsh" ] ''
       ln -sfn ${pkgs.bashInteractive}/bin/bash /bin/bash
     '';
 
