@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 5.06
+
+- The mpv config migration builds again: the managed `mpv.conf` is now emitted as an empty file instead of leaving home-manager's `xdg.configFile` without a source, so 5.05's filter removal installs cleanly.
+
 ## 5.05
 
 > 🎚️ The equalizer has left the stage. Every song now plays as recorded, without the bonus bass that broke a few of them on the way out.

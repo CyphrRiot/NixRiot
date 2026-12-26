@@ -80,5 +80,8 @@
     config = { };
   };
 
-  xdg.configFile."mpv/mpv.conf".force = true;
+  xdg.configFile."mpv/mpv.conf" = {
+    text = "";
+    force = true;
+  };
 }
