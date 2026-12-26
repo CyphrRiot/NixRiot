@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 5.11
+
+> 🏍️ The opening line finally escaped the CHANGELOG and rode into the Update dialog on a red motorcycle. The change bullets trail behind it, exactly where they belong.
+
+- The Update dialog now shows the release epigraph above the change bullets, so the first line of a release is visible instead of staying hidden in the changelog.
+
 ## 5.10
 
 > 📖 The Hitchhiker's Guide remembers the opening line now. The Update dialog stopped throwing the epigraph overboard, so the first clever sentence arrives with the changes.
