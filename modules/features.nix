@@ -51,9 +51,6 @@ let
           *) echo "unknown feature: $feature" >&2; exit 1 ;;
         esac
         ;;
-      latest|lts)
-        [ "$feature" = "kernel" ] || { echo "unknown feature: $feature" >&2; exit 1; }
-        ;;
       add|remove)
         # A package name from the Installs search box. It is not looked up here:
         # the rebuild is what proves the name, and nixriot.packages names the
@@ -66,14 +63,13 @@ let
     esac
 
     if [ ! -f "$state" ]; then
-      echo '{"office":false,"games":false,"transmission":true,"monero":false,"bitcoin":false,"claude":false,"ssh":false,"signal":false,"opencode":false,"kernel":"latest","packages":[]}' > "$state"
+      echo '{"office":false,"games":false,"transmission":true,"monero":false,"bitcoin":false,"claude":false,"ssh":false,"signal":false,"opencode":false,"packages":[]}' > "$state"
     fi
 
     desired="$state.desired"
     case "$action" in
       on)     jq --arg k "$feature" --argjson v true  '.[$k] = $v' "$state" > "$desired" ;;
       off)    jq --arg k "$feature" --argjson v false '.[$k] = $v' "$state" > "$desired" ;;
-      latest|lts) jq --arg v "$action" '.kernel = $v' "$state" > "$desired" ;;
       add)    jq --arg n "$feature" '.packages = ((.packages // []) + [$n] | unique)' "$state" > "$desired" ;;
       remove) jq --arg n "$feature" '.packages = ((.packages // []) - [$n])' "$state" > "$desired" ;;
     esac
@@ -82,7 +78,7 @@ let
 
     {
       echo '{'
-      jq -r 'to_entries[] | if (.value | type) == "array" then "  \(.key) = [ " + (.value | map(tojson) | join(" ")) + " ];" else "  \(.key) = \(.value | tojson);" end' "$desired"
+      jq -r 'del(.kernel) | to_entries[] | if (.value | type) == "array" then "  \(.key) = [ " + (.value | map(tojson) | join(" ")) + " ];" else "  \(.key) = \(.value | tojson);" end' "$desired"
       echo '}'
     } > "$features"
     chown root:root "$features"
@@ -92,7 +88,7 @@ let
     if ! nixos-rebuild switch --flake /etc/nixriot#installed; then
       {
         echo '{'
-        jq -r 'to_entries[] | if (.value | type) == "array" then "  \(.key) = [ " + (.value | map(tojson) | join(" ")) + " ];" else "  \(.key) = \(.value | tojson);" end' "$state"
+        jq -r 'del(.kernel) | to_entries[] | if (.value | type) == "array" then "  \(.key) = [ " + (.value | map(tojson) | join(" ")) + " ];" else "  \(.key) = \(.value | tojson);" end' "$state"
         echo '}'
       } > "$features"
       chown root:root "$features"
@@ -128,7 +124,6 @@ in
       opencode = cfg.opencode;
       claude = cfg.claude;
       ssh = cfg.ssh;
-      kernel = cfg.kernel;
     };
 
     # Fill in only the keys the state file is missing, so a real choice made in
@@ -142,7 +137,7 @@ in
           cp "$defaults" "$state"
         else
           merged="$(mktemp)"
-          if out=$(${pkgs.jq}/bin/jq --argjson d "$(cat "$defaults")" '($d * .) | del(.crush) | if .opencode then .packages = ((.packages // []) - ["opencode"]) else . end' "$state" 2>/dev/null); then
+          if out=$(${pkgs.jq}/bin/jq --argjson d "$(cat "$defaults")" '($d * .) | del(.crush, .kernel) | if .opencode then .packages = ((.packages // []) - ["opencode"]) else . end' "$state" 2>/dev/null); then
             printf '%s\n' "$out" > "$merged"
             mv "$merged" "$state"
           else

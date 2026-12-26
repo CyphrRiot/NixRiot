@@ -114,15 +114,6 @@ in
 
     plymouth = lib.mkEnableOption "the NixRiot boot splash (Plymouth)";
 
-    kernel = lib.mkOption {
-      type = lib.types.enum [ "lts" "latest" ];
-      default = "latest";
-      description = ''
-        Linux kernel branch: "latest" tracks mainline 7.x, "lts" stays on the
-        NixOS default long-term branch (6.18).
-      '';
-    };
-
     autologin = lib.mkEnableOption "automatic login into the desktop session";
 
     ssh = lib.mkEnableOption "the OpenSSH server";
@@ -237,8 +228,9 @@ in
       restartIfChanged = lib.mkForce false;
     };
 
-    boot.kernelPackages = lib.mkDefault (
-      if cfg.kernel == "latest" then pkgs.linuxPackages_latest else pkgs.linuxPackages);
+    # 7.3.9 is held back until it has been boot-tested on real hardware. The
+    # live ISO failed under it with EIO reading the squashfs store.
+    boot.kernelPackages = lib.mkForce pkgs.linuxPackages;
 
     boot.kernelParams = [ "quiet" "fbcon=nodefer" "amdgpu.dcdebugmask=0x410" "i915.enable_psr=0" "i915.enable_fbc=0" "i915.enable_dc=0" "xe.enable_psr=0" ];
 

@@ -13,7 +13,6 @@ let
     // lib.optionalAttrs (features ? signal) { signal = features.signal; }
     // lib.optionalAttrs (features ? opencode) { opencode = features.opencode; }
     // lib.optionalAttrs (!(features ? opencode) && features ? crush) { opencode = features.crush; }
-    // lib.optionalAttrs (features ? kernel) { kernel = features.kernel; }
     // lib.optionalAttrs
          (features ? monero || features ? bitcoin)
          {

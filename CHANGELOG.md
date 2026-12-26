@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 5.07
+
+> 🕹️ A strange game. The live image picked 7.3.9 and got EIO. The only winning move is 6.18.
+
+- The installer ISO and installed systems are back on the Linux 6.18 LTS kernel: the live image had inherited 7.3.9, which returned EIO reading store files during initrd activation and left `/sysroot/etc/os-release` missing.
+
+- The latest-kernel option is gone from Settings and the feature state until 7.3.9 has actually been tested: both the ISO and installed systems now pin `pkgs.linuxPackages`, old `kernel` choices are ignored and cleaned up, and the About page still shows the running kernel.
+
 ## 5.06
 
 - The mpv config migration builds again: the managed `mpv.conf` is now emitted as an empty file instead of leaving home-manager's `xdg.configFile` without a source, so 5.05's filter removal installs cleanly.

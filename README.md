@@ -3,7 +3,7 @@
 ![NixRiot](docs/img/banner.webp)
 
 ![Status](https://img.shields.io/badge/status-release-9a2eef?labelColor=1b2b34)
-![Version](https://img.shields.io/badge/version-5.06-9a2eef?labelColor=1b2b34)
+![Version](https://img.shields.io/badge/version-5.07-9a2eef?labelColor=1b2b34)
 ![Platform](https://img.shields.io/badge/platform-NixOS-9a2eef?logo=nixos&logoColor=white&labelColor=1b2b34)
 ![Shell](https://img.shields.io/badge/shell-Hyprland-9a2eef?logo=hyprland&logoColor=9a2eef&labelColor=1b2b34)
 ![UI](https://img.shields.io/badge/UI-Quickshell-9a2eef?labelColor=1b2b34)
@@ -41,7 +41,7 @@ retired; OpenCode is the coding agent behind `SUPER + C`. Niri is gone too:
 Hyprland only, with fewer branches and fewer ghosts. A few old scripts are
 still on light duties, and the Turing police have been given a list.
 
-The current generation runs kernel 7.x by default, with LTS 6.18 a switch away.
+The current generation runs the Linux 6.18 LTS kernel.
 The shell updates itself in place without logging you out. Widgets stack in a
 sane order, the weather hides until you give it a city, alarms repeat weekly
 and monthly, and Media Player has a hover timeline. The clock wears its running
@@ -150,9 +150,8 @@ Curated to be correct. No config drama, no package fights, no Linux copium.
 - **⏰ Alarms** with Once, Daily, Weekly and Monthly repeats, each with its own
   badge, and an alarm-clock ring that keeps going until you dismiss it. It is
   stored in `~/.config/alarms.json`, not crammed into settings.
-- **🐧 Kernel**: latest 7.x by default, LTS 6.18 one switch away in
-  **Settings → System → Kernel**. Switching rebuilds and waits for your next
-  reboot; the old kernel stays in the boot menu.
+- **🐧 Kernel**: Linux 6.18 LTS. The 7.x branch is held back until it has been
+  tested on real hardware; the running kernel is shown in **Settings → System → About**.
 - **📡 Signal Desktop** is installed by default and can be removed from Installs.
 - **💳 Crypto** (opt-in): Monero GUI, Bitcoin Core. GlyphRiot is installed by
   default.
@@ -602,7 +601,7 @@ searches them by name and by what they contain. There are eight groups:
 | **Network** | Networking, Mullvad |
 | **Security** | Lock Screen, Remote Access, Fingerprint |
 | **Maintenance** | Update, Installs, Backup, Image |
-| **System** | About, Kernel |
+| **System** | About |
 
 ![The Settings window, walking through the Windows, Networking, Bluetooth and Power pages](docs/img/settings-demo.gif)
 
@@ -638,14 +637,6 @@ lid leaves the machine running and switches the internal panel off; the switch
 turns lid suspend off entirely. Applying a charge threshold needs administrator
 access, so it is one button rather than a live slider. Hibernation is not offered
 because this image has no swap device to hibernate to.
-
-### Kernel
-
-Latest (7.x) is the default: newer filesystems, GPU drivers and laptop hardware
-support arrive sooner. LTS (6.18) is the calm branch with years of backported
-fixes. Switching rebuilds the kernel, keeps the old one in the boot menu, and
-takes effect on the next reboot; the running kernel is shown on the same page.
-For builds, `nixriot.kernel = "lts";` in `local.nix` does the same.
 
 ### Fingerprint
 
@@ -923,7 +914,7 @@ That clones the project from GitHub, replaces `/etc/nixriot` with it, and
 applies the update live. The desktop reloads in place: the shell restarts
 itself on activation, so new shell code lands without a reboot, logout, or
 closing what you have open. A new kernel or initrd loads on the next normal
-reboot; the Kernel page shows which one is running and which one is waiting.
+reboot; the About page shows which kernel is running.
 `SUPER + U` opens Update; Enter or Space checks, and Enter on the Update button
 takes the update.
 A timer runs `nixriot-update check` every four hours; when it finds a newer
@@ -1102,9 +1093,7 @@ The image lands at `result/iso/NixRiot.iso`. It is a hybrid image, so `dd` it to
 a USB stick as in Download. Building needs about 40 GB of free space and network
 access for the first `nix flake lock`.
 
-The live image is not built from the desktop's kernel pin: an installer meets
-unknown hardware, so it runs the newest kernel in the flake while installed
-systems keep the pinned one.
+The live image and installed systems both run the Linux 6.18 LTS kernel.
 
 `make release` and `make bump` need the dev shell: run `nix develop` first, then
 `make release`.
