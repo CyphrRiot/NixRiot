@@ -257,8 +257,8 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.top
                     anchors.topMargin: 13
-                    text: view.sys ? view.sys.dayText : ""
-                    color: (view.sys && view.sys.weekend) ? view.sys.colCrit : (view.sys ? view.sys.colMuted : "#888888")
+                    text: view.sys ? view.sys.dayLong : ""
+                    color: view.sys ? view.sys.colMuted : "#888888"
                     font {
                         family: view.sys ? view.sys.fontFam : "sans-serif"
                         pixelSize: 13

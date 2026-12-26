@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 5.09
+
+> 🖖 Red alert is for photon torpedoes, not Saturday. The date card can finally spell the weekend's name, in a calmer colour.
+
+- The date card now spells the weekday out in full, so Saturday is not abbreviated, and weekends use the same muted colour as every other day instead of bright red.
+
 ## 5.08
 
 > 🧁 The Enrichment Center reminds you that the installer now brings its own crates. The cake was never on crates.io anyway.

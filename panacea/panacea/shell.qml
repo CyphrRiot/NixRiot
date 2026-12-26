@@ -3747,6 +3747,7 @@ PanelWindow {
 
     property string timeText: ""
     property string dayText: ""
+    property string dayLong: ""
     property string dateLong: ""
     property string secText: ""
     property int timeHour: 0
@@ -3754,7 +3755,6 @@ PanelWindow {
     property int timeSecond: 0
     property bool clockReady: false
     property string dayNum: ""
-    property bool   weekend: false
     property string monthText: ""
     Timer {
         interval: 1000; running: true; repeat: true; triggeredOnStart: true
@@ -3778,8 +3778,8 @@ PanelWindow {
             root.dateLong = d.toLocaleDateString(dateLocale, "dddd") + ", "
                 + d.toLocaleDateString(dateLocale, "d MMMM");
             root.dayText = dateLocale.dayName(d.getDay(), Locale.ShortFormat);
+            root.dayLong = dateLocale.dayName(d.getDay(), Locale.LongFormat);
             root.dayNum = String(d.getDate());
-            root.weekend = d.getDay() === 0 || d.getDay() === 6;
             root.monthText = dateLocale.monthName(d.getMonth(), Locale.LongFormat);
             root.clockReady = true;
         }
