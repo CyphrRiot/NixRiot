@@ -356,7 +356,6 @@ do-release:
 	    mv $(CHANGELOG).tmp $(CHANGELOG); \
 	    printf '%s\n' "$$new" > $(VERSION_FILE); \
 	  fi; \
-	  sed -i "s|badge/version-[0-9.]*-|badge/version-$$new-|" README.md; \
 	  if [ "$(PUBLISH)" = 1 ]; then msg="Release $$new"; else msg="Version $$new"; fi; \
 	  if [ -n "$$(git status --porcelain)" ]; then \
 	    git add -A; \
