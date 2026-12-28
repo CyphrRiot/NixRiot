@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+
+- Every package moved: nixpkgs from 2026-12-16 to 2026-12-26, home-manager from 2026-12-24 to 2026-12-27. Updates after a pin change download and rebuild far more than usual, so give this one longer than the last few.
+
 ## 5.12
 
 > 📼 Tracking adjusted. The picture stopped rolling at the split, and the tape label finally points at the player that is actually installed.
