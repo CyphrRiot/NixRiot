@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 5.15
+
+> 🐇 The Bridge of Death now asks before a nixpkgs update; Telegram takes the seat Claude left, Installs says Removing while it removes, and the feature installer lives through its own switch.
+
+- Long updates now ask for confirmation, the Installs page says Removing while removing, and the feature switch no longer kills itself.
+
+- The Update panel compares the local nixpkgs pin with the remote one and, when they differ, shows a warning that the rebuild can take 10+ minutes on this machine and much longer on older systems. Cancel stops there; only Continue starts the update.
+
+- The Installs progress header now says `Removing <name>` for removals instead of `Installing <name>`.
+
+- Optional Installs now offers Telegram instead of Claude Code: `nixriot.telegram` installs Telegram Desktop, an existing `telegram-desktop` package entry counts as installed, removing it clears that old package entry, and the README now documents Telegram in its place.
+
+- `nixriot-features@` now survives the switch that installs or removes a feature: it is no longer stopped as a changed unit during its own rebuild, and any stale switch transient unit is stopped before it starts, so the state files update instead of rolling back.
+
 ## 5.14
 
 > 🖥️ The old server kept its windows, the new server took the grid, and the failed build finally printed its own name instead of hiding behind a red shrug.

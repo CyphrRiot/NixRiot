@@ -557,9 +557,9 @@ placement opens its panels above the capsule instead of below it.
 ### Installs
 
 Optional applications live in **Settings → Installs**: LibreOffice, Transmission,
-Monero GUI, Bitcoin Core, Claude Code, Signal, OpenCode and the games
+Monero GUI, Bitcoin Core, Telegram, Signal, OpenCode and the games
 collection. Signal and OpenCode are installed by default and can be removed
-here; LibreOffice, Transmission, Monero GUI, Bitcoin Core, Claude Code and the
+here; LibreOffice, Transmission, Monero GUI, Bitcoin Core, Telegram and the
 games collection start off.
 The search box matches package names from the pinned nixpkgs, so a package that
 is not in that list, or anything else from nixpkgs, can be installed by name.
@@ -567,25 +567,25 @@ Install and Remove run a rebuild in the background; the button shows what it is
 doing. Your selection is kept in `/etc/nixriot/hosts/installed/features.nix`,
 which an update preserves, and the same switches exist in `local.nix`
 (`nixriot.office`, `nixriot.games`, `nixriot.media.transmission`,
-`nixriot.signal`, `nixriot.opencode`,
-`nixriot.crypto.monero`, `nixriot.crypto.bitcoin`, `nixriot.claude`) if you
+`nixriot.signal`, `nixriot.telegram`, `nixriot.opencode`,
+`nixriot.crypto.monero`, `nixriot.crypto.bitcoin`) if you
 prefer to edit there. LibreOffice is about 1 GB.
 
 ### Your own packages
 
 Anything else comes from nixpkgs by name, in the same file, and an update keeps
-it. Claude Code, for example:
+it:
 
 ```nix
 {
   nixriotUser = "riot";
-  nixriot.packages = [ "claude-code" ];
+  nixriot.packages = [ "kdePackages.kate" ];
 }
 ```
 
 Then run `rebuild`. Names are nixpkgs attribute names, so `"kdePackages.kate"`
 works, and a name that does not exist fails the build and tells you which one.
-Claude Code is unfree; NixRiot allows unfree packages.
+NixRiot allows unfree packages.
 
 ## Settings
 
@@ -1048,7 +1048,7 @@ the flake.
 **Settings → Maintenance → Personal Image** builds an installer ISO from this
 machine's tree, so a fresh install already has your setup. It carries the
 username and hostname from `hosts/installed/local.nix`, the Installs selection
-from `features.nix` (Claude, LibreOffice, the games collection and any package
+from `features.nix` (Telegram, LibreOffice, the games collection and any package
 you added by name), and your NixRiot settings from
 `~/.config/panacea/settings.json`.
 
