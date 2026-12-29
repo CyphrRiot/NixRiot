@@ -194,6 +194,9 @@ the live store. Use 2.56 or newer. The Matrix would have logged that as a
 sudo dd if=NixRiot.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
+On Windows, use [Rufus](https://rufus.ie/) to write the ISO. If the USB stick
+does not boot in ISO Image mode, write it again in DD Image mode.
+
 Each release also publishes `SHA256SUMS` and a detached `SHA256SUMS.sig`,
 signed with the same SSH key that signs the release tags. Verify the signature
 before trusting the checksum:
