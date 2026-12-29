@@ -1003,6 +1003,7 @@ Item {
                 readonly property bool active: mounted && view.dir === disk.model.dPath
                 readonly property real frac: (mounted && disk.model.dSize > 0)
                                              ? disk.model.dUsed / disk.model.dSize : 0
+                readonly property int pct: Math.round(disk.frac * 100)
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: disk.model.dSize > 0 ? 58 : 34
@@ -1064,9 +1065,9 @@ Item {
                         }
                         Text {
                             visible: disk.mounted && disk.model.dSize > 0 && !(sec.removable && diskMa.containsMouse)
-                            text: Math.round(disk.frac * 100) + "%"
-                            color: disk.frac > 0.9 ? view.sys.colCrit
-                                                   : Qt.rgba(1, 1, 1, 0.42)
+                            text: disk.pct + "%"
+                            color: disk.pct >= 96 ? view.sys.colCrit
+                                                  : Qt.rgba(1, 1, 1, 0.42)
                             font {
                                 family: view.sys.fontFam
                                 pixelSize: view.sys.fontSize - 6
@@ -1096,7 +1097,7 @@ Item {
                             width: parent.width * Math.max(0, Math.min(1, disk.frac))
                             height: parent.height
                             radius: 2
-                            color: disk.frac > 0.9 ? view.sys.colCrit : view.sys.colOn
+                            color: disk.pct >= 96 ? view.sys.colCrit : view.sys.colOn
                             Behavior on width { NumberAnimation { duration: 240 } }
                         }
                     }

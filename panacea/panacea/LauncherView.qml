@@ -34,6 +34,11 @@ FocusScope {
     }
     Process { id: pRecentWrite }
 
+    Process {
+        id: pFirefoxPrivate
+        command: ["/run/current-system/sw/bin/firefox", "--private-window"]
+    }
+
     function rememberApp(app) {
         var id = String(app.id || app.name || "");
         if (!id.length) return;
@@ -52,8 +57,20 @@ FocusScope {
         return i < 0 ? 999 : i;
     }
 
-    //
-    readonly property var builtins: []
+    readonly property string firefoxGlyph: String.fromCodePoint(0xF0239)
+    readonly property string privateGlyph: String.fromCodePoint(0xF0825)
+    readonly property var builtins: [{
+        builtin: "firefox-private",
+        id: "panacea:firefox-private",
+        glyph: firefoxGlyph,
+        name: "Firefox " + privateGlyph,
+        genericName: view.sys.tr("Private window"),
+        keys: "firefox private incognito browser",
+        execute: function() {
+            pFirefoxPrivate.running = false;
+            pFirefoxPrivate.running = true;
+        }
+    }]
 
     function normApp(s) {
         return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");

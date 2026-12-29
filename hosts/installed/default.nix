@@ -51,6 +51,8 @@ in
 
   home-manager.users.${local.nixriotUser} = import ../../home;
 
+  services.bootvine.enable = true;
+
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.configurationLimit = 5;
   boot.loader.efi.canTouchEfiVariables = true;

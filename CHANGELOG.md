@@ -2,8 +2,19 @@
 
 ## Unreleased
 
+## 5.13
 
-- Every package moved: nixpkgs from 2026-12-16 to 2026-12-26, home-manager from 2026-12-24 to 2026-12-27. Updates after a pin change download and rebuild far more than usual, so give this one longer than the last few.
+> 🎭 Remember, remember, the 96 percent. The boot tree grows its branches, Firefox slips on a Guy Fawkes mask, and the disk alarm stops shouting at ninety.
+
+- Installed systems now boot through bootvine: a live tree of systemd jobs on the console from the initrd through the switch to the real root, with failed units explaining themselves from their last journal lines, a LUKS passphrase prompt drawn over the tree, and the tree returning for hibernation resume and shutdown. The installer ISO keeps its plain text console.
+
+- The Files disk meter shows the raw used share again, so the root disk reads 90%, and the danger color now waits until 96% instead of firing just past 90%.
+
+- SUPER + D gains a Firefox private row: monochrome Firefox glyph in front, Guy Fawkes mask behind the name, `firefox --private-window` underneath; searching private or incognito finds it.
+
+- The README version badge now reads the latest GitHub tag on its own, and `make ship` no longer rewrites a static version string by hand.
+
+- Nixpkgs moved from 2026-12-16 to 2026-12-26 and home-manager from 2026-12-24 to 2026-12-27. Updates after a pin change download and rebuild far more than usual, so give this one longer than the last few.
 
 ## 5.12
 
