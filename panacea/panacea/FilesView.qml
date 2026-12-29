@@ -1022,17 +1022,22 @@ Item {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: 8
-                        Text {
-                            text: String.fromCodePoint(
+                        spacing: 9
+                        Glyph {
+                            Layout.preferredWidth: 20
+                            Layout.preferredHeight: 20
+                            Layout.alignment: Qt.AlignVCenter
+                            glyph: String.fromCodePoint(
                                       disk.model.dDev === "mtp" ? 0xF011C
                                     : sec.removable ? 0xF129B
                                                     : 0xF02CA)
                             color: disk.active ? view.sys.colOn : (disk.mounted ? view.sys.colMuted : Qt.rgba(1, 1, 1, 0.35))
-                            font { family: view.sys.fontFam; pixelSize: 15 }
+                            fontFam: view.sys.fontFam
+                            size: 16
                         }
                         Text {
                             Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
                             text: disk.model.dLabel
                             color: disk.active ? view.sys.colFg : (disk.mounted ? view.sys.colFg : Qt.rgba(1, 1, 1, 0.65))
                             elide: Text.ElideRight
@@ -1313,8 +1318,11 @@ Item {
                             anchors.fill: parent
                             anchors.leftMargin: 10
                             spacing: 9
-                            Text {
-                                text: String.fromCodePoint(
+                            Glyph {
+                                Layout.preferredWidth: 20
+                                Layout.preferredHeight: 20
+                                Layout.alignment: Qt.AlignVCenter
+                                glyph: String.fromCodePoint(
                                           place.model.pKey === "home" ? 0xF02DC
                                         : place.model.pKey === "downloads" ? 0xF0179
                                         : place.model.pKey === "pictures" ? 0xF021F
@@ -1325,16 +1333,12 @@ Item {
                                         : place.model.pKey === "root" ? 0xF02CA
                                                                       : 0xF024B)
                                 color: place.active ? view.sys.colOn : view.sys.colMuted
-                                font { family: view.sys.fontFam; pixelSize: 16 }
-                            }
-                            Text {
-                                visible: place.model.pKey === "trash" && view.trashCount > 0
-                                text: String(view.trashCount)
-                                color: view.sys.colMuted
-                                font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 4 }
+                                fontFam: view.sys.fontFam
+                                size: 16
                             }
                             Text {
                                 Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignVCenter
                                 text: view.placeLabel(place.model.pKey, place.model.pLabel)
                                 color: place.active ? view.sys.colFg : view.sys.colMuted
                                 elide: Text.ElideRight
@@ -1343,6 +1347,13 @@ Item {
                                     pixelSize: view.sys.fontSize - 1
                                     bold: place.active
                                 }
+                            }
+                            Text {
+                                visible: place.model.pKey === "trash" && view.trashCount > 0
+                                Layout.alignment: Qt.AlignVCenter
+                                text: String(view.trashCount)
+                                color: view.sys.colMuted
+                                font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 4 }
                             }
                         }
                         MouseArea {
@@ -1668,13 +1679,18 @@ Item {
                             anchors.rightMargin: 11
                             spacing: 10
 
-                            Text {
-                                text: view.iconFor(row.model)
+                            Glyph {
+                                Layout.preferredWidth: 22
+                                Layout.preferredHeight: 22
+                                Layout.alignment: Qt.AlignVCenter
+                                glyph: view.iconFor(row.model)
                                 color: row.model.eType === "d" ? view.sys.colOn : view.sys.colMuted
-                                font { family: view.sys.fontFam; pixelSize: 19 }
+                                fontFam: view.sys.fontFam
+                                size: 19
                             }
                             Text {
                                 Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignVCenter
                                 text: row.model.eName
                                 color: view.sys.colFg
                                 elide: Text.ElideMiddle

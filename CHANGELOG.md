@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 5.16
+
+> 🌀 The Spacing Guild folded every glyph into the same box and every label onto the same pixel. Windows travelers now get Rufus, with DD mode waiting if ISO mode folds wrong.
+
+- The Files sidebar and list view now line up their glyphs and labels, and the README recommends Rufus with a DD mode fallback for Windows.
+
+- The Files sidebar gives places and disks the same glyph size, fixed icon column and spacing, and moves the Trash count after its label; list rows center file glyphs in a fixed column so filenames start on the same pixel.
+
+- The README now tells Windows users to write the ISO with Rufus, using DD Image mode if the USB stick will not boot in ISO Image mode.
+
 ## 5.15
 
 > 🐇 The Bridge of Death now asks before a nixpkgs update; Telegram takes the seat Claude left, Installs says Removing while it removes, and the feature installer lives through its own switch.
