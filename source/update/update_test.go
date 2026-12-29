@@ -36,7 +36,7 @@ func writeTool(t *testing.T, dir, name, body string) {
 	}
 }
 
-func testServer(t *testing.T, version, changelog string, versionStatus int) *httptest.Server {
+func testServer(t *testing.T, version, changelog string, versionStatus int, flakeLock ...string) *httptest.Server {
 	t.Helper()
 	mux := http.NewServeMux()
 	mux.HandleFunc("/VERSION", func(w http.ResponseWriter, r *http.Request) {
@@ -52,6 +52,13 @@ func testServer(t *testing.T, version, changelog string, versionStatus int) *htt
 			return
 		}
 		_, _ = io.WriteString(w, changelog)
+	})
+	mux.HandleFunc("/flake.lock", func(w http.ResponseWriter, r *http.Request) {
+		if len(flakeLock) == 0 || flakeLock[0] == "" {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = io.WriteString(w, flakeLock[0])
 	})
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
@@ -182,6 +189,33 @@ func TestCheckUnreachableAndDefaultArg(t *testing.T) {
 	}
 }
 
+func TestCheckLongUpdate(t *testing.T) {
+	setInstalled(t, "5.12\n")
+	oldLock := flakeLockFile
+	lockPath := filepath.Join(t.TempDir(), "flake.lock")
+	flakeLockFile = lockPath
+	t.Cleanup(func() { flakeLockFile = oldLock })
+	if err := os.WriteFile(lockPath, []byte(`{"nodes":{"nixpkgs":{"locked":{"rev":"old"}}}}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	srv := testServer(t, "5.13", "## 5.13\n- Subject\n", 0,
+		`{"nodes":{"nixpkgs":{"locked":{"rev":"new"}}}}`)
+	t.Setenv("NIXRIOT_RAW", srv.URL)
+	out, err := captureRun([]string{"check"})
+	want := "current=5.12\nlatest=5.13\nsubject=Subject\nlong=1\nstatus=behind\n"
+	if err != nil || out != want {
+		t.Fatalf("long update check = %q err=%v, want %q", out, err, want)
+	}
+	if err := os.WriteFile(lockPath, []byte(`{"nodes":{"nixpkgs":{"locked":{"rev":"new"}}}}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	out, err = captureRun([]string{"check"})
+	want = "current=5.12\nlatest=5.13\nsubject=Subject\nstatus=behind\n"
+	if err != nil || out != want {
+		t.Fatalf("same pin check = %q err=%v, want %q", out, err, want)
+	}
+}
+
 func TestApplySequence(t *testing.T) {
 	oldSleep := sleepFn
 	var sleeps []time.Duration
@@ -199,6 +233,9 @@ func TestApplySequence(t *testing.T) {
 	if err := os.MkdirAll(bin, 0755); err != nil {
 		t.Fatal(err)
 	}
+	oldErrorFile := errorFile
+	errorFile = filepath.Join(root, "update-error.txt")
+	t.Cleanup(func() { errorFile = oldErrorFile })
 	t.Setenv("PATH", bin)
 	logPath := filepath.Join(root, "systemctl.log")
 	statePath := filepath.Join(root, "active-state")
@@ -234,6 +271,7 @@ exit 1
 	reset := func() {
 		_ = os.Remove(logPath)
 		_ = os.Remove(statePath)
+		_ = os.Remove(errorFile)
 		sleeps = nil
 	}
 
@@ -280,6 +318,20 @@ exit 1
 	}
 	if got := readLog(); got != "start nixriot-update.service\n" {
 		t.Fatalf("start failure log = %q", got)
+	}
+
+	// Start failure with a saved build error.
+	reset()
+	t.Setenv("FAKE_START_FAIL", "1")
+	if err := os.WriteFile(errorFile, []byte("Cannot build 'ollama-0.40.26.drv'.\nReason: builder failed with exit code 2.\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	out, err = captureRun([]string{"apply"})
+	if err == nil || exitCode(err) != 1 {
+		t.Fatalf("saved error err = %v", err)
+	}
+	if out != "step=download\nerror=Cannot build 'ollama-0.40.26.drv'. Reason: builder failed with exit code 2.\n" {
+		t.Fatalf("saved error out = %q", out)
 	}
 
 	// Unit failed after start.

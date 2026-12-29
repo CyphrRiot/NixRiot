@@ -18,6 +18,8 @@
       tmux
     ] ++ lib.optionals config.nixriot.signal [
       pkgs.signal-desktop
+    ] ++ lib.optionals config.nixriot.telegram [
+      pkgs.telegram-desktop
     ];
   };
 }

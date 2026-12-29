@@ -985,6 +985,8 @@ PanelWindow {
     property string updError: ""
     property string updNotified: ""
     property real   updCheckedAt: 0
+    property bool   updLong: false
+    property bool   updConfirm: false
 
     readonly property bool updateAvailable: updStatus === "behind"
 
@@ -1079,13 +1081,14 @@ PanelWindow {
     }
 
     readonly property string updErrorText: {
+        if (root.updError.length === 0) return "";
         switch (root.updError) {
-        case "":         return "";
         case "nogit":    return root.tr("git is not installed");
         case "offline":  return root.tr("Cannot reach GitHub");
         case "download": return root.tr("Could not download the update");
         case "install":  return root.tr("The installer failed");
-        default:         return root.tr("The update failed");
+        case "failed":   return root.tr("The update failed");
+        default:         return root.updError;
         }
     }
 
@@ -1095,12 +1098,23 @@ PanelWindow {
         if (root.updBusy || root.updChecking) return;
         root.updChecking = true;
         root.updError = "";
+        root.updLong = false;
+        root.updConfirm = false;
         pUpdCheck.running = false;
         pUpdCheck.running = true;
     }
 
+    function requestUpdate() {
+        if (root.updBusy) return;
+        if (root.updLong) { root.updConfirm = true; return; }
+        root.applyUpdate();
+    }
+
+    function cancelUpdate() { root.updConfirm = false; }
+
     function applyUpdate() {
         if (root.updBusy) return;
+        root.updConfirm = false;
         root.updBusy = true;
         root.updError = "";
         root.updStep = "download";
@@ -1191,6 +1205,7 @@ PanelWindow {
             else if (k === "current") root.updCurrent = v;
             else if (k === "step")    root.updStep = v;
             else if (k === "error")   root.updError = v;
+            else if (k === "long")    root.updLong = v === "1";
             else if (k === "dl")      root.updDownload(parseInt(v, 10) || 0);
             else if (k === "missing")  root.missingDeps = v;
             else if (k === "obsolete") root.obsoleteDeps = v;
@@ -1226,6 +1241,7 @@ PanelWindow {
         }
         onExited: code => {
             root.updBusy = false;
+            root.updConfirm = false;
             root.endBusy();
             if (code !== 0 && root.updError.length === 0)
                 root.updError = "failed";

@@ -1,6 +1,7 @@
 package update
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -25,6 +26,8 @@ const (
 
 var (
 	installedFile = "/etc/nixriot/VERSION"
+	errorFile     = "/var/lib/nixriot/update-error.txt"
+	flakeLockFile = "/etc/nixriot/flake.lock"
 	httpClient    = &http.Client{Timeout: 10 * time.Second}
 	sleepFn       = time.Sleep
 )
@@ -163,6 +166,24 @@ func firstSubject(changelog, version string) string {
 	return ""
 }
 
+type lockNode struct {
+	Locked struct {
+		Rev string `json:"rev"`
+	} `json:"locked"`
+}
+
+type lockFile struct {
+	Nodes map[string]lockNode `json:"nodes"`
+}
+
+func nixpkgsRev(data string) string {
+	var lock lockFile
+	if err := json.Unmarshal([]byte(data), &lock); err != nil {
+		return ""
+	}
+	return lock.Nodes["nixpkgs"].Locked.Rev
+}
+
 func check() error {
 	installed := readInstalled()
 
@@ -197,20 +218,43 @@ func check() error {
 	if body, ok := fetch("CHANGELOG.md"); ok {
 		subject = firstSubject(body, available)
 	}
+	long := false
+	if local, err := os.ReadFile(flakeLockFile); err == nil {
+		if remote, ok := fetch("flake.lock"); ok {
+			localRev := nixpkgsRev(string(local))
+			remoteRev := nixpkgsRev(remote)
+			long = localRev != "" && remoteRev != "" && localRev != remoteRev
+		}
+	}
 
 	emit("current", installed)
 	emit("latest", available)
 	if subject != "" {
 		emit("subject", subject)
 	}
+	if long {
+		emit("long", "1")
+	}
 	emit("status", "behind")
 	return nil
+}
+
+func serviceError() string {
+	data, err := os.ReadFile(errorFile)
+	if err != nil {
+		return "install"
+	}
+	msg := strings.Join(strings.Fields(string(data)), " ")
+	if msg == "" {
+		return "install"
+	}
+	return msg
 }
 
 func apply() error {
 	emit("step", "download")
 	if err := exec.Command("systemctl", "start", service).Run(); err != nil {
-		emit("error", "install")
+		emit("error", serviceError())
 		return &exitError{code: 1}
 	}
 	sleepFn(time.Second)
@@ -222,7 +266,7 @@ func apply() error {
 		sleepFn(time.Second)
 	}
 	if err := exec.Command("systemctl", "is-failed", "--quiet", service).Run(); err == nil {
-		emit("error", "install")
+		emit("error", serviceError())
 		return &exitError{code: 1}
 	}
 	emit("step", "done")

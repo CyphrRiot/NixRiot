@@ -39,6 +39,10 @@ ColumnLayout {
     Connections {
         target: page.sys
         function onUpdateAvailableChanged() { page.focusDefault(); }
+        function onUpdConfirmChanged() {
+            if (page.sys.updConfirm) continueUpdBtn.forceActiveFocus();
+            else page.focusDefault();
+        }
     }
 
     Rectangle {
@@ -202,12 +206,12 @@ ColumnLayout {
                 Layout.preferredWidth: Math.max(120, updRow.implicitWidth + 24)
                 Layout.preferredHeight: 32
                 radius: 10
-                visible: page.sys.updateAvailable || page.sys.updBusy
+                visible: (page.sys.updateAvailable || page.sys.updBusy) && !page.sys.updConfirm
                 opacity: page.sys.updBusy ? 0.6 : 1
                 activeFocusOnTab: true
-                Keys.onSpacePressed: if (!page.sys.updBusy) page.sys.applyUpdate()
-                Keys.onReturnPressed: if (!page.sys.updBusy) page.sys.applyUpdate()
-                Keys.onEnterPressed: if (!page.sys.updBusy) page.sys.applyUpdate()
+                Keys.onSpacePressed: if (!page.sys.updBusy) page.sys.requestUpdate()
+                Keys.onReturnPressed: if (!page.sys.updBusy) page.sys.requestUpdate()
+                Keys.onEnterPressed: if (!page.sys.updBusy) page.sys.requestUpdate()
                 color: updMa.containsMouse && !page.sys.updBusy
                        ? Qt.rgba(page.sys.colOn.r, page.sys.colOn.g, page.sys.colOn.b, 0.34)
                        : Qt.rgba(page.sys.colOn.r, page.sys.colOn.g, page.sys.colOn.b, 0.22)
@@ -227,7 +231,99 @@ ColumnLayout {
                     hoverEnabled: true
                     enabled: !page.sys.updBusy
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: page.sys.applyUpdate()
+                    onClicked: page.sys.requestUpdate()
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            visible: page.sys.updConfirm
+            implicitHeight: warnCol.implicitHeight + 28
+            radius: 14
+            color: Qt.rgba(page.sys.colWarn.r, page.sys.colWarn.g, page.sys.colWarn.b, 0.12)
+            border.width: 1
+            border.color: Qt.rgba(page.sys.colWarn.r, page.sys.colWarn.g, page.sys.colWarn.b, 0.45)
+
+            ColumnLayout {
+                id: warnCol
+                anchors.fill: parent
+                anchors.margins: 14
+                spacing: 10
+
+                Text {
+                    Layout.fillWidth: true
+                    text: page.sys.tr("This update moves nixpkgs and can rebuild firmware, kernels, and large packages. It may take 10+ minutes on this machine and much longer on older systems. Keep it powered and awake.")
+                    color: page.sys.colFg
+                    wrapMode: Text.WordWrap
+                    font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 3 }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    Item { Layout.fillWidth: true }
+
+                    Rectangle {
+                        id: cancelUpdBtn
+                        Layout.preferredWidth: 96
+                        Layout.preferredHeight: 32
+                        radius: 10
+                        activeFocusOnTab: true
+                        Keys.onSpacePressed: page.sys.cancelUpdate()
+                        Keys.onReturnPressed: page.sys.cancelUpdate()
+                        Keys.onEnterPressed: page.sys.cancelUpdate()
+                        color: cancelUpdMa.containsMouse
+                               ? Qt.rgba(page.sys.colFg.r, page.sys.colFg.g, page.sys.colFg.b, 0.14)
+                               : Qt.rgba(page.sys.colFg.r, page.sys.colFg.g, page.sys.colFg.b, 0.06)
+                        border.width: activeFocus ? 2 : 0
+                        border.color: page.sys.colOn
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: page.sys.tr("Cancel")
+                            color: page.sys.colMuted
+                            font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 3 }
+                        }
+                        MouseArea {
+                            id: cancelUpdMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: page.sys.cancelUpdate()
+                        }
+                    }
+
+                    Rectangle {
+                        id: continueUpdBtn
+                        Layout.preferredWidth: 112
+                        Layout.preferredHeight: 32
+                        radius: 10
+                        activeFocusOnTab: true
+                        Keys.onSpacePressed: page.sys.applyUpdate()
+                        Keys.onReturnPressed: page.sys.applyUpdate()
+                        Keys.onEnterPressed: page.sys.applyUpdate()
+                        color: continueUpdMa.containsMouse
+                               ? Qt.rgba(page.sys.colOn.r, page.sys.colOn.g, page.sys.colOn.b, 0.34)
+                               : Qt.rgba(page.sys.colOn.r, page.sys.colOn.g, page.sys.colOn.b, 0.22)
+                        border.width: activeFocus ? 2 : 1
+                        border.color: page.sys.colOn
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: page.sys.tr("Continue")
+                            color: page.sys.colFg
+                            font { family: page.sys.fontBody; pixelSize: page.sys.fontSize - 3; bold: true }
+                        }
+                        MouseArea {
+                            id: continueUpdMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: page.sys.applyUpdate()
+                        }
+                    }
                 }
             }
         }

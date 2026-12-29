@@ -22,11 +22,19 @@ let
     dir="${statusDir}"
     status="$dir/status.json"
     notes="$dir/release-notes.txt"
+    errfile="$dir/update-error.txt"
     repo="''${NIXRIOT_REPO:-${cfg.remoteRepo}}"
     raw="https://raw.githubusercontent.com/$repo/main"
 
     installed_rev() {
       sed 's/-dirty$//' /etc/nixriot-revision 2>/dev/null || echo unknown
+    }
+
+    fail() {
+      printf '%s\n' "$1" > "$errfile" 2>/dev/null || true
+      chmod 644 "$errfile" 2>/dev/null || true
+      echo "$1" >&2
+      exit 1
     }
 
     case "''${1:-check}" in
@@ -50,6 +58,7 @@ let
         # A switch that was interrupted leaves its transient unit behind, and a
         # retry then fails to start one under the same name.
         systemctl stop nixos-rebuild-switch-to-configuration.service >/dev/null 2>&1 || true
+        rm -f "$errfile"
 
         old=$(installed_rev)
         oldver=$(tr -d ' \n' < /etc/nixriot/VERSION 2>/dev/null) || oldver=unknown
@@ -70,18 +79,15 @@ let
 
         ver=$(tr -d ' \n' < "$tmp/VERSION")
         if ! git -C "$tmp" fetch --quiet --depth 1 origin "refs/tags/v$ver:refs/tags/v$ver"; then
-          echo "v$ver is not on GitHub; nothing was installed." >&2
-          exit 1
+          fail "v$ver is not on GitHub; nothing was installed."
         fi
         if [ "''${NIXRIOT_VERIFY:-1}" != 0 ]; then
           if [ ! -s "$previous/allowed_signers" ]; then
-            echo "The running tree has no allowed_signers, so v$ver cannot be verified." >&2
             echo "To install it anyway: sudo env NIXRIOT_VERIFY=0 nixriot-update apply" >&2
-            exit 1
+            fail "The running tree has no allowed_signers, so v$ver cannot be verified."
           fi
           if ! git -C "$tmp" -c gpg.ssh.allowedSignersFile="$previous/allowed_signers" verify-tag "v$ver"; then
-            echo "v$ver is not signed by a trusted key. Nothing was installed." >&2
-            exit 1
+            fail "v$ver is not signed by a trusted key. Nothing was installed."
           fi
         else
           echo "NIXRIOT_VERIFY=0: installing v$ver without checking its signature." >&2
@@ -94,9 +100,8 @@ let
         if [ "$oldver" != unknown ] && [ "$ver" != "$oldver" ] \
            && [ "$(printf '%s\n%s\n' "$ver" "$oldver" | sort -V | head -1)" = "$ver" ]; then
           if [ "''${NIXRIOT_ALLOW_DOWNGRADE:-0}" != 1 ]; then
-            echo "v$ver is older than the installed v$oldver; refusing to downgrade." >&2
             echo "To force it: sudo env NIXRIOT_ALLOW_DOWNGRADE=1 nixriot-update apply" >&2
-            exit 1
+            fail "v$ver is older than the installed v$oldver; refusing to downgrade."
           fi
           echo "NIXRIOT_ALLOW_DOWNGRADE=1: installing v$ver over v$oldver." >&2
         fi
@@ -111,10 +116,9 @@ let
         local_nix="/etc/nixriot/hosts/installed/local.nix"
         if ! grep -q 'nixriotUser' "$local_nix" 2>/dev/null \
                 || grep -q 'CHANGEME' "$local_nix" 2>/dev/null; then
-          echo "local.nix is missing a real user; restoring the previous tree." >&2
           rsync -a --delete "$previous/" /etc/nixriot/
           chmod 755 /etc/nixriot
-          exit 1
+          fail "local.nix is missing a real user; the previous tree was restored."
         fi
 
         echo "Pruning old generations."
@@ -133,20 +137,25 @@ let
         free_kb=$(df -Pk /nix/store | awk 'NR == 2 { print $4 }')
         free_kb=''${free_kb:-0}
         if [ "$need_kb" -gt 0 ] && [ "$free_kb" -lt "$need_kb" ]; then
-          echo "The new system needs about $((need_kb / 1024)) MiB on /nix/store; $((free_kb / 1024)) MiB is free." >&2
           echo "Free space first: sudo nix-collect-garbage -d" >&2
           rsync -a --delete "$previous/" /etc/nixriot/
           chmod 755 /etc/nixriot
-          exit 1
+          fail "The new system needs about $((need_kb / 1024)) MiB on /nix/store; $((free_kb / 1024)) MiB is free."
         fi
 
         # Evaluate and build before activating. A broken tree fails here, on
         # the running system, not after the display manager changes.
-        if ! ( cd "$tmp" && nixos-rebuild build --flake /etc/nixriot#installed ); then
-          echo "The new tree does not build; restoring the previous tree." >&2
+        buildlog="$tmp/build.log"
+        if ! ( cd "$tmp" && nixos-rebuild build --flake /etc/nixriot#installed ) 2>&1 | tee "$buildlog"; then
+          err=$(awk '
+            /^error: / && msg == "" { msg = $0; sub(/^error: /, "", msg) }
+            /^[[:space:]]*Reason: / && msg != "" && reason == "" { reason = $0; sub(/^[[:space:]]*Reason: /, "", reason) }
+            END { if (reason != "") msg = msg " " reason; print msg }
+          ' "$buildlog")
+          [ -n "$err" ] || err="The new tree does not build."
           rsync -a --delete "$previous/" /etc/nixriot/
           chmod 755 /etc/nixriot
-          exit 1
+          fail "$err"
         fi
 
         if [ -r /etc/nixriot/CHANGELOG.md ] && [ -n "$oldver" ] && [ "$oldver" != unknown ]; then
@@ -167,11 +176,18 @@ let
         # Apply live. The display manager is configured not to restart on a
         # switch, so the session survives. Kernel and initrd changes load on
         # the next normal reboot.
-        if ! nixos-rebuild switch --flake /etc/nixriot#installed; then
-          echo "The switch failed. The previous generation is still bootable:" >&2
+        switchlog="$tmp/switch.log"
+        if ! nixos-rebuild switch --flake /etc/nixriot#installed 2>&1 | tee "$switchlog"; then
+          echo "The previous generation is still bootable:" >&2
           echo "  sudo nixos-rebuild switch --rollback" >&2
           echo "  previous tree: $previous" >&2
-          exit 1
+          err=$(awk '
+            /^error: / && msg == "" { msg = $0; sub(/^error: /, "", msg) }
+            /^[[:space:]]*Reason: / && msg != "" && reason == "" { reason = $0; sub(/^[[:space:]]*Reason: /, "", reason) }
+            END { if (reason != "") msg = msg " " reason; print msg }
+          ' "$switchlog")
+          [ -n "$err" ] || err="The switch failed. The previous generation is still bootable."
+          fail "$err"
         fi
 
         printf '%s\n' "$rev" > /etc/nixriot-revision

@@ -82,8 +82,39 @@ let
       MimeType=inode/directory;
     '';
   };
+
+  footclientBin = pkgs.writeShellScriptBin "footclient" ''
+    uid=$(${pkgs.coreutils}/bin/id -u)
+    sock="''${XDG_RUNTIME_DIR:-/run/user/$uid}/foot-''${WAYLAND_DISPLAY:-wayland-1}.sock"
+    server="${pkgs.foot}/bin/foot"
+    client="${pkgs.foot}/bin/footclient"
+    new_server=0
+    old_server=0
+    for pid in $(${pkgs.procps}/bin/pgrep -u "$uid" -x foot 2>/dev/null || true); do
+      exe=$(${pkgs.coreutils}/bin/readlink -f "/proc/$pid/exe" 2>/dev/null || true)
+      cmd=$(${pkgs.coreutils}/bin/tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)
+      case "$cmd" in
+        *--server*)
+          if [ "$exe" = "$server" ]; then new_server=1; else old_server=1; fi
+          ;;
+      esac
+    done
+    if [ "$new_server" = 0 ] && [ -n "''${WAYLAND_DISPLAY:-}" ] \
+       && { [ "$old_server" = 1 ] || [ ! -S "$sock" ]; }; then
+      ${pkgs.coreutils}/bin/rm -f "$sock"
+      ${pkgs.util-linux}/bin/setsid -f "$server" --server="$sock" </dev/null >/dev/null 2>&1
+      i=0
+      while [ ! -S "$sock" ] && [ "$i" -lt 40 ]; do
+        ${pkgs.coreutils}/bin/sleep 0.05
+        i=$((i + 1))
+      done
+    fi
+    exec "$client" "$@"
+  '';
 in
 {
+  home.packages = [ footclientBin ];
+
   xdg.dataFile = {
     "applications/panacea-media.desktop" = mediaDesktop;
     "applications/panacea-files.desktop" = filesDesktop;

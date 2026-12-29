@@ -24,7 +24,7 @@ ColumnLayout {
         { key: "transmission", name: "Transmission", sub: "BitTorrent client." },
         { key: "monero",       name: "Monero",      sub: "Monero GUI wallet." },
         { key: "bitcoin",      name: "Bitcoin",     sub: "Bitcoin Core and Bitcoin Qt." },
-        { key: "claude",       name: "Claude Code", sub: "Anthropic's command-line agent." },
+        { key: "telegram",     name: "Telegram",    sub: "Telegram Desktop messaging client." },
         { key: "signal",       name: "Signal",      sub: "Signal Desktop. About 700 MB with Electron." },
         { key: "opencode",     name: "OpenCode",     sub: "The OpenCode coding agent." },
         { key: "games",        name: "Games",       sub: "SuperTux, OpenTTD, Cataclysm-DDA, Endless Sky, Angband, Brogue." }
@@ -145,6 +145,13 @@ ColumnLayout {
         return Array.isArray(list) ? list : [];
     }
 
+    function featureInstalled(key) {
+        if (page.installed[key] === true) return true;
+        if (key === "telegram")
+            return page.installedPackages().indexOf("telegram-desktop") >= 0;
+        return false;
+    }
+
     function setPackage(name, add) {
         pStart.command = ["systemctl", "start",
                           "nixriot-features@" + name + "-" + (add ? "add" : "remove") + ".service"];
@@ -198,10 +205,10 @@ ColumnLayout {
                           ? (page.status.action === "on"
                              ? page.sys.tr("Installing…")
                              : page.sys.tr("Removing…"))
-                          : page.installed[modelData.key] ? page.sys.tr("Remove") : page.sys.tr("Install")
-                    primary: !page.installed[modelData.key]
+                          : page.featureInstalled(modelData.key) ? page.sys.tr("Remove") : page.sys.tr("Install")
+                    primary: !page.featureInstalled(modelData.key)
                     enabled: !page.busy
-                    onClicked: page.setFeature(modelData.key, !page.installed[modelData.key])
+                    onClicked: page.setFeature(modelData.key, !page.featureInstalled(modelData.key))
                 }
             }
         }
@@ -258,7 +265,9 @@ ColumnLayout {
         SetLabel {
             sys: page.sys
             text: page.busy
-                  ? page.sys.tr("Installing") + " " + page.status.feature
+                  ? (page.status.action === "on" || page.status.action === "add"
+                     ? page.sys.tr("Installing")
+                     : page.sys.tr("Removing")) + " " + page.status.feature
                   : page.status.step === "failed"
                     ? page.sys.tr("Failed")
                     : page.sys.tr("Done")

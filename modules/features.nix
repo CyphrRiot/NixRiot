@@ -47,7 +47,7 @@ let
     case "$action" in
       on|off)
         case "$feature" in
-          office|games|transmission|monero|bitcoin|claude|ssh|signal|opencode) ;;
+          office|games|transmission|monero|bitcoin|claude|ssh|signal|telegram|opencode) ;;
           *) echo "unknown feature: $feature" >&2; exit 1 ;;
         esac
         ;;
@@ -63,7 +63,7 @@ let
     esac
 
     if [ ! -f "$state" ]; then
-      echo '{"office":false,"games":false,"transmission":true,"monero":false,"bitcoin":false,"claude":false,"ssh":false,"signal":false,"opencode":false,"packages":[]}' > "$state"
+      echo '{"office":false,"games":false,"transmission":true,"monero":false,"bitcoin":false,"claude":false,"ssh":false,"signal":false,"telegram":false,"opencode":false,"packages":[]}' > "$state"
     fi
 
     desired="$state.desired"
@@ -73,6 +73,11 @@ let
       add)    jq --arg n "$feature" '.packages = ((.packages // []) + [$n] | unique)' "$state" > "$desired" ;;
       remove) jq --arg n "$feature" '.packages = ((.packages // []) - [$n])' "$state" > "$desired" ;;
     esac
+
+    if [ "$feature" = "telegram" ] && { [ "$action" = "on" ] || [ "$action" = "off" ]; }; then
+      jq '.packages = ((.packages // []) - ["telegram-desktop"])' "$desired" > "$desired.tmp"
+      mv "$desired.tmp" "$desired"
+    fi
 
     status_write "{\"busy\":true,\"feature\":\"$feature\",\"action\":\"$action\",\"step\":\"write\"}"
 
@@ -84,6 +89,7 @@ let
     chown root:root "$features"
     chmod 644 "$features"
 
+    systemctl stop nixos-rebuild-switch-to-configuration.service >/dev/null 2>&1 || true
     status_write "{\"busy\":true,\"feature\":\"$feature\",\"action\":\"$action\",\"step\":\"build\"}"
     if ! nixos-rebuild switch --flake /etc/nixriot#installed; then
       {
@@ -121,6 +127,7 @@ in
       games = cfg.games;
       transmission = cfg.media.transmission;
       signal = cfg.signal;
+      telegram = cfg.telegram;
       opencode = cfg.opencode;
       claude = cfg.claude;
       ssh = cfg.ssh;
@@ -156,6 +163,7 @@ in
 
     systemd.services."nixriot-features@" = {
       description = "Install or remove optional NixRiot features";
+      restartIfChanged = false;
       serviceConfig = {
         Type = "oneshot";
         ExecStart = "${nixriot-features}/bin/nixriot-features apply %i";

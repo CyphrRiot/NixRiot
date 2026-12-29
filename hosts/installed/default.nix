@@ -11,6 +11,7 @@ let
     // lib.optionalAttrs (features ? transmission) { media.transmission = features.transmission; }
     // lib.optionalAttrs (features ? ssh) { ssh = features.ssh; }
     // lib.optionalAttrs (features ? signal) { signal = features.signal; }
+    // lib.optionalAttrs (features ? telegram) { telegram = features.telegram; }
     // lib.optionalAttrs (features ? opencode) { opencode = features.opencode; }
     // lib.optionalAttrs (!(features ? opencode) && features ? crush) { opencode = features.crush; }
     // lib.optionalAttrs

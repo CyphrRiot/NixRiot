@@ -120,6 +120,8 @@ in
 
     signal = lib.mkEnableOption "Signal Desktop";
 
+    telegram = lib.mkEnableOption "Telegram Desktop";
+
     opencode = lib.mkEnableOption "the OpenCode coding agent";
 
     mullvad = lib.mkOption {

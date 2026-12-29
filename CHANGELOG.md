@@ -2,13 +2,21 @@
 
 ## Unreleased
 
-## 5.13
+## 5.14
+
+> 🖥️ The old server kept its windows, the new server took the grid, and the failed build finally printed its own name instead of hiding behind a red shrug.
 
 > 🎭 Remember, remember, the 96 percent. The boot tree grows its branches, Firefox slips on a Guy Fawkes mask, and the disk alarm stops shouting at ninety.
 
+- Update failures now show the real build error, and terminal launches survive an in-place foot update.
+
+- The updater records the first build or switch error in `/var/lib/nixriot/update-error.txt`, `nixriot update apply` passes it through, and the Update panel prints it instead of hiding behind "The installer failed".
+
+- `footclient` now handles a `foot --server` left over from an older generation: it starts a fresh server from the new foot binary on a clean socket and leaves existing terminal windows running, so `SUPER + ENTER` and `SUPER + SHIFT + ENTER` keep working after updates that bump foot.
+
 - Installed systems now boot through bootvine: a live tree of systemd jobs on the console from the initrd through the switch to the real root, with failed units explaining themselves from their last journal lines, a LUKS passphrase prompt drawn over the tree, and the tree returning for hibernation resume and shutdown. The installer ISO keeps its plain text console.
 
-- The Files disk meter shows the raw used share again, so the root disk reads 90%, and the danger color now waits until 96% instead of firing just past 90%.
+- The Files disk meter counts used space against the whole filesystem again, and the danger color now waits until 96% instead of firing just past 90%.
 
 - SUPER + D gains a Firefox private row: monochrome Firefox glyph in front, Guy Fawkes mask behind the name, `firefox --private-window` underneath; searching private or incognito finds it.
 
