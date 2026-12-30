@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 5.18
+
+> 📐 The filing cabinet was six feet wide and knee high, so the papers lived in a mailbox. Now it stands tall and narrow like a cabinet should.
+
+- The Files page is narrower and taller: 960 px wide instead of 78% of the screen, and 88% of screen height instead of the content-capped 72% stage, so a folder with many files shows about four more rows at once.
+
+- The optional File manager as a window opens with the same 960-wide, 88%-tall proportions.
+
 ## 5.17
 
 > 🫥 Nobody ever showed up to the magic workspace, so the workspace and its doorknob left without a forwarding address.

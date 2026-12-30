@@ -2241,7 +2241,7 @@ PanelWindow {
 
     property bool wideSettings: false
     readonly property int settingsW: {
-        var want = page === "files" ? Math.round((screen ? screen.width : 1920) * 0.78)
+        var want = page === "files" ? 960
                  : page === "media" ? Math.round((screen ? screen.width : 1920) * 0.72)
                  : (wideSettings ? 1300 : 1040);
         var lim = (screen ? screen.width : 1920) - 80;
@@ -5011,9 +5011,11 @@ PanelWindow {
         readonly property bool stagePage: root.page === "files" || root.page === "media"
         readonly property real targetH: inlineSettings && root.page === "settings" ? settingsPanelH
                 : (root.expanded && !root.cfg.pillKeepVisible)
-                  ? Math.min(contentH, stagePage
-                                   ? Math.max(root.cfg.expandedH, Math.round(root.height * 0.72))
-                                   : root.cfg.expandedH)
+                  ? (root.page === "files"
+                     ? Math.round(root.height * 0.88)
+                     : Math.min(contentH, stagePage
+                                      ? Math.max(root.cfg.expandedH, Math.round(root.height * 0.72))
+                                      : root.cfg.expandedH))
                 : root.pillSide ? idleLen
                                 : idleThick
         height: Math.min(targetH, root.height - root.gap * 2)
@@ -6860,6 +6862,7 @@ PanelWindow {
 
         readonly property real detachedTargetH:
             root.page === "settings" ? capsule.settingsPanelH
+            : root.page === "files" ? Math.round(root.height * 0.88)
             : Math.min(capsule.contentH, capsule.stagePage
                                       ? Math.max(root.cfg.expandedH, Math.round(root.height * 0.72))
                                       : root.cfg.expandedH)
@@ -7503,6 +7506,8 @@ Instantiator {
         required property var model
         title: "NixRiot · " + root.tr("File manager")
         color: root.colBg
+        width: Math.min(960, (root.screen ? root.screen.width : 1920) - 100)
+        height: Math.round((root.screen ? root.screen.height : 1080) * 0.88)
         minimumSize.width: 720
         minimumSize.height: 460
         visible: true
