@@ -520,7 +520,6 @@ ColumnLayout {
                     label: page.sys.tr("Move to workspace") + " " + (index + 1)
                 }
             }
-            BindRow { bindId: "specialWorkspace"; label: page.sys.tr("Scratchpad") }
             BindRow { bindId: "packWorkspaces";   label: page.sys.tr("Pack workspaces") }
         }
     }

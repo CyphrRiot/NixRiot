@@ -204,7 +204,6 @@ for i = 1, 10 do
     B("workspace" .. i, mainMod .. " + " .. key, hl.dsp.focus({ workspace = i}))
     B("moveWorkspace" .. i, mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
-B("specialWorkspace", mainMod .. " + S",     hl.dsp.workspace.toggle_special("magic"))
 B("workspaceNext", mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 B("workspacePrevious", mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 

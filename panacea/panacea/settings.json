@@ -79,7 +79,6 @@
     "bind_pillWifi": "SUPER + SHIFT + W",
     "bind_screenOff": "SUPER + SHIFT + F12",
     "bind_screenshot": "SUPER + SHIFT + S",
-    "bind_specialWorkspace": "SUPER + S",
     "bind_terminal": "SUPER + Return",
     "bind_processViewer": "SUPER + T",
     "bind_opencode": "SUPER + C",

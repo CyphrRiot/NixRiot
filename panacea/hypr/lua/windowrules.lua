@@ -94,15 +94,6 @@ hl.window_rule({
     center = true,
 })
 
-hl.window_rule({
-    name  = "spotify",
-    match = { class = "^(Spotify|spotify)$" },
-    float = true,
-    size  = "800 600",
-    center = true,
-    workspace = "special:magic silent",
-})
-
 -- The terminal now tiles like an ordinary window: the first fills the screen,
 -- the second sits beside it (dwindle layout). The old rule forced it to float
 -- at 850x650 in the centre.

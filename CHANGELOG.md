@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 5.17
+
+> 🫥 Nobody ever showed up to the magic workspace, so the workspace and its doorknob left without a forwarding address.
+
+- Spotify is gone from NixRiot: the floating 800x600 window rule and its hidden `special:magic` assignment are removed, and the audio mixer no longer carries an unused Spotify stream icon.
+
+- `SUPER + S` no longer toggles the empty `magic` special workspace: the binding is removed from Hyprland, the Settings keyboard list, the default key map, `settings.json`, and the README shortcut table.
+
 ## 5.16
 
 > 🌀 The Spacing Guild folded every glyph into the same box and every label onto the same pixel. Windows travelers now get Rufus, with DD mode waiting if ISO mode folds wrong.

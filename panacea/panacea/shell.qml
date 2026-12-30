@@ -305,7 +305,6 @@ PanelWindow {
         screenOff:      "SUPER + SHIFT + F12",
         packWorkspaces: "SUPER + SHIFT + A",
         emptyWorkspace: "SUPER + Space",
-        specialWorkspace: "SUPER + S",
         lockScreen:     "SUPER + L",
         workspace1: "SUPER + 1",
         workspace2: "SUPER + 2",

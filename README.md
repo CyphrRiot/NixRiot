@@ -450,7 +450,6 @@ another application land in the same view.
 | `SUPER + 1..0` | Focus workspace |
 | `SUPER + SHIFT + 1..0` | Move window to workspace |
 | `SUPER + Space` | First empty workspace |
-| `SUPER + S` | Special workspace `magic` (scratchpad, toggle) |
 | `SUPER + arrows` | Focus window |
 | `SUPER + SHIFT + arrows` | Move window |
 | `ALT + arrows` | Resize window |
