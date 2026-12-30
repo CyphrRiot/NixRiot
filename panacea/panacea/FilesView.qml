@@ -111,6 +111,7 @@ Item {
                 places.append({ pKey: p[0], pPath: p[1], pLabel: p[2] });
             }
         }
+        onRunningChanged: if (!running) view.appendPinnedPlaces()
     }
 
     Process {
@@ -506,6 +507,59 @@ Item {
             case "root":      return view.sys.tr("System");
         }
         return fallback;
+    }
+
+    function pinnedPaths() {
+        var raw = String(view.sys.cfg.filesPinned || "[]");
+        var arr = [];
+        try { arr = JSON.parse(raw); } catch (e) { arr = []; }
+        if (!Array.isArray(arr)) return [];
+        var out = [];
+        for (var i = 0; i < arr.length; i++) {
+            var p = String(arr[i] || "");
+            if (p.length && out.indexOf(p) === -1) out.push(p);
+        }
+        return out;
+    }
+    function savePinned(arr) {
+        view.sys.cfg.filesPinned = JSON.stringify(arr);
+        view.sys.saveCfg();
+    }
+    function isPinned(path) {
+        return view.pinnedPaths().indexOf(String(path)) !== -1;
+    }
+    function sidebarHasPath(path) {
+        var p = String(path);
+        for (var i = 0; i < places.count; i++) {
+            if (String(places.get(i).pPath) === p) return true;
+        }
+        return false;
+    }
+    function appendPinnedPlaces() {
+        var pins = view.pinnedPaths();
+        for (var i = 0; i < pins.length; i++) {
+            var p = pins[i];
+            if (view.sidebarHasPath(p)) continue;
+            places.append({ pKey: "pin", pPath: p, pLabel: view.baseName(p) || p });
+        }
+    }
+    function pinPath(path) {
+        var p = String(path || "");
+        if (p.charAt(0) !== "/" || view.sidebarHasPath(p)) return;
+        var arr = view.pinnedPaths();
+        arr.push(p);
+        view.savePinned(arr);
+        view.loadPlaces();
+    }
+    function unpinPath(path) {
+        var p = String(path || "");
+        var arr = view.pinnedPaths();
+        var out = [];
+        for (var i = 0; i < arr.length; i++) {
+            if (arr[i] !== p) out.push(arr[i]);
+        }
+        view.savePinned(out);
+        view.loadPlaces();
     }
 
     function startOp(args, note) {
@@ -1331,7 +1385,8 @@ Item {
                                         : place.model.pKey === "documents" ? 0xF0219
                                         : place.model.pKey === "trash" ? 0xF0A79
                                         : place.model.pKey === "root" ? 0xF02CA
-                                                                      : 0xF024B)
+                                        : place.model.pKey === "pin" ? 0xF0403
+                                                                     : 0xF024B)
                                 color: place.active ? view.sys.colOn : view.sys.colMuted
                                 fontFam: view.sys.fontFam
                                 size: 16
@@ -1364,9 +1419,13 @@ Item {
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: mouse => {
                                 if (mouse.button === Qt.RightButton) {
-                                    if (place.model.pKey !== "trash") return;
                                     var p = mapToItem(view, mouse.x, mouse.y);
-                                    view.openMenu("", true, p.x, p.y, "trash");
+                                    if (place.model.pKey === "trash") {
+                                        view.openMenu("", true, p.x, p.y, "trash");
+                                    } else if (place.model.pKey === "pin") {
+                                        view.clearSelection();
+                                        view.openMenu(place.model.pPath, true, p.x, p.y);
+                                    }
                                     return;
                                 }
                                 view.go(place.model.pPath);
@@ -2443,6 +2502,21 @@ Item {
                 glyph: String.fromCodePoint(0xF0770)
                 label: view.menuIsDir ? view.sys.tr("Open folder") : view.sys.tr("Open")
                 onChosen: view.doOpen(view.menuPath)
+            }
+            MenuItem {
+                visible: view.menuIsDir && view.menuPath.length > 0 && view.selectedCount <= 1
+                         && view.menuKind !== "trash" && view.menuKind !== "disk"
+                         && !view.sidebarHasPath(view.menuPath)
+                glyph: String.fromCodePoint(0xF0403)
+                label: view.sys.tr("Pin to Sidebar")
+                onChosen: { view.closeMenu(); view.pinPath(view.menuPath); }
+            }
+            MenuItem {
+                visible: view.isPinned(view.menuPath)
+                         && view.menuKind !== "trash" && view.menuKind !== "disk"
+                glyph: String.fromCodePoint(0xF0404)
+                label: view.sys.tr("Remove from Sidebar")
+                onChosen: { view.closeMenu(); view.unpinPath(view.menuPath); }
             }
             MenuItem {
                 visible: view.menuPath.length > 0 && !view.menuIsDir && view.selectedCount <= 1

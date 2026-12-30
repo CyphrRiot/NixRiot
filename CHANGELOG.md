@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 5.19
+
+> 📌 The sidebar stopped being a fixed menu and started taking requests. A pin holds one folder, remembers it through a reboot, and lets go on a right-click.
+
+- Folders shown in Files can now be pinned to the left sidebar from the right-click menu, and pinned rows can be removed the same way; the list is saved in `settings.json` and survives restarts.
+
+- Pinned entries sit below the built-in places with a pin glyph, skip directories already in the sidebar, and right-clicking a pinned row opens the normal folder menu with Remove from Sidebar added.
+
 ## 5.18
 
 > 📐 The filing cabinet was six feet wide and knee high, so the papers lived in a mailbox. Now it stands tall and narrow like a cabinet should.

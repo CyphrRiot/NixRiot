@@ -158,6 +158,7 @@ PanelWindow {
             // when recognising a file matters more than reading numbers about
             // it. The switch sits next to search and the choice is remembered.
             property string filesMode: "list"
+            property string filesPinned: "[]"
 
             // Digital vibrance, on the same scale as the NVIDIA panel: 50
             // means as-is, 100 means maximum. On Wayland the nvidia-settings
@@ -423,7 +424,7 @@ PanelWindow {
         clockTz: "auto",
         notifDnd: false, notifTimeout: 5000, notifCritTimeout: 0, notifPreview: true,
         lockBlur: 32, lockHint: "", lockMinutes: 15, blankScreen: true,
-        ccLayout: "", filesWindow: false, filesHidden: true, filesMode: "list",
+        ccLayout: "", filesWindow: false, filesHidden: true, filesMode: "list", filesPinned: "[]",
         vaultCapture: false,
         vibrance: 50, mouseSens: 0, mouseRaw: false,
         winGapsIn: 0, winGapsOut: 0, winBorderSize: 1, winRounding: 8, winRoundingPower: 4,
