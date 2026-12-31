@@ -16,8 +16,9 @@ FocusScope {
     readonly property string path: sys.mediaPath
     readonly property string fileName: String(path).split("/").pop()
     readonly property string ext: String(fileName).split(".").pop().toLowerCase()
-    readonly property bool isVideo: ["mp4", "mkv", "webm", "mov", "avi", "m4v", "wmv", "flv",
-                                     "mpg", "mpeg", "ts"].indexOf(ext) >= 0
+    readonly property var videoExts: ["mp4", "mkv", "webm", "mov", "avi", "m4v", "wmv", "flv",
+                                      "mpg", "mpeg", "ts"]
+    readonly property bool isVideo: view.videoExts.indexOf(view.ext) >= 0
     readonly property bool isAnimated: ["gif", "webp", "apng"].indexOf(ext) >= 0
     readonly property var mediaExts: [
         "jpg", "jpeg", "png", "gif", "webp", "apng", "bmp", "tif", "tiff",
@@ -27,6 +28,15 @@ FocusScope {
     ]
     property var playlist: []
     property int playlistIndex: -1
+    readonly property var videoPlaylist: {
+        var list = [];
+        for (var i = 0; i < view.playlist.length; i++) {
+            var p = String(view.playlist[i]);
+            var e = p.split(".").pop().toLowerCase();
+            if (view.videoExts.indexOf(e) >= 0) list.push(p);
+        }
+        return list;
+    }
 
     property real srcW: 0
     property real srcH: 0
@@ -43,6 +53,8 @@ FocusScope {
     focus: true
     Component.onCompleted: { forceActiveFocus(); probe(); loadPlaylist(); }
     onPathChanged: {
+        view.trimIn = 0;
+        view.trimOut = 0;
         probe();
         var i = view.playlist.indexOf(view.path);
         if (i >= 0) view.playlistIndex = i;
@@ -97,6 +109,14 @@ FocusScope {
         if (i >= view.playlist.length) i = 0;
         view.playlistIndex = i;
         view.sys.mediaPath = view.playlist[i];
+    }
+    function stepVideo(d) {
+        var list = view.videoPlaylist;
+        if (list.length < 2) return;
+        var i = list.indexOf(view.path);
+        if (i < 0) return;
+        i = (i + d + list.length) % list.length;
+        view.sys.mediaPath = list[i];
     }
 
     Process {
@@ -177,8 +197,15 @@ FocusScope {
         view.sys.collapse();
     }
     Keys.onPressed: event => {
+        var shift = (event.modifiers & Qt.ShiftModifier) !== 0;
         if (event.key === Qt.Key_Space && view.isVideo) {
             player.playbackState === MediaPlayer.PlayingState ? player.pause() : player.play();
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Left && view.isVideo && shift) {
+            view.stepVideo(-1);
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Right && view.isVideo && shift) {
+            view.stepVideo(1);
             event.accepted = true;
         } else if (event.key === Qt.Key_Left && view.isVideo) {
             player.position = Math.max(0, player.position - 5000);
@@ -424,6 +451,7 @@ FocusScope {
                 source: view.isVideo ? "file://" + view.path : ""
                 videoOutput: vout
                 audioOutput: AudioOutput { id: aout; volume: 0.9 }
+                onSourceChanged: if (view.isVideo) play()
                 onDurationChanged: {
                     if (duration > 0 && view.trimOut <= 0) view.trimOut = duration / 1000;
                 }
@@ -715,6 +743,17 @@ FocusScope {
                     filled: true
                     onPressedAction: player.playbackState === MediaPlayer.PlayingState
                                      ? player.pause() : player.play()
+                }
+
+                Chip {
+                    visible: view.videoPlaylist.length > 1
+                    label: view.sys.tr("Previous Video")
+                    onPicked: view.stepVideo(-1)
+                }
+                Chip {
+                    visible: view.videoPlaylist.length > 1
+                    label: view.sys.tr("Next Video")
+                    onPicked: view.stepVideo(1)
                 }
 
                 Text {

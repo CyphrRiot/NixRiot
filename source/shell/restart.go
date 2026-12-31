@@ -16,7 +16,7 @@ func restartEnv() []string {
 	out := make([]string, 0, len(env))
 	for _, kv := range env {
 		key := strings.SplitN(kv, "=", 2)[0]
-		if key == "PANACEA_SERVICE_PROCESS" || key == "PANACEA_WEBENGINE_READY" {
+		if key == "PANACEA_SERVICE_PROCESS" {
 			continue
 		}
 		out = append(out, kv)
@@ -63,19 +63,12 @@ func restartShell() error {
 	_ = quickshell.Run()
 
 	oldSP, hadSP := os.LookupEnv("PANACEA_SERVICE_PROCESS")
-	oldWE, hadWE := os.LookupEnv("PANACEA_WEBENGINE_READY")
 	_ = os.Unsetenv("PANACEA_SERVICE_PROCESS")
-	_ = os.Unsetenv("PANACEA_WEBENGINE_READY")
 	err := startShell()
 	if hadSP {
 		_ = os.Setenv("PANACEA_SERVICE_PROCESS", oldSP)
 	} else {
 		_ = os.Unsetenv("PANACEA_SERVICE_PROCESS")
-	}
-	if hadWE {
-		_ = os.Setenv("PANACEA_WEBENGINE_READY", oldWE)
-	} else {
-		_ = os.Unsetenv("PANACEA_WEBENGINE_READY")
 	}
 	return err
 }

@@ -53,7 +53,7 @@ printf '%s\n' "$*" >> "$FAKE_HYPR_LOG"
 exit 0
 `)
 	writeLockTool(t, env.bin, "systemctl", `
-printf '%s|%s|%s\n' "$*" "${PANACEA_SERVICE_PROCESS:-unset}" "${PANACEA_WEBENGINE_READY:-unset}" >> "$FAKE_SYS_LOG"
+printf '%s|%s\n' "$*" "${PANACEA_SERVICE_PROCESS:-unset}" >> "$FAKE_SYS_LOG"
 if [ "$1" = "--user" ] && [ "$2" = "cat" ]; then
   [ "$FAKE_CAT_FAIL" = "1" ] && exit 1
   exit 0
@@ -73,7 +73,6 @@ exit 0
 	t.Setenv("HOME", filepath.Join(root, "home"))
 	t.Setenv("HYPRLAND_INSTANCE_SIGNATURE", "test-sig")
 	t.Setenv("PANACEA_SERVICE_PROCESS", "1")
-	t.Setenv("PANACEA_WEBENGINE_READY", "yes")
 	t.Setenv("KEEP_ME", "kept")
 	t.Setenv("FAKE_HYPR_LOG", env.hyprLog)
 	t.Setenv("FAKE_SYS_LOG", env.sysLog)
@@ -103,8 +102,8 @@ func TestShellRestartViaSystemd(t *testing.T) {
 	if got := strings.TrimSpace(readRestartFile(env.hyprLog)); got != "reload" {
 		t.Fatalf("hyprctl log = %q", got)
 	}
-	want := "--user cat panacea-shell.service|unset|unset\n" +
-		"--user restart panacea-shell.service|unset|unset\n"
+	want := "--user cat panacea-shell.service|unset\n" +
+		"--user restart panacea-shell.service|unset\n"
 	if got := readRestartFile(env.sysLog); got != want {
 		t.Fatalf("systemctl log = %q, want %q", got, want)
 	}
@@ -148,9 +147,6 @@ func TestShellRestartFallbackStart(t *testing.T) {
 	if _, exists := envMap["PANACEA_SERVICE_PROCESS"]; exists {
 		t.Fatalf("PANACEA_SERVICE_PROCESS leaked: %v", gotEnv)
 	}
-	if _, exists := envMap["PANACEA_WEBENGINE_READY"]; exists {
-		t.Fatalf("PANACEA_WEBENGINE_READY leaked: %v", gotEnv)
-	}
 	if envMap["KEEP_ME"] != "kept" {
 		t.Fatalf("unrelated env lost: %v", gotEnv)
 	}
@@ -160,9 +156,6 @@ func TestShellRestartFallbackStart(t *testing.T) {
 	wantQS := "kill -p " + filepath.Join(env.conf, "shell.qml")
 	if got := strings.TrimSpace(readRestartFile(env.qsLog)); got != wantQS {
 		t.Fatalf("quickshell log = %q, want %q", got, wantQS)
-	}
-	if sysLog := readRestartFile(env.sysLog); !strings.Contains(sysLog, "--user stop dunst.service|unset|unset") {
-		t.Fatalf("fallback did not stop dunst: %q", sysLog)
 	}
 
 	// No Hyprland signature: hyprctl is skipped, fallback still runs.

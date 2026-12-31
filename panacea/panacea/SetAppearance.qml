@@ -9,7 +9,7 @@ ColumnLayout {
 
     property var sys
     property bool detailsOpen: false
-    property var localeOptions: [{ id: "en", text: "English" }, { id: "tr", text: "Türkçe" }]
+    property var localeOptions: [{ id: "en", text: "English" }]
 
     Process {
         command: ["/run/current-system/sw/bin/nixriot", "locale", "list"]
@@ -59,7 +59,7 @@ ColumnLayout {
         }
         Text {
             Layout.fillWidth: true
-            visible: ["en", "tr"].indexOf(page.sys.languageCode) < 0
+            visible: page.sys.languageCode !== "en"
             text: page.sys.tr("There is no NixRiot interface translation for this language. English is used for now; request a translation in a GitHub issue.")
             color: page.sys.colMuted
             wrapMode: Text.WordWrap

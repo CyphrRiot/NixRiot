@@ -11,29 +11,13 @@ Rectangle {
     //
     Loader {
         id: accentLoader
-        source: "file:///var/lib/panacea/accent.qml"
+        source: "file:///var/lib/nixriot/greeter/accent.qml"
         asynchronous: false
     }
     readonly property color accent:
         accentLoader.item ? accentLoader.item.value : "#c65a47"
 
-    Loader {
-        id: localeLoader
-        source: "file:///var/lib/panacea/locale.qml"
-        asynchronous: false
-    }
-    readonly property var dictTr: ({
-        "Password": "Parola",
-        "Wrong password": "Yanlış parola",
-        "Sleep": "Uyku",
-        "Restart": "Yeniden başlat",
-        "Shut down": "Kapat",
-    })
-    function tr(k) {
-        var language = localeLoader.item ? String(localeLoader.item.lang).split("_")[0] : "en";
-        if (language === "tr" && dictTr[k] !== undefined) return dictTr[k];
-        return k;
-    }
+    function tr(k) { return k; }
     readonly property color fg:
         (accentLoader.item && accentLoader.item.fg !== undefined)
             ? accentLoader.item.fg : "#f2f2f2"
@@ -51,7 +35,7 @@ Rectangle {
         (accentLoader.item && accentLoader.item.bg !== undefined)
             ? accentLoader.item.bg : "#050506"
 
-    readonly property string loginName: userModel.lastUser || "ensi"
+    readonly property string loginName: userModel.lastUser || "user"
     readonly property string nick:
         loginName.charAt(0).toUpperCase() + loginName.slice(1)
 
@@ -74,7 +58,7 @@ Rectangle {
     Image {
         id: wallpaper
         anchors.fill: parent
-        source: "file:///var/lib/panacea/sddm-bg.jpg"
+        source: "file:///var/lib/nixriot/greeter/sddm-bg.jpg"
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         cache: false

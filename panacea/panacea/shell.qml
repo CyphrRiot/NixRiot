@@ -780,32 +780,14 @@ PanelWindow {
         if (changed) root.saveCfg();
     }
 
-    // English is the source text. Turkish is bundled in Translations.qml; every
-    // other system locale falls back to English until a translation is added.
-    readonly property Translations i18n: Translations {}
-
     readonly property string localeId: String(cfg.lang || "en")
     readonly property string languageCode: localeId.split(/[_-]/)[0].toLowerCase()
-    readonly property bool isEn: true
-    function tr(k) {
-        if (root.languageCode === "tr" && i18n.tr[k] !== undefined) return i18n.tr[k];
-        return k;
-    }
+    function tr(k) { return k; }
 
-    Process {
-        id: pGreeterLocale
-        command: ["sh", "-c",
-            "d=/var/lib/panacea; [ -w \"$d\" ] || exit 0; " +
-            "printf 'import QtQuick 2.15\\nQtObject { property string lang: \"%s\" }\\n' " +
-            "\"$1\" > \"$d/locale.qml\" && chmod 644 \"$d/locale.qml\"",
-            "_", root.cfg.lang]
-    }
-    //
-    //
     Process {
         id: pGreeterTheme
         command: ["sh", "-c",
-            "d=/var/lib/panacea; [ -w \"$d\" ] || exit 0; " +
+            "d=/var/lib/nixriot/greeter; [ -w \"$d\" ] || exit 0; " +
             "printf 'import QtQuick 2.15\\nQtObject {\\n" +
             "  property color value: \"%s\"\\n" +
             "  property color fg: \"%s\"\\n" +
@@ -928,13 +910,7 @@ PanelWindow {
         pLocaleSet.running = true;
     }
 
-    function syncGreeterLocale() {
-        pGreeterLocale.running = false;
-        pGreeterLocale.running = true;
-    }
-    //
     onLocaleIdChanged: {
-        root.syncGreeterLocale();
         if (root.cfg.featWidgets || root.cfg.weatherOnIsland) root.refreshWeather();
     }
 
@@ -1218,8 +1194,6 @@ PanelWindow {
             else if (k === "error")   root.updError = v;
             else if (k === "long")    root.updLong = v === "1";
             else if (k === "dl")      root.updDownload(parseInt(v, 10) || 0);
-            else if (k === "missing")  root.missingDeps = v;
-            else if (k === "obsolete") root.obsoleteDeps = v;
             else if (k === "version") root.updCurrent = v;
         }
         if (!done) return;
@@ -1526,8 +1500,6 @@ PanelWindow {
             : [];
     }
 
-    property string missingDeps: ""
-
     function escapeHtml(s) {
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
                         .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
@@ -1561,44 +1533,8 @@ PanelWindow {
         pCopyText.running = true;
     }
 
-    FileView {
-        id: missingDepsFile
-        path: Quickshell.env("HOME") + "/.config/panacea/.missingdeps"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: root.missingDeps = String(missingDepsFile.text()).trim()
-        onLoadFailed: root.missingDeps = ""
-    }
-
-    property string obsoleteDeps: ""
-    FileView {
-        id: obsoleteDepsFile
-        path: Quickshell.env("HOME") + "/.config/panacea/.obsoletedeps"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: root.obsoleteDeps = String(obsoleteDepsFile.text()).trim()
-        onLoadFailed: root.obsoleteDeps = ""
-    }
-
-    property string keptEdits: ""
-    FileView {
-        id: keptEditsFile
-        path: Quickshell.env("HOME") + "/.config/panacea/.keptedits"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: root.keptEdits = String(keptEditsFile.text()).trim().split("\n")
-                      .map(function (l) { return l.replace(/^kept /, ""); }).join("\n")
-        onLoadFailed: root.keptEdits = ""
-    }
-
     function dismissWhatsNew() {
         root.whatsNew = [];
-        root.keptEdits = "";
-        root.missingDeps = "";
-        root.obsoleteDeps = "";
         pWhatsNewClear.running = true;
     }
     Process {
@@ -1938,7 +1874,6 @@ PanelWindow {
 
     Component.onCompleted: {
         fsProbe.restart();
-        syncGreeterLocale();
         monReplayTimer.restart();
         syncGreeterTheme();
         syncTermTheme();

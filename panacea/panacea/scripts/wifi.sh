@@ -380,7 +380,7 @@ connect)
         use_nm || { echo "Enterprise Wi-Fi requires NetworkManager" >&2; exit 1; }
         # Give the profile a known UUID so SSIDs cannot select another profile.
         UUID=$(cat /proc/sys/kernel/random/uuid) || exit 1
-        nmcli connection add type wifi ifname "$IFACE" con-name "Panacea: $SSID" ssid "$SSID" connection.uuid "$UUID" 802-11-wireless-security.key-mgmt wpa-eap 802-1x.eap peap 802-1x.phase2-auth mschapv2 802-1x.identity "$USERNAME" >/dev/null 2>&1 || exit 1
+        nmcli connection add type wifi ifname "$IFACE" con-name "NixRiot: $SSID" ssid "$SSID" connection.uuid "$UUID" 802-11-wireless-security.key-mgmt wpa-eap 802-1x.eap peap 802-1x.phase2-auth mschapv2 802-1x.identity "$USERNAME" >/dev/null 2>&1 || exit 1
         nmcli connection modify "$UUID" 802-1x.password "$PW" >/dev/null 2>&1 || { nmcli connection delete "$UUID" >/dev/null 2>&1; exit 1; }
         nmcli connection up uuid "$UUID" >/dev/null 2>&1
         rc=$?
@@ -394,6 +394,9 @@ connect)
         else
             if nmcli connection show "$SSID" >/dev/null 2>&1; then
                 nmcli connection up id "$SSID" >/dev/null 2>&1
+                rc=$?
+            elif nmcli connection show "NixRiot: $SSID" >/dev/null 2>&1; then
+                nmcli connection up id "NixRiot: $SSID" >/dev/null 2>&1
                 rc=$?
             elif nmcli connection show "Panacea: $SSID" >/dev/null 2>&1; then
                 nmcli connection up id "Panacea: $SSID" >/dev/null 2>&1
@@ -431,6 +434,7 @@ forget)
     if use_nm; then
         [ "$2" = "$(current_ssid)" ] && nmcli dev disconnect "$IFACE" >/dev/null 2>&1
         nmcli connection delete id "$2" >/dev/null 2>&1 || true
+        nmcli connection delete id "NixRiot: $2" >/dev/null 2>&1 || true
         nmcli connection delete id "Panacea: $2" >/dev/null 2>&1 || true
     else
         [ "$2" = "$(current_ssid)" ] && iwctl station "$IFACE" disconnect >/dev/null 2>&1

@@ -777,7 +777,8 @@ Item {
             id: scratchCard
             visible: (view.sys && view.sys.cfg && view.sys.cfg.widgetScratchpad !== false)
             Layout.preferredWidth: view.fullW
-            Layout.preferredHeight: 140
+            Layout.preferredHeight: Math.max(140, Math.min(360,
+                (scratchEdit ? scratchEdit.implicitHeight : 0) + 50))
             hover: scratchMa.containsMouse || view.scratchpadActive
             Behavior on color { ColorAnimation { duration: 120 } }
             Behavior on border.color { ColorAnimation { duration: 120 } }

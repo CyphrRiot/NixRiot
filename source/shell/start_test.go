@@ -105,9 +105,6 @@ func TestShellStartServiceMode(t *testing.T) {
 	if strings.Contains(readStartFile(env.sysLog), "daemon-reload") {
 		t.Fatalf("unchanged unit reloaded: %q", readStartFile(env.sysLog))
 	}
-	if strings.Contains(readStartFile(env.sysLog), "stop dunst.service") {
-		t.Fatalf("service start should return before dunst: %q", readStartFile(env.sysLog))
-	}
 
 	// Failed service start falls through to quickshell exec.
 	_ = os.Remove(env.sysLog)
@@ -118,12 +115,9 @@ func TestShellStartServiceMode(t *testing.T) {
 	if err := Run([]string{"start"}); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(readStartFile(env.sysLog), "--user stop dunst.service") {
-		t.Fatalf("failed start did not stop dunst: %q", readStartFile(env.sysLog))
-	}
 }
 
-func TestShellStartExecAndDunst(t *testing.T) {
+func TestShellStartExec(t *testing.T) {
 	env := newStartTestEnv(t)
 	var gotPath string
 	var gotArgv, gotEnv []string
@@ -152,48 +146,23 @@ func TestShellStartExecAndDunst(t *testing.T) {
 	if envMap["QSG_RENDER_LOOP"] != "threaded" {
 		t.Fatalf("QSG_RENDER_LOOP = %q", envMap["QSG_RENDER_LOOP"])
 	}
-	if !strings.Contains(readStartFile(env.sysLog), "--user stop dunst.service") {
-		t.Fatalf("missing settings should stop dunst: %q", readStartFile(env.sysLog))
-	}
 	if strings.Contains(readStartFile(env.sysLog), "--user start panacea-shell.service") {
 		t.Fatalf("service mode started service: %q", readStartFile(env.sysLog))
 	}
 
-	// Notifications explicitly disabled: do not stop dunst.
-	_ = os.Remove(env.sysLog)
-	if err := os.WriteFile(filepath.Join(env.conf, "settings.json"),
-		[]byte(`{"featNotifications":false}`), 0644); err != nil {
-		t.Fatal(err)
-	}
+	// Preexisting QSG loop is preserved.
+	t.Setenv("QSG_RENDER_LOOP", "basic")
 	if err := Run([]string{"start"}); err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(readStartFile(env.sysLog), "stop dunst.service") {
-		t.Fatalf("disabled notifications still stopped dunst: %q", readStartFile(env.sysLog))
+	found := false
+	for _, kv := range gotEnv {
+		if kv == "QSG_RENDER_LOOP=basic" {
+			found = true
+		}
 	}
-
-	// Notifications enabled, malformed settings, and preexisting QSG loop.
-	for _, content := range []string{`{"featNotifications":true}`, `not json`} {
-		_ = os.Remove(env.sysLog)
-		if err := os.WriteFile(filepath.Join(env.conf, "settings.json"), []byte(content), 0644); err != nil {
-			t.Fatal(err)
-		}
-		t.Setenv("QSG_RENDER_LOOP", "basic")
-		if err := Run([]string{"start"}); err != nil {
-			t.Fatal(err)
-		}
-		if !strings.Contains(readStartFile(env.sysLog), "stop dunst.service") {
-			t.Fatalf("settings %q did not stop dunst: %q", content, readStartFile(env.sysLog))
-		}
-		found := false
-		for _, kv := range gotEnv {
-			if kv == "QSG_RENDER_LOOP=basic" {
-				found = true
-			}
-		}
-		if !found {
-			t.Fatalf("QSG_RENDER_LOOP not preserved: %v", gotEnv)
-		}
+	if !found {
+		t.Fatalf("QSG_RENDER_LOOP not preserved: %v", gotEnv)
 	}
 
 	// Missing quickshell: exit 127.

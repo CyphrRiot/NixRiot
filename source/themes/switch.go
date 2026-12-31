@@ -17,7 +17,7 @@ import (
 
 var (
 	procRoot  = "/proc"
-	sddmDir   = "/var/lib/panacea"
+	sddmDir   = "/var/lib/nixriot/greeter"
 	sleepFn   = time.Sleep
 	versionRe = regexp.MustCompile(`[0-9]+\.[0-9]+\.[0-9]+`)
 )

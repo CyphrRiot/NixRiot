@@ -36,8 +36,7 @@ installer and the update path are all the same pinned inputs.
 | **Panacea** | Desktop shell: Hyprland, Quickshell pill, wallpapers, keybindings, palette |
 | **OpenRiot** | Feature list, visual language, fish/Helix/OpenCode defaults, crypto and media tooling, XDG layout |
 
-Panacea's config trees are carried under `panacea/` and every deliberate
-difference is recorded in `panacea/LOCAL-CHANGES.md`. Upstream is the reference,
+Panacea's config trees are carried under `panacea/`. Upstream is the reference,
 not a build-time dependency.
 
 NixRiot does not fork OpenRiot. It reuses the platform-neutral parts (fish,

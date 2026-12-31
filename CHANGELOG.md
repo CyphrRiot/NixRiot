@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 5.25
+
+> 🤖 Hasta la vista, dead leftovers. The pacman notices, Turkish dictionary, dunst stop and magic-workspace animations are gone; the video player has Previous and Next, and the scratchpad widget grows to a ceiling and scrolls.
+
+- The Files video player now has Previous Video and Next Video controls, the Scratchpad widget expands for long notes up to 360 px, and the remaining Panacea leftovers are cleared out.
+
+- While viewing a video, `Shift + Left` and `Shift + Right`, or the new `Previous Video` and `Next Video` chips, move through videos in the same folder, skipping images and wrapping at the ends; each new video starts playing with fresh trim marks, and plain Left/Right still seeks five seconds.
+
+- The wallpaper Scratchpad card now grows from 140 px up to 360 px as wrapped text needs space, then scrolls inside the existing viewer instead of staying fixed or growing off the screen.
+
+- Removed the dead Panacea leftovers: the pacman/kept-edits notices, dunst startup stop, `PANACEA_WEBENGINE_READY` handling, special-workspace animations, Turkish interface dictionary and SDDM dictionary, stale `LOCAL-CHANGES.md` notes, and the unused `isEn` flag.
+
+- The SDDM greeter now keeps its generated accent and background state under `/var/lib/nixriot/greeter`, owned by the desktop user, and its fallback login name is `user` instead of the upstream author's `ensi`.
+
+- New enterprise Wi-Fi profiles are named `NixRiot: SSID`; existing `Panacea: SSID` profiles still connect, and Forgetting a network removes both names.
+
 ## 5.24
 
 > 📝 The polaroids moved off the wallpaper and onto the whole screen. The note opens in the middle, saves itself, and shares the same ink with the widget.

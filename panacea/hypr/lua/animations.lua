@@ -25,8 +25,6 @@ function animations.apply()
 
     -- Workspace: continuous scroll
     hl.animation({ leaf = "workspaces",           enabled = true, speed = 7, bezier = "easeOutQuint", style = "slide" })
-    hl.animation({ leaf = "specialWorkspaceIn",   enabled = true, speed = 6, bezier = "liquid", style = "fade" })
-    hl.animation({ leaf = "specialWorkspaceOut",  enabled = true, speed = 5, bezier = "liquid", style = "fade" })
 end
 
 return animations

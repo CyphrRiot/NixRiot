@@ -18,66 +18,6 @@ Item {
     readonly property var shown: view.changes.slice(0, view.maxRows)
     readonly property int hidden: Math.max(0, view.changes.length - view.maxRows)
 
-    //
-    //
-
-    component DepsNotice: Rectangle {
-        id: notice
-        property string text: ""
-        property string cmd: ""
-        property bool shown: false
-        property color tone: view.sys.colMuted
-
-        Layout.fillWidth: true
-        visible: notice.shown
-        implicitHeight: noticeCol.implicitHeight + 24
-        radius: 14
-        color: Qt.rgba(notice.tone.r, notice.tone.g, notice.tone.b, 0.10)
-        border.width: 1
-        border.color: Qt.rgba(notice.tone.r, notice.tone.g, notice.tone.b, 0.35)
-
-        ColumnLayout {
-            id: noticeCol
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 12
-            spacing: 5
-
-            Text {
-                Layout.fillWidth: true
-                text: notice.text
-                color: view.sys.colFg
-                wrapMode: Text.WordWrap
-                font { family: view.sys.fontBody; pixelSize: view.fontPx; bold: true }
-            }
-
-            Text {
-                Layout.fillWidth: true
-                text: notice.cmd
-                color: view.sys.colMuted
-                wrapMode: Text.WrapAnywhere
-                font { family: view.sys.fontFam; pixelSize: view.fontPx - 1 }
-            }
-
-            Text {
-                Layout.fillWidth: true
-                text: noticeMa.containsMouse ? view.sys.tr("Click to copy")
-                                             : view.sys.tr("Copy the command")
-                color: view.sys.colOn
-                font { family: view.sys.fontBody; pixelSize: view.fontPx - 2 }
-            }
-        }
-
-        MouseArea {
-            id: noticeMa
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: view.sys.copyText(notice.cmd)
-        }
-    }
-
     function changeText(subject) {
         return view.sys.formatReleaseText(subject);
     }
@@ -201,27 +141,6 @@ Item {
                         font { family: view.sys.fontBody; pixelSize: view.fontPx }
                     }
                 }
-            }
-
-            DepsNotice {
-                text: view.sys.tr("Some packages are missing")
-                cmd: "sudo pacman -S --needed " + view.sys.missingDeps
-                shown: view.sys.missingDeps.length > 0
-                tone: view.sys.colCrit
-            }
-
-            DepsNotice {
-                text: view.sys.tr("No longer needed")
-                cmd: "sudo pacman -Rns " + view.sys.obsoleteDeps
-                shown: view.sys.obsoleteDeps.length > 0
-                tone: view.sys.colMuted
-            }
-
-            DepsNotice {
-                text: view.sys.tr("Your edits were kept (new versions next to them — *.panacea-new)")
-                cmd: view.sys.keptEdits.split("\n").join("  ")
-                shown: view.sys.keptEdits.length > 0
-                tone: view.sys.colOn
             }
 
             Rectangle {

@@ -245,6 +245,6 @@ fi
 # theme changed the mismatch showed.
 #
 # The shell knows the selected theme and writes its colours into
-# /var/lib/panacea itself, with the same QML fragment and into the same file.
+# /var/lib/nixriot/greeter itself, with the same QML fragment and into the same file.
 
 exit 0

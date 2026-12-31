@@ -1,7 +1,6 @@
 package shell
 
 import (
-	"encoding/json"
 	"io"
 	"os"
 	"os/exec"
@@ -24,19 +23,6 @@ func startEnv() []string {
 	}
 	out = append(out, "QSG_RENDER_LOOP="+loop)
 	return out
-}
-
-func startShouldStopDunst(conf string) bool {
-	data, err := os.ReadFile(filepath.Join(conf, "settings.json"))
-	if err != nil {
-		return true
-	}
-	var cfg map[string]any
-	if err := json.Unmarshal(data, &cfg); err != nil {
-		return true
-	}
-	v, ok := cfg["featNotifications"].(bool)
-	return !(ok && !v)
 }
 
 func startShell() error {
@@ -86,14 +72,6 @@ func startShell() error {
 		if err := start.Run(); err == nil {
 			return nil
 		}
-	}
-
-	if systemctlErr == nil && startShouldStopDunst(conf) {
-		cmd := exec.Command(systemctl, "--user", "stop", "dunst.service")
-		cmd.Env = env
-		cmd.Stdout = io.Discard
-		cmd.Stderr = io.Discard
-		_ = cmd.Run()
 	}
 
 	qs, err := exec.LookPath("qs")
