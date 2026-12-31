@@ -294,6 +294,7 @@ PanelWindow {
         fileManagerTui: "SUPER + SHIFT + E",
         toggleSplit:    "SUPER + J",
         notes:          "SUPER + O",
+        scratchpad:     "SUPER + S",
         opencode:       "SUPER + C",
         calculator:     "SUPER + equal",
         music:          "SUPER + SHIFT + K",
@@ -1527,6 +1528,32 @@ PanelWindow {
 
     property string missingDeps: ""
 
+    function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                        .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+                        .replace(/'/g, "&#39;");
+    }
+    function formatReleaseText(s) {
+        var t = String(s === undefined || s === null ? "" : s);
+        var fam = root.escapeHtml(root.fontFam || "monospace");
+        var out = "";
+        var i = 0;
+        while (i < t.length) {
+            if (t.charAt(i) === "`") {
+                var end = t.indexOf("`", i + 1);
+                if (end > i + 1) {
+                    out += "<span style=\"font-family:'" + fam + "'\">"
+                         + root.escapeHtml(t.slice(i + 1, end)) + "</span>";
+                    i = end + 1;
+                    continue;
+                }
+            }
+            out += root.escapeHtml(t.charAt(i));
+            i++;
+        }
+        return out;
+    }
+
     Process { id: pCopyText }
     function copyText(t) {
         pCopyText.running = false;
@@ -1970,6 +1997,19 @@ PanelWindow {
     }
     function closeRun() { root.runOpen = false; }
     function toggleRun() { if (root.runOpen) closeRun(); else openRun(); }
+
+    // ------------------------------------------------------- Scratchpad
+    property bool scratchpadOpen: false
+    function openScratchpad() {
+        if (root.expanded) root.collapse();
+        if (root.launchpadOpen) root.closeLaunchpad();
+        if (root.overviewOpen) root.closeOverview();
+        if (root.runOpen) root.closeRun();
+        widgets.dismissScratchpad();
+        root.scratchpadOpen = true;
+    }
+    function closeScratchpad() { root.scratchpadOpen = false; }
+    function toggleScratchpad() { if (root.scratchpadOpen) closeScratchpad(); else openScratchpad(); }
 
     // ------------------------------------------------------- Island away
     function togglePillAway() {
@@ -4675,9 +4715,10 @@ PanelWindow {
         function weatherClose(): void { root.weatherDetailsOpen = false; }
         function smartClose(): string {
             if (!root.cfg.closePanaceaFirst) return "disabled";
-            var anyOpen = root.expanded || root.launchpadOpen || root.overviewOpen || root.wallsOpen || root.keysWindowOpen || root.whatsNewOpen || root.weatherDetailsOpen || root.runOpen;
+            var anyOpen = root.expanded || root.launchpadOpen || root.overviewOpen || root.wallsOpen || root.keysWindowOpen || root.whatsNewOpen || root.weatherDetailsOpen || root.runOpen || root.scratchpadOpen;
             if (anyOpen) {
-                if (root.runOpen) root.closeRun();
+                if (root.scratchpadOpen) root.closeScratchpad();
+                else if (root.runOpen) root.closeRun();
                 else if (root.weatherDetailsOpen) root.weatherDetailsOpen = false;
                 else if (root.launchpadOpen) root.closeLaunchpad();
                 else if (root.overviewOpen) root.closeOverview();
@@ -4711,6 +4752,7 @@ PanelWindow {
         function passwords(): void { root.togglePage("vault"); }
         function media(path: string): void { root.openMedia(path); }
         function mediaCrop(): void { root.mediaCropToggle(); }
+        function scratchpad(): void { root.toggleScratchpad(); }
         function recordToggle(): void { root.toggleRecord(); }
         function dnd(): void { root.toggleDnd(); }
         //
@@ -7327,6 +7369,34 @@ PanelWindow {
         sourceComponent: RunView {
             sys: root
             open: root.runOpen
+        }
+    }
+}
+
+
+Region { id: scratchpadNoInput }
+
+PanelWindow {
+    visible: root.scratchpadOpen
+    anchors { top: true; bottom: true; left: true; right: true }
+    screen: root.screen
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "panacea-scratchpad"
+    WlrLayershell.keyboardFocus: root.scratchpadOpen ? WlrKeyboardFocus.Exclusive
+                                                    : WlrKeyboardFocus.None
+    mask: root.scratchpadOpen ? null : scratchpadNoInput
+
+    Loader {
+        anchors.fill: parent
+        active: true
+        sourceComponent: ScratchpadView {
+            sys: root
+            open: root.scratchpadOpen
+            onClosed: text => {
+                if (root.cfg.featWidgets) widgets.syncScratchpad(text);
+            }
         }
     }
 }

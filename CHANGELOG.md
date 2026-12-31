@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 5.24
+
+> 📝 The polaroids moved off the wallpaper and onto the whole screen. The note opens in the middle, saves itself, and shares the same ink with the widget.
+
+- `SUPER + S` now opens a full-screen Scratchpad overlay with a centered note card, sharing the same note as the wallpaper widget.
+
+- The overlay loads and saves `~/.local/share/panacea/scratchpad.txt`, flushes pending edits on close, and syncs the text back into the widget; Esc or clicking outside closes it, and the card keeps copy, clear and character count controls.
+
+- The old `SUPER + S` special-workspace binding is now reused for the Scratchpad in keybindings, Settings, defaults, settings.json and the README shortcut table.
+
 ## 5.23
 
 > 🪟 Toggling a window loose now gives it a room of its own: half the width, three quarters of the height, dead center. Toggle again and it goes back to its chair.

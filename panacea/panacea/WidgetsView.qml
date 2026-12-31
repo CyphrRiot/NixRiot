@@ -12,9 +12,21 @@ Item {
 
     property var sys
     property bool scratchpadActive: false
+    property bool scratchpadSyncing: false
     function dismissScratchpad() {
         scratchEdit.focus = false;
         scratchpadActive = false;
+        if (saveDebounce.running) {
+            saveDebounce.stop();
+            if (!scratchMkdir.running) scratchMkdir.running = true;
+        }
+    }
+    function syncScratchpad(t) {
+        var s = String(t || "");
+        if (scratchEdit.text === s) return;
+        view.scratchpadSyncing = true;
+        scratchEdit.text = s;
+        view.scratchpadSyncing = false;
     }
 
     readonly property real col: 144
@@ -919,7 +931,7 @@ Item {
                             }
 
                             onTextChanged: {
-                                saveDebounce.restart();
+                                if (!view.scratchpadSyncing) saveDebounce.restart();
                             }
 
                             Keys.onEscapePressed: {

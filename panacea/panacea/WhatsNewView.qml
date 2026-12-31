@@ -79,9 +79,7 @@ Item {
     }
 
     function changeText(subject) {
-        if (view.sys.isEn) return subject;
-        var t = subject;
-        return t !== undefined ? t : subject;
+        return view.sys.formatReleaseText(subject);
     }
 
     anchors.fill: parent
@@ -176,6 +174,7 @@ Item {
                             Text {
                                 Layout.fillWidth: true
                                 text: view.changeText(rowlayo.modelData)
+                                textFormat: Text.StyledText
                                 color: view.sys.colFg
                                 wrapMode: Text.WordWrap
                                 font { family: view.sys.fontBody; pixelSize: view.fontPx }

@@ -471,6 +471,7 @@ ColumnLayout {
             BindRow { bindId: "processViewer";  label: page.sys.tr("Process viewer") }
             BindRow { bindId: "browser";        label: page.sys.tr("Browser") }
             BindRow { bindId: "notes";          label: page.sys.tr("Text editor") }
+            BindRow { bindId: "scratchpad";     label: page.sys.tr("Scratchpad") }
             BindRow { bindId: "opencode";       label: page.sys.tr("OpenCode") }
             BindRow { bindId: "calculator";     label: page.sys.tr("Calculator") }
             BindRow { bindId: "music";          label: page.sys.tr("Music player") }

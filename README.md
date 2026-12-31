@@ -421,6 +421,7 @@ another application land in the same view.
 | `SUPER + F` | NixRiot Files |
 | `SUPER + E` | NixRiot Files (alternate) |
 | `SUPER + O` | Text editor |
+| `SUPER + S` | Scratchpad |
 | `SUPER + C` | OpenCode |
 | `SUPER + =` | Calculator (floating, centered) |
 | `SUPER + SHIFT + K` | Music player (Gapless) |
