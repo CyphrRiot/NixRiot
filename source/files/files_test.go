@@ -303,9 +303,9 @@ func TestPlaces(t *testing.T) {
 		"home|" + env.home + "|Home",
 		"downloads|" + env.home + "/Downloads|Downloads",
 		"documents|" + env.home + "/Documents|Documents",
-		"recordings|" + env.home + "/Recordings|Recordings",
 		"music|" + env.home + "/Music|Music",
 		"code|" + env.home + "/Code|Code",
+		"recordings|" + env.home + "/Recordings|Recordings",
 		"root|/|System",
 		"trash|" + env.data + "/Trash/files|Trash",
 	}, "\n") + "\n"

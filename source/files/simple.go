@@ -72,7 +72,7 @@ func cmdCopyPath(args []string) error {
 func cmdPlaces() error {
 	home := homeDir()
 	say("home|%s|Home\n", home)
-	for _, name := range []string{"Downloads", "Documents", "Pictures", "Videos", "Recordings", "Music", "Desktop"} {
+	for _, name := range []string{"Downloads", "Documents", "Pictures", "Videos", "Music", "Desktop"} {
 		path := home + "/" + name
 		if isDir(path) {
 			say("%s|%s|%s\n", strings.ToLower(name), path, name)
@@ -81,6 +81,10 @@ func cmdPlaces() error {
 	codePath := home + "/Code"
 	if isDir(codePath) {
 		say("code|%s|Code\n", codePath)
+	}
+	recordingsPath := home + "/Recordings"
+	if isDir(recordingsPath) {
+		say("recordings|%s|Recordings\n", recordingsPath)
 	}
 	say("root|/|System\n")
 	say("trash|%s/Trash/files|Trash\n", xdgDataHome())

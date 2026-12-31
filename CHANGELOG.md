@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 5.22
+
+> 🗂️ The recordings climbed above System on the sidebar ladder. Nobody told them, they just moved.
+
+- `Recordings` now sits above `System` in the Files sidebar instead of below Videos.
+
 ## 5.21
 
 > 📹 The recordings finally got their own room instead of camping in Videos. The sidebar now has a key to the door.
