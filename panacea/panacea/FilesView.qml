@@ -501,6 +501,7 @@ Item {
             case "documents": return view.sys.tr("Documents");
             case "pictures":  return view.sys.tr("Pictures");
             case "videos":    return view.sys.tr("Videos");
+            case "recordings": return view.sys.tr("Recordings");
             case "music":     return view.sys.tr("Music");
             case "desktop":   return view.sys.tr("Desktop");
             case "trash":     return view.sys.tr("Trash");
@@ -1385,6 +1386,7 @@ Item {
                                         : place.model.pKey === "downloads" ? 0xF0179
                                         : place.model.pKey === "pictures" ? 0xF021F
                                         : place.model.pKey === "videos" ? 0xF022B
+                                        : place.model.pKey === "recordings" ? 0xF022B
                                         : place.model.pKey === "music" ? 0xF0388
                                         : place.model.pKey === "documents" ? 0xF0219
                                         : place.model.pKey === "trash" ? 0xF0A79

@@ -772,7 +772,7 @@ Record screen. It asks how to record first:
   screen.
 
 Once recording starts, Pause/Resume, Finish and **Open recordings folder** work
-as before. Videos land in `~/Videos` (or the folder set on the page) as
+as before. Videos land in `~/Recordings` (or the folder set on the page) as
 `nixriot-<date>-<time>.mp4`, with the system audio and microphone switches on
 the same page.
 

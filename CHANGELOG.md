@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 5.21
+
+> 📹 The recordings finally got their own room instead of camping in Videos. The sidebar now has a key to the door.
+
+- Screen recordings now save to `~/Recordings` by default, with a one-time migration from `~/Videos`; the Record page and the `nixriot record` fallback use the new path, and existing files in `~/Videos` stay where they are.
+
+- The Files sidebar now shows a built-in `Recordings` entry, and activation creates the folder so it appears before the first recording.
+
 ## 5.20
 
 > 🔴 Trash used to keep its secrets in grey. Now it turns red when something is inside, and the pinned folders sit above it where navigation belongs.

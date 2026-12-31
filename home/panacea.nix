@@ -152,6 +152,7 @@ in
       run cp ${./tmux.conf} "$HOME/.tmux.conf"
     fi
 
+    run mkdir -p "$HOME/Recordings"
     run mkdir -p "$HOME/.config/libreoffice/4/user"
     if [ ! -e "$HOME/.config/libreoffice/4/user/registrymodifications.xcu" ]; then
       run cp ${./libreoffice/registrymodifications.xcu} "$HOME/.config/libreoffice/4/user/registrymodifications.xcu"

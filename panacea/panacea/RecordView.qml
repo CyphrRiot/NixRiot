@@ -18,7 +18,7 @@ Item {
     Keys.onEscapePressed: view.goBack()
 
     readonly property var fpsOptions: [30, 60, 120]
-    readonly property var dirOptions: ["~/Videos", "~/Pictures", "~/Desktop", "~/"]
+    readonly property var dirOptions: ["~/Recordings", "~/Pictures", "~/Desktop", "~/"]
 
     function prettyDir(d) {
         return String(d).replace("~/", "").length ? String(d) : "~";

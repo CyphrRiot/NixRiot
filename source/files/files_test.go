@@ -290,7 +290,7 @@ func TestMkdirRename(t *testing.T) {
 
 func TestPlaces(t *testing.T) {
 	env := newTestEnv(t)
-	for _, name := range []string{"Downloads", "Documents", "Music", "Code"} {
+	for _, name := range []string{"Downloads", "Documents", "Music", "Recordings", "Code"} {
 		if err := os.MkdirAll(filepath.Join(env.home, name), 0755); err != nil {
 			t.Fatal(err)
 		}
@@ -303,6 +303,7 @@ func TestPlaces(t *testing.T) {
 		"home|" + env.home + "|Home",
 		"downloads|" + env.home + "/Downloads|Downloads",
 		"documents|" + env.home + "/Documents|Documents",
+		"recordings|" + env.home + "/Recordings|Recordings",
 		"music|" + env.home + "/Music|Music",
 		"code|" + env.home + "/Code|Code",
 		"root|/|System",

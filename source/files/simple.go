@@ -72,7 +72,7 @@ func cmdCopyPath(args []string) error {
 func cmdPlaces() error {
 	home := homeDir()
 	say("home|%s|Home\n", home)
-	for _, name := range []string{"Downloads", "Documents", "Pictures", "Videos", "Music", "Desktop"} {
+	for _, name := range []string{"Downloads", "Documents", "Pictures", "Videos", "Recordings", "Music", "Desktop"} {
 		path := home + "/" + name
 		if isDir(path) {
 			say("%s|%s|%s\n", strings.ToLower(name), path, name)

@@ -141,7 +141,8 @@ PanelWindow {
             property bool   clock12: true     // 12-hour format with AM/PM
             // screen recording
             property int    recFps: 60
-            property string recDir: "~/Videos"
+            property string recDir: "~/Recordings"
+            property bool   recDirMigrated: false
             property bool   recSysAudio: false   // system audio
             property bool   recMic: false        // microphone
             property string recMicDevice: ""     // "" means the default microphone
@@ -436,7 +437,7 @@ PanelWindow {
         winFocusOnActivate: false, winResizeOnBorder: true, winTearing: false, winCursorIdle: 5,
         lidSuspend: true,
         keyboardLayouts: "us", keyboardVariants: ",", keyboardOptions: "grp:alt_shift_toggle",
-        recFps: 60, recDir: "~/Videos", recSysAudio: false, recMic: false, recMicDevice: "",
+        recFps: 60, recDir: "~/Recordings", recSysAudio: false, recMic: false, recMicDevice: "",
         weatherCity: "", weatherUnits: "metric",
         nightLight: false, nightTemp: 4000, nightAuto: false, nightStart: "22:00", nightEnd: "07:00",
         weatherOnIsland: true, systemLoadOnIsland: true, keyboardLayoutMap: "", featWidgets: true,
@@ -763,10 +764,19 @@ PanelWindow {
     function saveCfg() { cfgFile.writeAdapter(); }
 
     function migrateSettings() {
-        if (root.cfg.islandRadiusMigrated) return;
-        if (root.cfg.islandRadius === 0) root.cfg.islandRadius = 12;
-        root.cfg.islandRadiusMigrated = true;
-        root.saveCfg();
+        var changed = false;
+        if (!root.cfg.islandRadiusMigrated) {
+            if (root.cfg.islandRadius === 0) root.cfg.islandRadius = 12;
+            root.cfg.islandRadiusMigrated = true;
+            changed = true;
+        }
+        if (!root.cfg.recDirMigrated) {
+            if (root.cfg.recDir === "~/Videos" || !String(root.cfg.recDir || "").length)
+                root.cfg.recDir = "~/Recordings";
+            root.cfg.recDirMigrated = true;
+            changed = true;
+        }
+        if (changed) root.saveCfg();
     }
 
     // English is the source text. Turkish is bundled in Translations.qml; every

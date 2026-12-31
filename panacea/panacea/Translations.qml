@@ -541,6 +541,7 @@ QtObject {
         "Version": "Sürüm",
         "Version unknown: this was not installed by the installer": "Sürüm bilinmiyor: yükleyici kullanılmadı",
         "Videos": "Videolar",
+        "Recordings": "Kayıtlar",
         "Volume and brightness": "Ses düzeyi ve parlaklık",
         "Volume and devices": "Ses düzeyi ve aygıtlar",
         "Volume down": "Sesi azalt",

@@ -313,7 +313,7 @@ func start(args []string) error {
 
 	fps := arg(args, 1, "60")
 	home, _ := os.UserHomeDir()
-	dir := expandHome(arg(args, 2, filepath.Join(home, "Videos")))
+	dir := expandHome(arg(args, 2, filepath.Join(home, "Recordings")))
 	sysAudio := arg(args, 3, "0")
 	mic := arg(args, 4, "0")
 	micDev := arg(args, 5, "")
