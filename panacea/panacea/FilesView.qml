@@ -540,7 +540,11 @@ Item {
         for (var i = 0; i < pins.length; i++) {
             var p = pins[i];
             if (view.sidebarHasPath(p)) continue;
-            places.append({ pKey: "pin", pPath: p, pLabel: view.baseName(p) || p });
+            var at = places.count;
+            for (var j = 0; j < places.count; j++) {
+                if (String(places.get(j).pKey) === "trash") { at = j; break; }
+            }
+            places.insert(at, { pKey: "pin", pPath: p, pLabel: view.baseName(p) || p });
         }
     }
     function pinPath(path) {
@@ -1387,7 +1391,9 @@ Item {
                                         : place.model.pKey === "root" ? 0xF02CA
                                         : place.model.pKey === "pin" ? 0xF0403
                                                                      : 0xF024B)
-                                color: place.active ? view.sys.colOn : view.sys.colMuted
+                                color: (place.model.pKey === "trash" && view.trashCount > 0)
+                                       ? view.sys.colCrit
+                                       : (place.active ? view.sys.colOn : view.sys.colMuted)
                                 fontFam: view.sys.fontFam
                                 size: 16
                             }
@@ -1407,7 +1413,8 @@ Item {
                                 visible: place.model.pKey === "trash" && view.trashCount > 0
                                 Layout.alignment: Qt.AlignVCenter
                                 text: String(view.trashCount)
-                                color: view.sys.colMuted
+                                color: (place.model.pKey === "trash" && view.trashCount > 0)
+                                       ? view.sys.colCrit : view.sys.colMuted
                                 font { family: view.sys.fontFam; pixelSize: view.sys.fontSize - 4 }
                             }
                         }

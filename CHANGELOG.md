@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 5.20
+
+> 🔴 Trash used to keep its secrets in grey. Now it turns red when something is inside, and the pinned folders sit above it where navigation belongs.
+
+- Pinned folders now sit above Trash in the Files sidebar, and Trash's glyph and item count turn the critical color whenever the bin is not empty.
+
 ## 5.19
 
 > 📌 The sidebar stopped being a fixed menu and started taking requests. A pin holds one folder, remembers it through a reboot, and lets go on a right-click.
