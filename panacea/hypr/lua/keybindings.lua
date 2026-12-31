@@ -72,7 +72,24 @@ B("themeSwitchAlt", mainMod .. " + SHIFT + D", hl.dsp.exec_cmd(QS .. "theme"))
 B("lidOn",  "switch:on:Lid Switch",  function() lid.apply() end)
 B("lidOff", "switch:off:Lid Switch", function() lid.apply() end)
 -- window into "floating" and back
-B("floatToggle",  mainMod .. " + W",         hl.dsp.window.float({ action = "toggle" }))
+local function toggleFloat()
+    local win = hl.get_active_window()
+    if not win then return end
+    if win.floating then
+        hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+        return
+    end
+    local mon = win.monitor or hl.get_active_monitor()
+    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    if not mon then return end
+    hl.dispatch(hl.dsp.window.resize({
+        x = math.floor(mon.width * 0.50),
+        y = math.floor(mon.height * 0.75),
+        relative = false
+    }))
+    hl.dispatch(hl.dsp.window.center())
+end
+B("floatToggle",  mainMod .. " + W",         toggleFloat)
 -- settings panel: the dynamic island unfolds in the centre
 B("floatCenter", mainMod .. " + SHIFT + Space", function()
     hl.dispatch(hl.dsp.window.float({ action = "toggle" }))

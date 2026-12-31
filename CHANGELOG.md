@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 5.23
+
+> 🪟 Toggling a window loose now gives it a room of its own: half the width, three quarters of the height, dead center. Toggle again and it goes back to its chair.
+
+- `SUPER + W` now floats the active window centered at 50% of monitor width and 75% of monitor height; pressing it again unfloats the window back into its normal tiled place.
+
 ## 5.22
 
 > 🗂️ The recordings climbed above System on the sidebar ladder. Nobody told them, they just moved.
