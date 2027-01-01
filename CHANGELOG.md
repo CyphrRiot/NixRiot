@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 5.28
+
+> 🟠 Leeloo Dallas multipass. Every lone window now shares the same fitted frame on every workspace, `SUPER + W` bounces between fit and tiled and back again, and fullscreen comes home to the fit. `SUPER + SHIFT + Enter` keeps its floating terminal centered and floating like a tiny fifth element, untouched by the frame.
+
+- The `Size Window` fit now works on every workspace: `SUPER + W` toggles a lone fitted window between the fit and normal tiled, fullscreen restores the fit on exit, and `SUPER + SHIFT + Enter` stays centered and floating.
+
+- Settings → Windows now calls the card `Workspaces`: a single normal window on any normal workspace gets the fit below the pill and right of the widgets, while multiple windows on that workspace tile normally and other workspaces keep their own fit. Fitted windows are tracked per workspace, and moving a window between workspaces refreshes both.
+
+- `SUPER + W` on a lone fitted window now unfloats it to normal tiled, and pressing `SUPER + W` again floats it straight back into the fitted frame instead of the 50% by 75% centered fallback. Workspaces with multiple windows keep the centered float behavior, and terminal, Transmission and every other normal app behave the same.
+
+- `SUPER + SHIFT + F` fullscreen keeps the fit state and restores the fitted frame when fullscreen exits.
+
+- `SUPER + SHIFT + Enter` (`nixriot-float-term`) is excluded from the fit and the single-window count, so it stays centered and floating; `SUPER + W` recenters it instead of unfloating it.
+
 ## 5.27
 
 > 🚀 HAL had one job: keep the old logs out of the pod bay. The shell now sweeps dead Quickshell runtime directories on startup, so a full runtime tmpfs can no longer silence the pill and its shortcuts.

@@ -1882,6 +1882,8 @@ PanelWindow {
                 screenEpochTimer.restart();
             if (n === "configreloaded") monReplayTimer.restart();
             if (n === "openwindow" || n === "closewindow"
+                || n === "movewindow" || n === "movewindowv2"
+                || n === "fullscreen"
                 || n === "workspace" || n === "workspacev2"
                 || n === "focusedmon" || n === "focusedmonv2"
                 || n === "monitoradded" || n === "monitoraddedv2"

@@ -1,4 +1,14 @@
-local fitted = nil
+local fitted = {}
+local manual = {}
+local last_opts = { enabled = false, margin = 5 }
+
+local SPECIAL_CLASS = "nixriot-float-term"
+
+local function is_special(win)
+    if not win then return false end
+    local class = win.class or win.initial_class or ""
+    return class == SPECIAL_CLASS
+end
 
 local function find_window(windows, address)
     for _, win in ipairs(windows) do
@@ -6,13 +16,37 @@ local function find_window(windows, address)
     end
 end
 
-local function release(windows)
-    if not fitted then return end
-    local win = find_window(windows, fitted)
+local function release_workspace(windows, wsid)
+    local address = fitted[wsid]
+    if not address then return false end
+    local win = find_window(windows, address)
     if win and win.floating then
         hl.dispatch(hl.dsp.window.float({ action = "toggle", window = win }))
     end
-    fitted = nil
+    fitted[wsid] = nil
+    return true
+end
+
+local function release_all(windows)
+    local ids = {}
+    for wsid in pairs(fitted) do table.insert(ids, wsid) end
+    for _, wsid in ipairs(ids) do release_workspace(windows, wsid) end
+    manual = {}
+end
+
+local function collect(windows)
+    local groups = {}
+    for _, win in ipairs(windows) do
+        if win.mapped ~= false and win.hidden ~= true and win.workspace
+           and not is_special(win) then
+            local id = tonumber(win.workspace.id)
+            if id and id > 0 then
+                groups[id] = groups[id] or {}
+                table.insert(groups[id], win)
+            end
+        end
+    end
+    return groups
 end
 
 local function coord_pair(v, k1, k2, i1, i2)
@@ -25,46 +59,7 @@ local function size_pair(v)
     return v.w or v.x or v[1], v.h or v.y or v[2]
 end
 
-return function(opts)
-    opts = opts or {}
-    local windows = hl.get_windows() or {}
-    local ws1 = {}
-    for _, win in ipairs(windows) do
-        if win.mapped ~= false and win.hidden ~= true
-           and win.workspace and win.workspace.id == 1 then
-            table.insert(ws1, win)
-        end
-    end
-
-    if not opts.enabled then
-        release(windows)
-        return
-    end
-
-    if #ws1 ~= 1 then
-        release(windows)
-        return
-    end
-
-    local win = ws1[1]
-    if win.fullscreen and win.fullscreen ~= 0 then
-        release(windows)
-        return
-    end
-
-    if fitted == win.address then
-        if not win.floating then
-            fitted = nil
-            return
-        end
-    elseif win.floating then
-        return
-    else
-        release(windows)
-        hl.dispatch(hl.dsp.window.float({ action = "toggle", window = win }))
-        fitted = win.address
-    end
-
+local function fit_window(win, opts)
     local mon = win.monitor or hl.get_active_monitor()
     if not mon then return end
 
@@ -94,3 +89,94 @@ return function(opts)
     hl.dispatch(hl.dsp.window.resize({ x = w, y = h, relative = false, window = win }))
     hl.dispatch(hl.dsp.window.move({ x = x, y = y, relative = false, window = win }))
 end
+
+local function apply(opts)
+    opts = opts or {}
+    last_opts = opts
+    local windows = hl.get_windows() or {}
+
+    if not opts.enabled then
+        release_all(windows)
+        return
+    end
+
+    local groups = collect(windows)
+    local present = {}
+    for _, win in ipairs(windows) do present[win.address] = true end
+    for address in pairs(manual) do
+        if not present[address] then manual[address] = nil end
+    end
+
+    local released = false
+    for wsid, address in pairs(fitted) do
+        local list = groups[wsid]
+        if not list or #list ~= 1 or list[1].address ~= address then
+            if release_workspace(windows, wsid) then released = true end
+        end
+    end
+    for wsid, list in pairs(groups) do
+        if #list ~= 1 then
+            for _, win in ipairs(list) do manual[win.address] = nil end
+            if release_workspace(windows, wsid) then released = true end
+        end
+    end
+    if released then
+        windows = hl.get_windows() or {}
+        groups = collect(windows)
+    end
+
+    for wsid, list in pairs(groups) do
+        if #list == 1 then
+            local win = list[1]
+            if not (win.fullscreen and win.fullscreen ~= 0) and not manual[win.address] then
+                local address = fitted[wsid]
+                if address == win.address then
+                    if not win.floating then
+                        hl.dispatch(hl.dsp.window.float({ action = "toggle", window = win }))
+                    end
+                    fit_window(win, opts)
+                else
+                    if not win.floating then
+                        hl.dispatch(hl.dsp.window.float({ action = "toggle", window = win }))
+                    end
+                    fitted[wsid] = win.address
+                    fit_window(win, opts)
+                end
+            end
+        end
+    end
+end
+
+local function toggle(win)
+    if not win or not last_opts.enabled or is_special(win) then return false end
+    if win.fullscreen and win.fullscreen ~= 0 then return false end
+    local id = win.workspace and tonumber(win.workspace.id)
+    if not id or id <= 0 then return false end
+    local groups = collect(hl.get_windows() or {})
+    local list = groups[id]
+    if not list or #list ~= 1 or list[1].address ~= win.address then return false end
+
+    if win.floating and fitted[id] == win.address then
+        hl.dispatch(hl.dsp.window.float({ action = "toggle", window = win }))
+        fitted[id] = nil
+        manual[win.address] = true
+        return true
+    end
+    if not win.floating then
+        manual[win.address] = nil
+        hl.dispatch(hl.dsp.window.float({ action = "toggle", window = win }))
+        fitted[id] = win.address
+        fit_window(win, last_opts)
+        return true
+    end
+    return false
+end
+
+local module = {
+    apply = apply,
+    toggle = toggle,
+    is_special = is_special,
+}
+return setmetatable(module, {
+    __call = function(_, opts) return apply(opts) end,
+})

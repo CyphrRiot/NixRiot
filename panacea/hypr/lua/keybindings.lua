@@ -72,22 +72,37 @@ B("themeSwitchAlt", mainMod .. " + SHIFT + D", hl.dsp.exec_cmd(QS .. "theme"))
 B("lidOn",  "switch:on:Lid Switch",  function() lid.apply() end)
 B("lidOff", "switch:off:Lid Switch", function() lid.apply() end)
 -- window into "floating" and back
-local function toggleFloat()
-    local win = hl.get_active_window()
-    if not win then return end
-    if win.floating then
-        hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
-        return
-    end
-    local mon = win.monitor or hl.get_active_monitor()
-    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+local wsfit = require("lua.workspace1")
+if type(wsfit) ~= "table" then
+    package.loaded["lua.workspace1"] = nil
+    wsfit = require("lua.workspace1")
+end
+local function centerFloat(win)
+    local mon = win and (win.monitor or hl.get_active_monitor())
     if not mon then return end
+    if not win.floating then
+        hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    end
     hl.dispatch(hl.dsp.window.resize({
         x = math.floor(mon.width * 0.50),
         y = math.floor(mon.height * 0.75),
         relative = false
     }))
     hl.dispatch(hl.dsp.window.center())
+end
+local function toggleFloat()
+    local win = hl.get_active_window()
+    if not win then return end
+    if wsfit.is_special(win) then
+        centerFloat(win)
+        return
+    end
+    if wsfit.toggle(win) then return end
+    if win.floating then
+        hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+        return
+    end
+    centerFloat(win)
 end
 B("floatToggle",  mainMod .. " + W",         toggleFloat)
 -- settings panel: the dynamic island unfolds in the centre

@@ -111,12 +111,12 @@ ColumnLayout {
     SetCard {
         sys: page.sys
 
-        SetLabel { sys: page.sys; text: page.sys.tr("Workspace 1") }
+        SetLabel { sys: page.sys; text: page.sys.tr("Workspaces") }
 
         SetToggle {
             sys: page.sys
             label: page.sys.tr("Size Window")
-            sub: page.sys.tr("Fit the only window on workspace 1 below the pill and to the right of the widgets.")
+            sub: page.sys.tr("Fit a single window on every workspace below the pill and to the right of the widgets. Multiple windows tile normally.")
             on: page.sys.cfg.ws1SizeWindow !== false
             onToggled: v => {
                 page.sys.cfg.ws1SizeWindow = v;
