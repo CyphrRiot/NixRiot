@@ -1,6 +1,7 @@
 package shell
 
 import (
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -23,6 +24,67 @@ func startEnv() []string {
 	}
 	out = append(out, "QSG_RENDER_LOOP="+loop)
 	return out
+}
+
+func pruneQuickshellRuntime() {
+	runtime := os.Getenv("XDG_RUNTIME_DIR")
+	if runtime == "" {
+		runtime = fmt.Sprintf("/run/user/%d", os.Getuid())
+	}
+	root := filepath.Join(runtime, "quickshell")
+	byID := filepath.Join(root, "by-id")
+	entries, err := os.ReadDir(byID)
+	if err != nil {
+		return
+	}
+
+	live := map[string]bool{}
+	pidDir := filepath.Join(root, "by-pid")
+	pidEntries, _ := os.ReadDir(pidDir)
+	for _, entry := range pidEntries {
+		pid := entry.Name()
+		if _, err := os.Stat(filepath.Join(procRoot, pid)); err != nil {
+			_ = os.Remove(filepath.Join(pidDir, pid))
+			continue
+		}
+		if target, err := os.Readlink(filepath.Join(pidDir, pid)); err == nil {
+			live[filepath.Base(target)] = true
+		}
+	}
+
+	for _, entry := range entries {
+		if !entry.IsDir() || live[entry.Name()] {
+			continue
+		}
+		_ = os.RemoveAll(filepath.Join(byID, entry.Name()))
+	}
+	shellDir := filepath.Join(root, "by-shell")
+	shells, _ := os.ReadDir(shellDir)
+	for _, shell := range shells {
+		full := filepath.Join(shellDir, shell.Name())
+		if !shell.IsDir() {
+			if _, err := os.Stat(full); err != nil {
+				_ = os.Remove(full)
+			}
+			continue
+		}
+		links, _ := os.ReadDir(full)
+		for _, link := range links {
+			target := filepath.Join(full, link.Name())
+			if _, err := os.Stat(target); err != nil {
+				_ = os.Remove(target)
+			}
+		}
+		_ = os.Remove(full)
+	}
+	pathDir := filepath.Join(root, "by-path")
+	paths, _ := os.ReadDir(pathDir)
+	for _, link := range paths {
+		full := filepath.Join(pathDir, link.Name())
+		if _, err := os.Stat(full); err != nil {
+			_ = os.Remove(full)
+		}
+	}
 }
 
 func startShell() error {
@@ -73,6 +135,8 @@ func startShell() error {
 			return nil
 		}
 	}
+
+	pruneQuickshellRuntime()
 
 	qs, err := exec.LookPath("qs")
 	if err != nil {

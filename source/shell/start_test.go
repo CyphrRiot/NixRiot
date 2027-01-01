@@ -117,6 +117,109 @@ func TestShellStartServiceMode(t *testing.T) {
 	}
 }
 
+func TestShellStartPrunesQuickshellRuntime(t *testing.T) {
+	env := newStartTestEnv(t)
+	runtime := filepath.Join(env.root, "runtime")
+	proc := filepath.Join(env.root, "proc")
+	byID := filepath.Join(runtime, "quickshell/by-id")
+	byPID := filepath.Join(runtime, "quickshell/by-pid")
+	byPath := filepath.Join(runtime, "quickshell/by-path")
+	byShell := filepath.Join(runtime, "quickshell/by-shell")
+	for _, d := range []string{
+		filepath.Join(byID, "live"),
+		filepath.Join(byID, "dead"),
+		proc + "/12345",
+		byPath,
+		byShell,
+	} {
+		if err := os.MkdirAll(d, 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range []string{"live", "dead"} {
+		if err := os.WriteFile(filepath.Join(byID, name, "log.qslog"), []byte("log"), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.MkdirAll(byPID, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(byID, "live"), filepath.Join(byPID, "12345")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(byID, "dead"), filepath.Join(byPID, "99999")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(byID, "live"), filepath.Join(byPath, "live")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(byID, "dead"), filepath.Join(byPath, "dead")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(byID, "dead"), filepath.Join(byShell, "dead")); err != nil {
+		t.Fatal(err)
+	}
+	deadShellDir := filepath.Join(byShell, "hash-dead")
+	liveShellDir := filepath.Join(byShell, "hash-live")
+	for _, d := range []string{deadShellDir, liveShellDir} {
+		if err := os.MkdirAll(d, 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(filepath.Join(byID, "dead"), filepath.Join(deadShellDir, "dead")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(byID, "live"), filepath.Join(liveShellDir, "live")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(byID, "dead"), filepath.Join(liveShellDir, "dead")); err != nil {
+		t.Fatal(err)
+	}
+
+	oldExec, oldProc := execProcess, procRoot
+	execProcess = func(path string, argv, env []string) error { return nil }
+	procRoot = proc
+	t.Cleanup(func() {
+		execProcess, procRoot = oldExec, oldProc
+	})
+	t.Setenv("XDG_RUNTIME_DIR", runtime)
+	t.Setenv("PANACEA_SERVICE_PROCESS", "1")
+
+	if err := Run([]string{"start"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(byID, "dead")); !os.IsNotExist(err) {
+		t.Fatalf("dead instance not pruned: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(byID, "live", "log.qslog")); err != nil {
+		t.Fatalf("live instance removed: %v", err)
+	}
+	if _, err := os.Lstat(filepath.Join(byPID, "99999")); !os.IsNotExist(err) {
+		t.Fatalf("dead pid link not pruned: %v", err)
+	}
+	if _, err := os.Lstat(filepath.Join(byPID, "12345")); err != nil {
+		t.Fatalf("live pid link removed: %v", err)
+	}
+	if _, err := os.Lstat(filepath.Join(byPath, "dead")); !os.IsNotExist(err) {
+		t.Fatalf("dead path link not pruned: %v", err)
+	}
+	if _, err := os.Lstat(filepath.Join(byPath, "live")); err != nil {
+		t.Fatalf("live path link removed: %v", err)
+	}
+	if _, err := os.Lstat(filepath.Join(byShell, "dead")); !os.IsNotExist(err) {
+		t.Fatalf("dead shell link not pruned: %v", err)
+	}
+	if _, err := os.Stat(deadShellDir); !os.IsNotExist(err) {
+		t.Fatalf("empty shell dir not pruned: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(liveShellDir, "dead")); !os.IsNotExist(err) {
+		t.Fatalf("dead nested shell link not pruned: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(liveShellDir, "live")); err != nil {
+		t.Fatalf("live nested shell link removed: %v", err)
+	}
+}
+
 func TestShellStartExec(t *testing.T) {
 	env := newStartTestEnv(t)
 	var gotPath string

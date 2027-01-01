@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 5.27
+
+> 🚀 HAL had one job: keep the old logs out of the pod bay. The shell now sweeps dead Quickshell runtime directories on startup, so a full runtime tmpfs can no longer silence the pill and its shortcuts.
+
+- NixRiot now prunes orphaned Quickshell instance logs and stale runtime links when the shell starts, so repeated shell restarts cannot fill `/run/user/<uid>` and break pill shortcuts.
+
+- Dead Quickshell `by-id` directories and their `log.qslog` files are removed, along with stale `by-pid`, `by-path` and `by-shell` entries; live Quickshell instances and their logs are left untouched.
+
+- `SUPER + I`, `SUPER + U` and the other pill shortcuts no longer fail after old Quickshell logs fill the runtime tmpfs and make the IPC socket unreachable.
+
 ## 5.26
 
 > 🔎 Enhance. Enhance. Workspace 1 now frames its lone window below the pill and beside the widgets with a clean 5 px margin, and keeps its cool when the pill hides or returns. A flamingo stood beside the tape measure and declared the spacing immaculate.
