@@ -84,4 +84,8 @@
     text = "";
     force = true;
   };
+  xdg.configFile."mpv/scripts/favorite.lua" = {
+    source = ./mpv/favorite.lua;
+    force = true;
+  };
 }

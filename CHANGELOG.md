@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 5.29
+
+> 🎧 The Awesome Mix finally got a favorites button. Play a track, press `f` to stamp it into the list, then let `play-music --favorites` or `--coding` take the mix for a spin; `--shuffle` is welcome to scramble it, and the old hand-written override has left the cassette deck.
+
+- `play-music` now supports `--favorites` and `--coding`, both work with `--shuffle`, and pressing `f` in mpv saves the current track to the favorites list.
+
+- `play-music --favorites` reads `~/.local/share/mpv/favorites.tsv`, while `--coding` reads `~/.local/share/mpv/coding.tsv`; missing paths are skipped, empty lists report an error, and directory playback, album ordering, replaygain, `--art`, and MPRIS are unchanged.
+
+- The new `~/.config/mpv/scripts/favorite.lua` saves timestamp, artist, album, title, and path from `f`, ignores duplicate favorites, and confirms with an OSD message.
+
+- Home Manager removes the old hand-written `~/.config/fish/functions/play-music.fish` override during activation, and the managed `favorite.lua` replaces any existing copy, so mini and every other machine use the same function.
+
 ## 5.28
 
 > 🟠 Leeloo Dallas multipass. Every lone window now shares the same fitted frame on every workspace, `SUPER + W` bounces between fit and tiled and back again, and fullscreen comes home to the fit. `SUPER + SHIFT + Enter` keeps its floating terminal centered and floating like a tiny fifth element, untouched by the frame.

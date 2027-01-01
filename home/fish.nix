@@ -181,24 +181,40 @@
     function play-music --description 'Play an audio folder, in order or shuffled'
         set -l shuffle 0
         set -l art 0
+        set -l favorites 0
+        set -l coding 0
         set -l dirs
         for a in $argv
             switch $a
                 case --shuffle -s
                     set shuffle 1
+                case --favorites
+                    set favorites 1
+                case --coding
+                    set coding 1
                 case --art
                     set art 1
                 case --no-art
                     set art 0
                 case -h --help
-                    echo 'usage: play-music [--shuffle] [--art] <folder>'
+                    echo 'usage: play-music [--shuffle] [--art] [--favorites|--coding] <folder>'
                     return 0
                 case '*'
                     set -a dirs $a
             end
         end
-        if test (count $dirs) -eq 0
-            echo 'usage: play-music [--shuffle] [--art] <folder>' >&2
+        set -l list_mode 0
+        set -l listfile ""
+        if test $favorites -eq 1 -o $coding -eq 1
+            set list_mode 1
+            set listfile "$HOME/.local/share/mpv/favorites.tsv"
+            test $coding -eq 1; and set listfile "$HOME/.local/share/mpv/coding.tsv"
+            if not test -s "$listfile"
+                echo "no tracks in $listfile" >&2
+                return 1
+            end
+        else if test (count $dirs) -eq 0
+            echo 'usage: play-music [--shuffle] [--art] [--favorites|--coding] <folder>' >&2
             return 1
         end
         set -l opts --volume=100 --replaygain=track --term-osd=no
@@ -211,7 +227,23 @@
             set -a opts --no-video
         end
         test -f "$HOME/.config/panacea/mpv-music.conf"; and set -a opts --input-conf="$HOME/.config/panacea/mpv-music.conf"
-        if test $shuffle -eq 1
+        if test $list_mode -eq 1
+            set -l queue "$HOME/.cache/play-music-queue.m3u"
+            mkdir -p (dirname "$queue")
+            awk -F '\t' '{print $NF}' "$listfile" | while read p
+                if test -f "$p"
+                    echo "$p"
+                end
+            end > "$queue"
+            if not test -s "$queue"
+                echo "no playable tracks in $listfile" >&2
+                return 1
+            end
+            set -a opts --playlist="$queue"
+            if test $shuffle -eq 1
+                set -a opts --shuffle
+            end
+        else if test $shuffle -eq 1
             set -a opts --directory-mode=recursive --shuffle
         else
             # mpv expands a folder in readdir order and has no sort option, so
@@ -255,6 +287,11 @@
 
     # Ctrl+O for !!
     bind \co 'commandline -i (history | head -1)'
+  '';
+
+  # Older local overrides of play-music shadowed the managed definition.
+  home.activation.playMusicCleanup = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run rm -f "$HOME/.config/fish/functions/play-music.fish"
   '';
 
   # Panacea's theme colors and key bindings must stay writable files, because
