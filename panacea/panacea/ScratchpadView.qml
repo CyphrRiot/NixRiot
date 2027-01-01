@@ -209,7 +209,7 @@ Item {
                 Text {
                     anchors.left: parent.left
                     anchors.top: parent.top
-                    text: view.sys.tr("Tap to write notes…")
+                    text: view.sys.tr("Super+S or click to type")
                     color: Qt.rgba(view.sys.colMuted.r, view.sys.colMuted.g, view.sys.colMuted.b, 0.6)
                     visible: edit.text.length === 0 && !edit.activeFocus
                     font {

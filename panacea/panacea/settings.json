@@ -112,6 +112,7 @@
     "pillPos": "top",
     "themeId": "nothing",
     "uiSounds": true,
+    "ws1SizeWindow": true,
     "widgetMusic": true,
     "widgetScratchpad": true
 }

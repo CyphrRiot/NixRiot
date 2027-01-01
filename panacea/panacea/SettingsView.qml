@@ -154,7 +154,7 @@ Item {
           keys: "fingerprint fprintd biometric touch reader enroll unlock login sudo" },
         { id: "windows", title: view.sys.tr("Windows"),        g: 0xF0614, page: "SetWindows.qml",
           sub: view.sys.tr("Gaps, borders, corners, opacity, blur and shadows."),
-          keys: "windows gaps border size rounding corners opacity blur shadow tearing layout focus resize cursor" },
+          keys: "windows gaps border size rounding corners opacity blur shadow tearing layout focus resize cursor workspace 1 fit" },
         { id: "net",     title: view.sys.tr("Networking"),     g: 0xF05A9, page: "SetNetwork.qml",
           sub: view.sys.tr("Wireless networks in range and saved networks."),
           keys: "network networking wifi wireless ssid signal security dns gateway address ip connect disconnect forget" },

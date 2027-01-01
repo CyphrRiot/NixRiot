@@ -69,6 +69,66 @@ ColumnLayout {
     SetCard {
         sys: page.sys
 
+        SetLabel { sys: page.sys; text: page.sys.tr("Behaviour") }
+
+        SetToggle {
+            sys: page.sys
+            label: page.sys.tr("Focus a window that asks for it")
+            sub: page.sys.tr("A window that asks for activation gets focus without a click. It is off by default, because it leaves Firefox unable to type until you click away and back. Terminals keep the behaviour through a window rule of their own.")
+            on: page.sys.cfg.winFocusOnActivate
+            onToggled: v => page.set("winFocusOnActivate", v,
+                                     page.live("{ misc = { focus_on_activate = " + (v ? "true" : "false") + " } }"))
+        }
+
+        SetToggle {
+            sys: page.sys
+            label: page.sys.tr("Resize by dragging the border")
+            on: page.sys.cfg.winResizeOnBorder
+            onToggled: v => page.set("winResizeOnBorder", v,
+                                     page.live("{ general = { resize_on_border = " + (v ? "true" : "false") + " } }"))
+        }
+
+        SetToggle {
+            sys: page.sys
+            label: page.sys.tr("Allow tearing")
+            sub: page.sys.tr("Lets a fullscreen game present frames out of step for lower latency. Leave it off unless a game needs it.")
+            on: page.sys.cfg.winTearing
+            onToggled: v => page.set("winTearing", v,
+                                     page.live("{ general = { allow_tearing = " + (v ? "true" : "false") + " } }"))
+        }
+
+        SetSlider {
+            sys: page.sys
+            label: page.sys.tr("Hide the pointer when idle")
+            from: 0; to: 15; step: 1
+            suffix: "s"
+            value: page.sys.cfg.winCursorIdle
+            onMoved: v => page.set("winCursorIdle", v,
+                                   page.live("{ cursor = { inactive_timeout = " + Math.round(v) + " } }"))
+        }
+    }
+
+    SetCard {
+        sys: page.sys
+
+        SetLabel { sys: page.sys; text: page.sys.tr("Workspace 1") }
+
+        SetToggle {
+            sys: page.sys
+            label: page.sys.tr("Size Window")
+            sub: page.sys.tr("Fit the only window on workspace 1 below the pill and to the right of the widgets.")
+            on: page.sys.cfg.ws1SizeWindow !== false
+            onToggled: v => {
+                page.sys.cfg.ws1SizeWindow = v;
+                page.sys.saveCfg();
+                page.sys.scheduleWs1Fit();
+            }
+        }
+    }
+
+    SetCard {
+        sys: page.sys
+
         SetLabel { sys: page.sys; text: page.sys.tr("Layout") }
 
         SetSlider {
@@ -273,48 +333,6 @@ ColumnLayout {
             suffix: "%"
             value: page.sys.cfg.winShadowDarkness
             onMoved: v => page.setShadowDarkness(v)
-        }
-    }
-
-    SetCard {
-        sys: page.sys
-
-        SetLabel { sys: page.sys; text: page.sys.tr("Behaviour") }
-
-        SetToggle {
-            sys: page.sys
-            label: page.sys.tr("Focus a window that asks for it")
-            sub: page.sys.tr("A window that asks for activation gets focus without a click. It is off by default, because it leaves Firefox unable to type until you click away and back. Terminals keep the behaviour through a window rule of their own.")
-            on: page.sys.cfg.winFocusOnActivate
-            onToggled: v => page.set("winFocusOnActivate", v,
-                                     page.live("{ misc = { focus_on_activate = " + (v ? "true" : "false") + " } }"))
-        }
-
-        SetToggle {
-            sys: page.sys
-            label: page.sys.tr("Resize by dragging the border")
-            on: page.sys.cfg.winResizeOnBorder
-            onToggled: v => page.set("winResizeOnBorder", v,
-                                     page.live("{ general = { resize_on_border = " + (v ? "true" : "false") + " } }"))
-        }
-
-        SetToggle {
-            sys: page.sys
-            label: page.sys.tr("Allow tearing")
-            sub: page.sys.tr("Lets a fullscreen game present frames out of step for lower latency. Leave it off unless a game needs it.")
-            on: page.sys.cfg.winTearing
-            onToggled: v => page.set("winTearing", v,
-                                     page.live("{ general = { allow_tearing = " + (v ? "true" : "false") + " } }"))
-        }
-
-        SetSlider {
-            sys: page.sys
-            label: page.sys.tr("Hide the pointer when idle")
-            from: 0; to: 15; step: 1
-            suffix: "s"
-            value: page.sys.cfg.winCursorIdle
-            onMoved: v => page.set("winCursorIdle", v,
-                                   page.live("{ cursor = { inactive_timeout = " + Math.round(v) + " } }"))
         }
     }
 

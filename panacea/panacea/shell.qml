@@ -203,6 +203,7 @@ PanelWindow {
             property bool   winResizeOnBorder: true
             property bool   winTearing: false
             property int    winCursorIdle: 5
+            property bool   ws1SizeWindow: true
             property bool   lidSuspend: true
 
             property bool   featLauncher: true
@@ -436,6 +437,7 @@ PanelWindow {
         winBlur: true, winBlurSize: 6, winBlurPasses: 2, winBlurVibrancy: 0.17,
         winShadow: false, winShadowRange: 4, winShadowPower: 3, winShadowDarkness: 93,
         winFocusOnActivate: false, winResizeOnBorder: true, winTearing: false, winCursorIdle: 5,
+        ws1SizeWindow: true,
         lidSuspend: true,
         keyboardLayouts: "us", keyboardVariants: ",", keyboardOptions: "grp:alt_shift_toggle",
         recFps: 60, recDir: "~/Recordings", recSysAudio: false, recMic: false, recMicDevice: "",
@@ -637,13 +639,61 @@ PanelWindow {
         cfg.winBlur = true; cfg.winBlurSize = 6; cfg.winBlurPasses = 2; cfg.winBlurVibrancy = 0.17;
         cfg.winShadow = false; cfg.winShadowRange = 4; cfg.winShadowPower = 3; cfg.winShadowDarkness = 93;
         cfg.winFocusOnActivate = false; cfg.winResizeOnBorder = true; cfg.winTearing = false; cfg.winCursorIdle = 5;
+        cfg.ws1SizeWindow = true;
         saveCfg();
         lookApply(root.lookLive("{ general = { gaps_in = 0, gaps_out = 0, border_size = 1, layout = \"dwindle\", resize_on_border = true, allow_tearing = false, col = { active_border = " + root.lookBorderLua() + ", inactive_border = \"rgba(2a2a2a" + root.lookAlpha(67) + ")\" } } }")
             + "; " + root.lookLive("{ decoration = { rounding = 8, rounding_power = 4, active_opacity = 0.95, inactive_opacity = 0.9, blur = { enabled = true, size = 6, passes = 2, vibrancy = 0.17 }, shadow = { enabled = false, range = 4, render_power = 3, color = \"rgba(000000" + root.lookAlpha(93) + ")\" } } }")
             + "; " + root.lookLive("{ misc = { focus_on_activate = true } }")
             + "; " + root.lookLive("{ cursor = { inactive_timeout = 5 } }"));
         scheduleLookApply();
+        root.scheduleWs1Fit();
     }
+
+    // ------------------------------------------------------- workspace 1 fit
+    // The single window on workspace 1 sits below the pill and right of the
+    // widgets; a second window releases it and lets both tile normally.
+    Process { id: pWs1Fit }
+    Timer {
+        id: ws1FitDebounce
+        interval: 80
+        onTriggered: {
+            pWs1Fit.command = ["hyprctl", "eval", root.ws1FitLua()];
+            pWs1Fit.running = false;
+            pWs1Fit.running = true;
+        }
+    }
+    function scheduleWs1Fit() { ws1FitDebounce.restart(); }
+    function ws1FitLua() {
+        var margin = 5;
+        var enabled = root.cfg.ws1SizeWindow !== false;
+        var screen = root.screen ? String(root.screen.name || "") : "";
+        screen = screen.replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
+        var left = (root.cfg.featWidgets && widgets)
+                   ? 28 + Math.round(widgets.implicitWidth) + margin : margin;
+        var top = margin;
+        var bottom = margin;
+        if (!root.pillHidden) {
+            if (root.pillAtTop) top = Math.round(root.pillRectY + root.pillH) + margin;
+            else if (root.pillAtBottom) bottom = Math.round(root.height - root.pillRectY) + margin;
+        }
+        return "require(\"lua.workspace1\")({ enabled = " + (enabled ? "true" : "false")
+             + ", screen = \"" + screen + "\""
+             + ", margin = " + margin
+             + ", left = " + left + ", top = " + top
+             + ", right = " + margin + ", bottom = " + bottom + " })";
+    }
+    Connections {
+        target: root.cfg
+        ignoreUnknownSignals: true
+        function onWs1SizeWindowChanged() { root.scheduleWs1Fit(); }
+        function onFeatWidgetsChanged() { root.scheduleWs1Fit(); }
+        function onPillHChanged() { root.scheduleWs1Fit(); }
+        function onPillPosChanged() { root.scheduleWs1Fit(); }
+        function onPillAwayChanged() { root.scheduleWs1Fit(); }
+        function onPillAutoHideChanged() { root.scheduleWs1Fit(); }
+    }
+    onPillHChanged: root.scheduleWs1Fit()
+    onPillRectYChanged: if (!root.pillDragging) root.scheduleWs1Fit()
 
     // Reapply what was remembered: at shell start, and after every compositor
     // config reload, which resets the live settings. Only outputs the
@@ -1661,6 +1711,7 @@ PanelWindow {
         root.hoverExpandArmed = false;
         capsuleHover.markArmPoint();
         root.collapse();
+        root.scheduleWs1Fit();
     }
 
     property real pillRectX: 0
@@ -1830,6 +1881,13 @@ PanelWindow {
             if (n === "monitorremoved" || n === "monitorremovedv2")
                 screenEpochTimer.restart();
             if (n === "configreloaded") monReplayTimer.restart();
+            if (n === "openwindow" || n === "closewindow"
+                || n === "workspace" || n === "workspacev2"
+                || n === "focusedmon" || n === "focusedmonv2"
+                || n === "monitoradded" || n === "monitoraddedv2"
+                || n === "monitorremoved" || n === "monitorremovedv2"
+                || n === "configreloaded")
+                root.scheduleWs1Fit();
         }
     }
     Timer {
@@ -1881,6 +1939,7 @@ PanelWindow {
         root.wsList = root.wsRaw;
         root.loadAlarms();
         root.alarmArm();
+        root.scheduleWs1Fit();
     }
 
     property bool fileDragActive: false
@@ -4714,6 +4773,7 @@ PanelWindow {
     }
 
     property int screenEpoch: 0
+    onScreenEpochChanged: root.scheduleWs1Fit()
     screen: { root.screenEpoch; return root.pickScreen; }
 
     readonly property var pickScreen: {
@@ -4760,6 +4820,7 @@ PanelWindow {
                              && !revealHover.hovered && !capsuleHover.hovered)
 
     onPillHiddenChanged: {
+        root.scheduleWs1Fit();
         if (root.pillHidden) return;
         root.hoverExpandArmed = false;
         capsuleHover.markArmPoint();

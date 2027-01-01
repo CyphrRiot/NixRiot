@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 5.26
+
+> 🔎 Enhance. Enhance. Workspace 1 now frames its lone window below the pill and beside the widgets with a clean 5 px margin, and keeps its cool when the pill hides or returns. A flamingo stood beside the tape measure and declared the spacing immaculate.
+
+- Workspace 1 now has a `Size Window` option, on by default, that fits the lone window below the pill and to the right of the widgets; the empty Scratchpad now says `Super+S or click to type`.
+
+- Settings → Windows gains a Workspace 1 card with the `Size Window` toggle. With it on, a single normal window on workspace 1 is floated into the free area with 5 px gaps from the pill, the widget column, and the screen edges, recalculating for the current display, pill height, widget visibility, and hidden or visible pill.
+
+- Opening a second window on workspace 1 releases the fit so both windows tile normally; closing back to one window puts the remaining window back in the fitted frame. Turning the option off, resetting the Windows page, changing workspaces, or fullscreening the window also releases it.
+
+- The Scratchpad placeholder in both the wallpaper widget and the full-screen overlay now says `Super+S or click to type` instead of `Tap to write notes…`.
+
 ## 5.25
 
 > 🤖 Hasta la vista, dead leftovers. The pacman notices, Turkish dictionary, dunst stop and magic-workspace animations are gone; the video player has Previous and Next, and the scratchpad widget grows to a ceiling and scrolls.

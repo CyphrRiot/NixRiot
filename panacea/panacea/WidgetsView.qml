@@ -944,7 +944,7 @@ Item {
                     Text {
                         anchors.left: parent.left
                         anchors.top: parent.top
-                        text: view.sys ? view.sys.tr("Tap to write notes…") : "Tap to write notes…"
+                        text: view.sys ? view.sys.tr("Super+S or click to type") : "Super+S or click to type"
                         color: view.sys ? Qt.rgba(view.sys.colMuted.r, view.sys.colMuted.g, view.sys.colMuted.b, 0.6) : "#666666"
                         visible: scratchEdit.text.length === 0 && !scratchEdit.activeFocus
                         font {
