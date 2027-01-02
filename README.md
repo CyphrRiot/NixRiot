@@ -146,7 +146,7 @@ Curated to be correct. No config drama, no package fights, no Linux copium.
   `nixriot.office = true;` in `/etc/nixriot/hosts/installed/local.nix` and
   `rebuild`. It opens dark on first launch.
 - **🎵 Media Player** (mpv with uosc: hover timeline, right-click menu) and
-  Gapless. Transmission is opt-in from Installs.
+  Gapless. Retransmission is opt-in from Installs.
 - **⏰ Alarms** with Once, Daily, Weekly and Monthly repeats, each with its own
   badge, and an alarm-clock ring that keeps going until you dismiss it. It is
   stored in `~/.config/alarms.json`, not crammed into settings.
@@ -491,7 +491,7 @@ full set.
 |---|---|
 | `apps/shell.nix` | fish, ripgrep, fd, btop, fastfetch, lsd, bat, pv, jq, signal-desktop |
 | `apps/editors.nix` | helix, gnome-text-editor, git, opencode |
-| `apps/media.nix` | mpv, gapless, ffmpeg, ffmpegthumbnailer, cava, transmission (optional) |
+| `apps/media.nix` | mpv, gapless, ffmpeg, ffmpegthumbnailer, cava, retransmission (optional, local build) |
 | `apps/office.nix` | firefox with the Matte Black theme, file-roller, GNOME Calculator, GNOME Disks, libreoffice (optional) |
 | `desktop/panacea.nix` | hyprland, quickshell, hyprpaper, hyprsunset, hypridle, foot, grim, slurp, wl-clipboard, cliphist, wf-recorder, swappy, mpvpaper, mullvad, and the rest of the shell's runtime |
 | `desktop/theme.nix` | JetBrains Mono Nerd Font, Material Design icons, Noto fonts, Bibata cursors, Kora icons |
@@ -559,11 +559,13 @@ placement opens its panels above the capsule instead of below it.
 
 ### Installs
 
-Optional applications live in **Settings → Installs**: LibreOffice, Transmission,
+Optional applications live in **Settings → Installs**: LibreOffice, Retransmission,
 Monero GUI, Bitcoin Core, Telegram, Signal, OpenCode and the games
 collection. Signal and OpenCode are installed by default and can be removed
-here; LibreOffice, Transmission, Monero GUI, Bitcoin Core, Telegram and the
+here; LibreOffice, Retransmission, Monero GUI, Bitcoin Core, Telegram and the
 games collection start off.
+Retransmission replaces Transmission, keeps the `transmission` feature key, and
+builds locally on first install, about 5-15 minutes depending on CPU.
 The search box matches package names from the pinned nixpkgs, so a package that
 is not in that list, or anything else from nixpkgs, can be installed by name.
 Install and Remove run a rebuild in the background; the button shows what it is

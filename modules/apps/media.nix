@@ -9,7 +9,7 @@
       cava
       sound-theme-freedesktop
     ] ++ lib.optionals config.nixriot.media.transmission [
-      pkgs.transmission_4-gtk
+      (pkgs.callPackage ../pkgs/retransmission.nix { })
     ] ++ [ (import ../pkgs/mpv-music.nix {
       pkgs = inputs.nixpkgs-music.legacyPackages.${pkgs.stdenv.hostPlatform.system};
     }) ];

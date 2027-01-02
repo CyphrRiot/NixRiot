@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 5.30
+
+> 🧠 Johnny Mnemonic carried 320 GB in his head and still needed a download. Retransmission now sits behind the Installs switch: pinned to a commit, built locally once, and blocking the peers that deserve it.
+
+- Settings → Installs now lists Retransmission instead of Transmission, with the subtitle `Transmission fork. Takes 5-15 mins to build.`, and keeps the old `transmission` feature key so existing `transmission = true` machines stay installed and switch over.
+
+- Retransmission is a local package pinned to upstream commit `8ea1dbda6c9f244aec1facfb626de2c8fcce969b`; it builds the GTK4 client, daemon, CLI, utilities, and rebuilt web client, and is also exposed as the flake package `retransmission`. `make update` leaves the pin alone, so bumps are deliberate.
+
+- The blocklist works in Retransmission, which replaces the old `transmission_4-gtk` package when the feature is installed. The first install builds locally, about 5-15 minutes depending on CPU; later switches reuse the cached Nix store build.
+
+- Existing Transmission processes are not killed. Close Transmission and open Retransmission; it reads the same `~/.config/transmission` settings and torrents, and `retransmission` now matches the Installs page in Settings search.
+
 ## 5.29
 
 > 🎧 The Awesome Mix finally got a favorites button. Play a track, press `f` to stamp it into the list, then let `play-music --favorites` or `--coding` take the mix for a spin; `--shuffle` is welcome to scramble it, and the old hand-written override has left the cassette deck.

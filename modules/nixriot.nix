@@ -65,7 +65,7 @@ in
       bitcoin = lib.mkEnableOption "Bitcoin Core and Bitcoin Qt";
     };
 
-    media.transmission = lib.mkEnableOption "the Transmission BitTorrent client";
+    media.transmission = lib.mkEnableOption "the Retransmission BitTorrent client";
 
     games = lib.mkEnableOption "the curated OpenRiot game collection";
 

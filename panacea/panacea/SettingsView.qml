@@ -130,7 +130,7 @@ Item {
           keys: "ssh remote access server 22 authorized keys" },
         { id: "installs", title: view.sys.tr("Installs"),      g: 0xF01DA, page: "SetInstalls.qml",
           sub: view.sys.tr("Optional apps you can add or remove."),
-          keys: "install apps office games transmission monero bitcoin libreoffice claude" },
+          keys: "install apps office games transmission retransmission monero bitcoin libreoffice claude" },
         { id: "backup",  title: view.sys.tr("Backup"),         g: 0xF006F, page: "SetBackup.qml",
           sub: view.sys.tr("Mirror your home folder to a drive and restore it."),
           keys: "backup restore rsync drive mirror sync" },

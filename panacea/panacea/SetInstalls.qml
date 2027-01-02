@@ -21,7 +21,7 @@ ColumnLayout {
         && (Date.now() / 1000 - status.ts) < 30
     readonly property var features: [
         { key: "office",       name: "LibreOffice", sub: "Writer, Calc, Impress. About 1 GB." },
-        { key: "transmission", name: "Transmission", sub: "BitTorrent client." },
+        { key: "transmission", name: "Retransmission", sub: "Transmission fork. Takes 5-15 mins to build." },
         { key: "monero",       name: "Monero",      sub: "Monero GUI wallet." },
         { key: "bitcoin",      name: "Bitcoin",     sub: "Bitcoin Core and Bitcoin Qt." },
         { key: "telegram",     name: "Telegram",    sub: "Telegram Desktop messaging client." },

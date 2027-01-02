@@ -63,6 +63,8 @@
         nixriot = import ./modules/pkgs/nixriot.nix {
           pkgs = inputs.nixpkgs.legacyPackages.${system};
         };
+
+        retransmission = nixpkgs.legacyPackages.${system}.callPackage ./modules/pkgs/retransmission.nix { };
       };
 
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-rfc-style;
